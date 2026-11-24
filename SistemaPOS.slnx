@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="SistemaPOS.Core/SistemaPOS.Core.csproj" />
+  <Project Path="SistemaPOS.Maui/SistemaPOS.Maui.csproj" />
+</Solution>
