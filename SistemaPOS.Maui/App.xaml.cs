@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using SistemaPOS.Maui.Pages;
 
 namespace SistemaPOS.Maui;
 
@@ -11,6 +11,8 @@ public partial class App : Application
 
 	protected override Window CreateWindow(IActivationState? activationState)
 	{
-		return new Window(new AppShell());
+		var loginPage = new LoginPage();
+		NavigationPage.SetHasNavigationBar(loginPage, false);
+		return new Window(new NavigationPage(loginPage));
 	}
 }

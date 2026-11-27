@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SistemaPOS.Maui.Pages.LoginPage"
+             Title="Iniciar sesión"
+             BackgroundColor="White"
+             NavigationPage.HasNavigationBar="False">
+
+    <!-- Grid principal de borde a borde sin márgenes externos -->
+    <Grid ColumnDefinitions="*,1.15*"
+          HorizontalOptions="Fill"
+          VerticalOptions="Fill">
+
+        <!-- Panel izquierdo completo: Identidad visual / Banner configurable -->
+        <Grid Grid.Column="0">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0F172A" Offset="0.0" />
+                    <GradientStop Color="#1D4ED8" Offset="0.55" />
+                    <GradientStop Color="#5B21B6" Offset="1.0" />
+                </LinearGradientBrush>
+            </Grid.Background>
+
+            <Image x:Name="BannerImage"
+                   Aspect="AspectFill"
+                   Opacity="0.35" />
+
+            <VerticalStackLayout Padding="48"
+                                 Spacing="16"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center">
+                <Label Text="POS SYSTEM"
+                       FontSize="36"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalTextAlignment="Center" />
+
+                <BoxView HeightRequest="4"
+                         WidthRequest="160"
+                         Color="#38BDF8"
+                         HorizontalOptions="Center" />
+
+                <Label Text="Tu tienda, más simple y eficiente"
+                       FontSize="17"
+                       TextColor="#E2E8F0"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Panel derecho completo: Formulario centrado con ancho cómodo -->
+        <Grid Grid.Column="1"
+              BackgroundColor="White"
+              Padding="48">
+
+            <VerticalStackLayout MaximumWidthRequest="440"
+                                 HorizontalOptions="Fill"
+                                 VerticalOptions="Center"
+                                 Spacing="18">
+
+                <VerticalStackLayout Spacing="6">
+                    <Label FontSize="34"
+                           FontAttributes="Bold">
+                        <Label.FormattedText>
+                            <FormattedString>
+                                <Span Text="Bienvenido de " TextColor="#0F172A" />
+                                <Span Text="nuevo" TextColor="#7C3AED" />
+                            </FormattedString>
+                        </Label.FormattedText>
+                    </Label>
+
+                    <Label Text="Ingresa tus credenciales para continuar"
+                           FontSize="15"
+                           TextColor="#64748B" />
+                </VerticalStackLayout>
+
+                <!-- Campo Usuario -->
+                <Border Stroke="#CBD5E1"
+                        StrokeThickness="1"
+                        BackgroundColor="#F8FAFC"
+                        Padding="14,6">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+
+                    <Entry x:Name="TxtUsuario"
+                           Placeholder="Usuario"
+                           PlaceholderColor="#94A3B8"
+                           TextColor="#0F172A"
+                           FontSize="15"
+                           ReturnType="Next" />
+                </Border>
+
+                <!-- Campo Contraseña -->
+                <Border Stroke="#CBD5E1"
+                        StrokeThickness="1"
+                        BackgroundColor="#F8FAFC"
+                        Padding="14,6">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="12" />
+                    </Border.StrokeShape>
+
+                    <Grid ColumnDefinitions="*,Auto"
+                          VerticalOptions="Center">
+                        <Entry x:Name="TxtClave"
+                               Grid.Column="0"
+                               Placeholder="Contraseña"
+                               PlaceholderColor="#94A3B8"
+                               TextColor="#0F172A"
+                               FontSize="15"
+                               IsPassword="True"
+                               ReturnType="Send"
+                               Completed="OnIniciarSesionClicked" />
+
+                        <Button x:Name="BtnToggleClave"
+                                Grid.Column="1"
+                                Text="👁"
+                                BackgroundColor="Transparent"
+                                TextColor="#475569"
+                                FontSize="16"
+                                Padding="8,0"
+                                Clicked="OnToggleClaveClicked" />
+                    </Grid>
+                </Border>
+
+                <!-- Opciones: Recordarme, Abrir maximizado y Olvidaste tu contraseña -->
+                <Grid RowDefinitions="Auto,Auto"
+                      ColumnDefinitions="Auto,*"
+                      RowSpacing="10"
+                      ColumnSpacing="16"
+                      VerticalOptions="Center">
+
+                    <HorizontalStackLayout Grid.Row="0"
+                                           Grid.Column="0"
+                                           Spacing="6"
+                                           VerticalOptions="Center">
+                        <CheckBox x:Name="ChkRecordarme"
+                                  Color="#2563EB" />
+                        <Label Text="Recordarme"
+                               FontSize="13"
+                               TextColor="#334155"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <HorizontalStackLayout Grid.Row="0"
+                                           Grid.Column="1"
+                                           Spacing="6"
+                                           VerticalOptions="Center">
+                        <CheckBox x:Name="ChkMaximizado"
+                                  Color="#2563EB" />
+                        <Label Text="Abrir maximizado"
+                               FontSize="13"
+                               TextColor="#334155"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
+                    <Label Grid.Row="1"
+                           Grid.Column="0"
+                           Grid.ColumnSpan="2"
+                           Text="¿Olvidaste tu contraseña?"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="#7C3AED"
+                           TextDecorations="Underline"
+                           HorizontalOptions="End"
+                           VerticalOptions="Center">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnOlvideClaveTapped" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+
+                <!-- Mensaje de estado / validación -->
+                <Label x:Name="LblMensaje"
+                       IsVisible="False"
+                       FontSize="13"
+                       TextColor="#DC2626" />
+
+                <!-- Botón Iniciar sesión -->
+                <Button x:Name="BtnIniciarSesion"
+                        Text="Iniciar sesión"
+                        HeightRequest="50"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        TextColor="White"
+                        CornerRadius="12"
+                        BackgroundColor="#2563EB"
+                        Clicked="OnIniciarSesionClicked" />
+
+                <!-- Pie de seguridad -->
+                <HorizontalStackLayout Spacing="6"
+                                       HorizontalOptions="Center"
+                                       Margin="0,8,0,0">
+                    <Label Text="🛡"
+                           FontSize="13"
+                           TextColor="#64748B" />
+                    <Label Text="Acceso seguro y protegido"
+                           FontSize="12"
+                           TextColor="#64748B" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>
