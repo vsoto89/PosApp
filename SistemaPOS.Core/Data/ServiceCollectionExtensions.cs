@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SistemaPOS.Core.Data;
+using SistemaPOS.Core.Services;
 
 namespace SistemaPOS.Core;
 
@@ -12,7 +13,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<AppDbContext>(options =>
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
-
+            
+        services.AddScoped<CajaService>();
         return services;
     }
 }
