@@ -1,0 +1,682 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SistemaPOS.Maui.Pages.CajaPage"
+             Title="Control de Caja"
+             BackgroundColor="#F8FAFC">
+
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Encabezado de Caja: Botón Abrir/Cerrar, Métricas y Resumen -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="Auto,Auto,*,Auto"
+              ColumnSpacing="12"
+              Margin="0,0,0,12">
+
+            <Label Grid.Column="0"
+                   Text="Caja"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="#0F172A"
+                   VerticalOptions="Center" />
+
+            <Button x:Name="BtnAbrirCaja"
+                    Grid.Column="1"
+                    Text="🏪  Abrir Caja"
+                    HeightRequest="38"
+                    Padding="14,0"
+                    BackgroundColor="White"
+                    TextColor="#2563EB"
+                    BorderColor="#BFDBFE"
+                    BorderWidth="1"
+                    CornerRadius="8"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    Clicked="OnAbrirCajaClicked" />
+
+            <!-- Tarjetas de Estado, Hora y Fondo -->
+            <HorizontalStackLayout Grid.Column="2"
+                                   Spacing="8"
+                                   VerticalOptions="Center">
+                <Border Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        Padding="12,5">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="1">
+                        <Label x:Name="LblEstadoTag"
+                               Text="🔴 CAJA CERRADA"
+                               FontSize="10"
+                               FontAttributes="Bold"
+                               TextColor="#EF4444" />
+                        <Label x:Name="LblEstadoDetalle"
+                               Text="Turno --"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        Padding="12,5">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="1">
+                        <Label Text="🕒 INICIO TURNO"
+                               FontSize="10"
+                               FontAttributes="Bold"
+                               TextColor="#10B981" />
+                        <Label x:Name="LblHoraApertura"
+                               Text="--:--"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        Padding="12,5">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="8" />
+                    </Border.StrokeShape>
+                    <VerticalStackLayout Spacing="1">
+                        <Label Text="🛍️ FONDO INICIAL"
+                               FontSize="10"
+                               FontAttributes="Bold"
+                               TextColor="#7C3AED" />
+                        <Label x:Name="LblFondoInicial"
+                               Text="$ 0"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#0F172A" />
+                    </VerticalStackLayout>
+                </Border>
+            </HorizontalStackLayout>
+
+            <Button x:Name="BtnVerResumen"
+                    Grid.Column="3"
+                    Text="📈  Ver resumen del turno"
+                    HeightRequest="38"
+                    Padding="14,0"
+                    BackgroundColor="White"
+                    TextColor="#0F172A"
+                    BorderColor="#E2E8F0"
+                    BorderWidth="1"
+                    CornerRadius="8"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    Clicked="OnVerResumenClicked" />
+        </Grid>
+
+        <!-- Área de Trabajo + Capa de Caja Cerrada -->
+        <Grid Grid.Row="1">
+
+            <!-- Contenido Principal (2 columnas cuando el turno está abierto) -->
+            <Grid ColumnDefinitions="*,460"
+                  ColumnSpacing="12">
+
+                <!-- Columna Izquierda: Búsqueda, Tickets Pendientes y Detalle -->
+                <Grid Grid.Column="0"
+                      RowDefinitions="74,*,*"
+                      RowSpacing="10">
+
+                    <!-- Buscador -->
+                    <Border Grid.Row="0"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            BackgroundColor="White"
+                            Padding="12,8">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+
+                        <Grid RowDefinitions="Auto,Auto"
+                              RowSpacing="6">
+                            <Label Grid.Row="0"
+                                   Text="BUSCAR TICKET PENDIENTE"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A" />
+
+                            <Grid Grid.Row="1"
+                                  ColumnDefinitions="*,Auto,Auto,Auto"
+                                  ColumnSpacing="8">
+                                <Entry x:Name="TxtBuscarTicket"
+                                       Grid.Column="0"
+                                       Placeholder="N° Ticket o Cliente..."
+                                       FontSize="13"
+                                       TextColor="#0F172A" />
+
+                                <Button Grid.Column="1"
+                                        Text="🔍 Buscar"
+                                        HeightRequest="32"
+                                        Padding="12,0"
+                                        BackgroundColor="#2563EB"
+                                        TextColor="White"
+                                        CornerRadius="6"
+                                        FontSize="12"
+                                        FontAttributes="Bold" />
+
+                                <Button Grid.Column="2"
+                                        Text="🔄 Recargar"
+                                        HeightRequest="32"
+                                        Padding="12,0"
+                                        BackgroundColor="#F1F5F9"
+                                        TextColor="#2563EB"
+                                        CornerRadius="6"
+                                        FontSize="12"
+                                        FontAttributes="Bold" />
+
+                                <Button Grid.Column="3"
+                                        Text="🗑️ Limpiar"
+                                        HeightRequest="32"
+                                        Padding="12,0"
+                                        BackgroundColor="#FEF2F2"
+                                        TextColor="#EF4444"
+                                        CornerRadius="6"
+                                        FontSize="12"
+                                        FontAttributes="Bold" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Tickets Pendientes -->
+                    <Border Grid.Row="1"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            BackgroundColor="White"
+                            Padding="12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+
+                        <Grid RowDefinitions="Auto,*,Auto"
+                              RowSpacing="6">
+                            <Label Grid.Row="0"
+                                   Text="TICKETS PENDIENTES DE PAGO"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A" />
+
+                            <CollectionView x:Name="LstTicketsPendientes"
+                                            Grid.Row="1"
+                                            SelectionMode="Single">
+                                <CollectionView.EmptyView>
+                                    <Label Text="No hay tickets pendientes por cobrar."
+                                           FontSize="13"
+                                           TextColor="#94A3B8"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </CollectionView.EmptyView>
+                            </CollectionView>
+
+                            <Grid Grid.Row="2"
+                                  ColumnDefinitions="*,Auto">
+                                <Label x:Name="LblTotalResultados"
+                                       Grid.Column="0"
+                                       Text="✔ 0 ticket(s) encontrado(s)"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#10B981" />
+
+                                <Label x:Name="LblUltimaActualizacion"
+                                       Grid.Column="1"
+                                       Text="Última actualización: --:--:--"
+                                       FontSize="12"
+                                       TextColor="#64748B" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Detalle del Ticket Seleccionado -->
+                    <Border Grid.Row="2"
+                            Stroke="#E2E8F0"
+                            StrokeThickness="1"
+                            BackgroundColor="White"
+                            Padding="12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+
+                        <Grid RowDefinitions="Auto,*"
+                              RowSpacing="6">
+                            <Label Grid.Row="0"
+                                   Text="DETALLE DEL TICKET SELECCIONADO"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A" />
+
+                            <CollectionView x:Name="LstDetalleTicket"
+                                            Grid.Row="1">
+                                <CollectionView.EmptyView>
+                                    <Label Text="Selecciona un ticket pendiente para ver su detalle."
+                                           FontSize="13"
+                                           TextColor="#94A3B8"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center" />
+                                </CollectionView.EmptyView>
+                            </CollectionView>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Columna Derecha: Secciones 1 a 4 -->
+                <ScrollView Grid.Column="1">
+                    <VerticalStackLayout Spacing="10">
+
+                        <!-- 1. Tipo de Documento -->
+                        <Border Stroke="#7C3AED"
+                                StrokeThickness="1.5"
+                                BackgroundColor="White"
+                                Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border WidthRequest="24"
+                                            HeightRequest="24"
+                                            BackgroundColor="#7C3AED"
+                                            StrokeThickness="0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+                                        <Label Text="1"
+                                               TextColor="White"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Spacing="1">
+                                        <Label Text="TIPO DE DOCUMENTO"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="#7C3AED" />
+                                        <Label Text="Selecciona el tipo de documento a emitir"
+                                               FontSize="11"
+                                               TextColor="#64748B" />
+                                    </VerticalStackLayout>
+                                </HorizontalStackLayout>
+
+                                <Grid ColumnDefinitions="*,*"
+                                      ColumnSpacing="8">
+                                    <Button x:Name="BtnDocBoleta"
+                                            Grid.Column="0"
+                                            Text="📄  BOLETA ELECTRÓNICA"
+                                            HeightRequest="44"
+                                            BackgroundColor="#7C3AED"
+                                            TextColor="White"
+                                            CornerRadius="8"
+                                            FontSize="12"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarDocClicked" />
+
+                                    <Button x:Name="BtnDocFactura"
+                                            Grid.Column="1"
+                                            Text="📑  FACTURA ELECTRÓNICA"
+                                            HeightRequest="44"
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="12"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarDocClicked" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- 2. Medio de Pago -->
+                        <Border Stroke="#2563EB"
+                                StrokeThickness="1.5"
+                                BackgroundColor="White"
+                                Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border WidthRequest="24"
+                                            HeightRequest="24"
+                                            BackgroundColor="#2563EB"
+                                            StrokeThickness="0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+                                        <Label Text="2"
+                                               TextColor="White"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Spacing="1">
+                                        <Label Text="MEDIO DE PAGO"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="#2563EB" />
+                                        <Label Text="Selecciona el medio de pago"
+                                               FontSize="11"
+                                               TextColor="#64748B" />
+                                    </VerticalStackLayout>
+                                </HorizontalStackLayout>
+
+                                <Grid ColumnDefinitions="*,*,*"
+                                      RowDefinitions="42,42"
+                                      ColumnSpacing="6"
+                                      RowSpacing="6">
+                                    <Button x:Name="BtnPagoEfectivo"
+                                            Grid.Row="0" Grid.Column="0"
+                                            Text="💵 EFECTIVO"
+                                            BackgroundColor="#ECFDF5"
+                                            TextColor="#065F46"
+                                            BorderColor="#10B981"
+                                            BorderWidth="1.5"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarPagoClicked" />
+
+                                    <Button x:Name="BtnPagoDebito"
+                                            Grid.Row="0" Grid.Column="1"
+                                            Text="💳 DÉBITO"
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarPagoClicked" />
+
+                                    <Button x:Name="BtnPagoCredito"
+                                            Grid.Row="0" Grid.Column="2"
+                                            Text="💳 CRÉDITO"
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarPagoClicked" />
+
+                                    <Button x:Name="BtnPagoCreditoComercial"
+                                            Grid.Row="1" Grid.Column="0"
+                                            Text="🕒 A PLAZO / CRÉD."
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarPagoClicked" />
+
+                                    <Button x:Name="BtnPagoTransferencia"
+                                            Grid.Row="1" Grid.Column="1"
+                                            Text="🏦 TRANSFERENCIA"
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarPagoClicked" />
+
+                                    <Button x:Name="BtnPagoMultiple"
+                                            Grid.Row="1" Grid.Column="2"
+                                            Text="🔀 PAGO MÚLTIPLE"
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            Clicked="OnSeleccionarPagoClicked" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- 3. Datos de Cobro -->
+                        <Border Stroke="#10B981"
+                                StrokeThickness="1.5"
+                                BackgroundColor="White"
+                                Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border WidthRequest="24"
+                                            HeightRequest="24"
+                                            BackgroundColor="#10B981"
+                                            StrokeThickness="0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+                                        <Label Text="3"
+                                               TextColor="White"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Spacing="1">
+                                        <Label Text="DATOS DE COBRO"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="#10B981" />
+                                        <Label Text="Ingresa el monto recibido (solo para Efectivo o Pago Múltiple)"
+                                               FontSize="11"
+                                               TextColor="#64748B" />
+                                    </VerticalStackLayout>
+                                </HorizontalStackLayout>
+
+                                <Grid ColumnDefinitions="*,*"
+                                      ColumnSpacing="8">
+                                    <Border Grid.Column="0"
+                                            Stroke="#CBD5E1"
+                                            StrokeThickness="1"
+                                            BackgroundColor="#F8FAFC"
+                                            Padding="10,6">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="PAGA CON ($)"
+                                                   FontSize="10"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#0F172A" />
+                                            <Entry x:Name="TxtPagaCon"
+                                                   Text="0"
+                                                   FontSize="15"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#0F172A"
+                                                   Keyboard="Numeric"
+                                                   TextChanged="OnPagaConTextChanged" />
+                                        </VerticalStackLayout>
+                                    </Border>
+
+                                    <Border Grid.Column="1"
+                                            Stroke="#BBF7D0"
+                                            StrokeThickness="1"
+                                            BackgroundColor="#F0FDF4"
+                                            Padding="10,6">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="8" />
+                                        </Border.StrokeShape>
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="💵 VUELTO"
+                                                   FontSize="10"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#166534" />
+                                            <Label x:Name="LblVuelto"
+                                                   Text="$ 0"
+                                                   FontSize="18"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#10B981"
+                                                   HorizontalOptions="End" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </Grid>
+
+                                <Border Stroke="#DDD6FE"
+                                        StrokeThickness="1"
+                                        BackgroundColor="#F5F3FF"
+                                        Padding="12,8">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="8" />
+                                    </Border.StrokeShape>
+                                    <HorizontalStackLayout Spacing="10"
+                                                           VerticalOptions="Center">
+                                        <Border WidthRequest="28"
+                                                HeightRequest="28"
+                                                BackgroundColor="#7C3AED"
+                                                StrokeThickness="0"
+                                                VerticalOptions="Center">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="14" />
+                                            </Border.StrokeShape>
+                                            <Label Text="$"
+                                                   TextColor="White"
+                                                   FontSize="14"
+                                                   FontAttributes="Bold"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <VerticalStackLayout Spacing="1">
+                                            <Label Text="TOTAL A COBRAR"
+                                                   FontSize="10"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#7C3AED" />
+                                            <Label x:Name="LblTotalCobrar"
+                                                   Text="$ 0"
+                                                   FontSize="20"
+                                                   FontAttributes="Bold"
+                                                   TextColor="#7C3AED" />
+                                        </VerticalStackLayout>
+                                    </HorizontalStackLayout>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- 4. Acciones Principales -->
+                        <Border Stroke="#2563EB"
+                                StrokeThickness="1.5"
+                                BackgroundColor="White"
+                                Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+
+                            <VerticalStackLayout Spacing="8">
+                                <HorizontalStackLayout Spacing="8">
+                                    <Border WidthRequest="24"
+                                            HeightRequest="24"
+                                            BackgroundColor="#2563EB"
+                                            StrokeThickness="0">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="12" />
+                                        </Border.StrokeShape>
+                                        <Label Text="4"
+                                               TextColor="White"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               HorizontalOptions="Center"
+                                               VerticalOptions="Center" />
+                                    </Border>
+                                    <Label Text="ACCIONES PRINCIPALES"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="#2563EB"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+
+                                <Button x:Name="BtnCobrarTicket"
+                                        Text="⚡  COBRAR Y EMITIR DTE"
+                                        HeightRequest="42"
+                                        BackgroundColor="#10B981"
+                                        TextColor="White"
+                                        CornerRadius="8"
+                                        FontSize="14"
+                                        FontAttributes="Bold"
+                                        IsEnabled="False" />
+
+                                <Grid ColumnDefinitions="*,*"
+                                      ColumnSpacing="8">
+                                    <Button Grid.Column="0"
+                                            Text="🖨️  IMPRIMIR VISTA PREVIA"
+                                            HeightRequest="34"
+                                            BackgroundColor="White"
+                                            TextColor="#0F172A"
+                                            BorderColor="#CBD5E1"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold" />
+
+                                    <Button x:Name="BtnAnularTicket"
+                                            Grid.Column="1"
+                                            Text="🚫  ANULAR TICKET"
+                                            HeightRequest="34"
+                                            BackgroundColor="White"
+                                            TextColor="#EF4444"
+                                            BorderColor="#FECACA"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            IsEnabled="False" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Grid>
+
+            <!-- Capa Inicial de Bloqueo cuando la Caja está Cerrada -->
+            <Grid x:Name="OverlayCajaCerrada"
+                  BackgroundColor="#E6F1F5F9"
+                  IsVisible="True">
+                <Border Stroke="#CBD5E1"
+                        StrokeThickness="1"
+                        BackgroundColor="White"
+                        Padding="32,24"
+                        HorizontalOptions="Center"
+                        VerticalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="16" />
+                    </Border.StrokeShape>
+
+                    <VerticalStackLayout Spacing="8"
+                                         HorizontalOptions="Center">
+                        <Label Text="🔒 LA CAJA SE ENCUENTRA CERRADA"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="#0F172A"
+                               HorizontalTextAlignment="Center" />
+                        <Label Text="Presione el botón 'Abrir Caja' para iniciar su jornada."
+                               FontSize="14"
+                               TextColor="#475569"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</ContentPage>

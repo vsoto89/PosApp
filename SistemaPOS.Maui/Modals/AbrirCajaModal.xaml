@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SistemaPOS.Maui.Modals.AbrirCajaModal"
+             Title="Apertura de Caja"
+             BackgroundColor="#800F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border StrokeThickness="0"
+            BackgroundColor="White"
+            WidthRequest="360"
+            Padding="24"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="16" />
+        </Border.StrokeShape>
+
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Apertura de Caja"
+                   FontSize="18"
+                   FontAttributes="Bold"
+                   TextColor="#0F172A" />
+
+            <Label Text="Monto Inicial de Caja ($):"
+                   FontSize="13"
+                   FontAttributes="Bold"
+                   TextColor="#334155" />
+
+            <Border Stroke="#CBD5E1"
+                    StrokeThickness="1"
+                    BackgroundColor="#F8FAFC"
+                    Padding="12,4">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="10" />
+                </Border.StrokeShape>
+                <Entry x:Name="TxtMontoInicial"
+                       Placeholder="0"
+                       FontSize="16"
+                       FontAttributes="Bold"
+                       TextColor="#0F172A"
+                       Keyboard="Numeric" />
+            </Border>
+
+            <Label x:Name="LblJornadaInfo"
+                   Text="⏱️ Jornada configurada: 9 hrs de turno"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="#2563EB" />
+
+            <Label x:Name="LblErrorModal"
+                   IsVisible="False"
+                   FontSize="12"
+                   TextColor="#EF4444" />
+
+            <Button x:Name="BtnIniciarTurno"
+                    Text="🚀  Iniciar Turno"
+                    HeightRequest="44"
+                    BackgroundColor="#10B981"
+                    TextColor="White"
+                    CornerRadius="10"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    Clicked="OnIniciarTurnoClicked" />
+
+            <Button Text="Cancelar"
+                    HeightRequest="36"
+                    BackgroundColor="#F1F5F9"
+                    TextColor="#475569"
+                    CornerRadius="8"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    Clicked="OnCancelarClicked" />
+        </VerticalStackLayout>
+    </Border>
+</ContentPage>

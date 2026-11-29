@@ -1,6 +1,7 @@
 using Microsoft.Maui.Storage;
 using SistemaPOS.Core.Services;
 
+
 namespace SistemaPOS.Maui.Pages;
 
 public partial class LoginPage : ContentPage
@@ -122,10 +123,9 @@ public partial class LoginPage : ContentPage
                 return;
             }
 
-            await DisplayAlertAsync(
-                "Acceso concedido",
-                $"{resultado.Mensaje}\nRol: {resultado.Usuario.Rol} | Horas turno: {resultado.Usuario.HorasTurno}",
-                "Continuar");
+            var mainShell = new MainShellPage(resultado.Usuario);
+            Navigation.InsertPageBefore(mainShell, this);
+            await Navigation.PopAsync();
         }
         catch (Exception ex)
         {
