@@ -11,6 +11,7 @@ namespace SistemaPOS.Core.Data
         }
 
         public DbSet<CajaTurno> CajaTurnos { get; set; } = null!;
+        public DbSet<Usuario> Usuarios => Set<Usuario>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -23,6 +24,16 @@ namespace SistemaPOS.Core.Data
 
                 entity.HasIndex(e => e.Estado)
                       .HasDatabaseName("idx_cajaturno_estado");
+            });
+
+            modelBuilder.Entity<Usuario>(entity =>
+            {
+                entity.ToTable("usuarios");
+                entity.HasKey(u => u.UsuarioID);
+                entity.Property(u => u.NombreUsuario).HasMaxLength(50).IsRequired();
+                entity.Property(u => u.Clave).HasMaxLength(100).IsRequired();
+                entity.Property(u => u.NombreCompleto).HasMaxLength(100).IsRequired();
+                entity.Property(u => u.Rol).HasMaxLength(50).IsRequired();
             });
         }
     }

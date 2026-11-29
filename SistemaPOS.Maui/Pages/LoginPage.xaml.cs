@@ -1,4 +1,5 @@
 using Microsoft.Maui.Storage;
+using SistemaPOS.Core.Services;
 
 namespace SistemaPOS.Maui.Pages;
 
@@ -55,34 +56,12 @@ public partial class LoginPage : ContentPage
         BtnToggleClave.Text = TxtClave.IsPassword ? "👁" : "🙈";
     }
 
-    [Obsolete]
     private async void OnOlvideClaveTapped(object? sender, EventArgs e)
     {
         await DisplayAlertAsync(
             "Recuperación de acceso",
             "Contacta a un administrador del sistema para restablecer o verificar tus credenciales.",
             "Entendido");
-    }
-
-    private void OnMinimizarClicked(object? sender, EventArgs e)
-    {
-#if WINDOWS
-        if (Window?.Handler?.PlatformView is Microsoft.UI.Xaml.Window winuiWindow)
-        {
-            var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(winuiWindow);
-            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
-            var appWindow = Microsoft.UI.Windowing.AppWindow.GetFromWindowId(windowId);
-            if (appWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter)
-            {
-                presenter.Minimize();
-            }
-        }
-#endif
-    }
-
-    private void OnCerrarClicked(object? sender, EventArgs e)
-    {
-        Application.Current?.Quit();
     }
 
     private async void OnIniciarSesionClicked(object? sender, EventArgs e)
@@ -107,7 +86,6 @@ public partial class LoginPage : ContentPage
             return;
         }
 
-        // Guardar preferencias de interfaz
         Preferences.Default.Set(PrefRecordarme, ChkRecordarme.IsChecked);
         Preferences.Default.Set(PrefAbrirMaximizado, ChkMaximizado.IsChecked);
 
@@ -120,11 +98,43 @@ public partial class LoginPage : ContentPage
             Preferences.Default.Remove(PrefUsuarioRecordado);
         }
 
-        // Validación temporal hasta conectar el modelo y servicio de Usuario contra MySQL
-        await DisplayAlertAsync(
-            "Vista lista",
-            $"Formulario validado para '{usuario}'. El siguiente paso es conectar la autenticación real con la base de datos.",
-            "Aceptar");
+        var services = Application.Current?.Handler?.MauiContext?.Services
+            ?? IPlatformApplication.Current?.Services;
+
+        if (services is null)
+        {
+            MostrarError("No se pudo acceder al contenedor de servicios de la aplicación.");
+            return;
+        }
+
+        try
+        {
+            BtnIniciarSesion.IsEnabled = false;
+
+            using var scope = services.CreateScope();
+            var usuarioService = scope.ServiceProvider.GetRequiredService<UsuarioService>();
+
+            var resultado = await usuarioService.AutenticarAsync(usuario, clave);
+
+            if (!resultado.Exitoso || resultado.Usuario is null)
+            {
+                MostrarError(resultado.Mensaje);
+                return;
+            }
+
+            await DisplayAlertAsync(
+                "Acceso concedido",
+                $"{resultado.Mensaje}\nRol: {resultado.Usuario.Rol} | Horas turno: {resultado.Usuario.HorasTurno}",
+                "Continuar");
+        }
+        catch (Exception ex)
+        {
+            MostrarError($"Error al conectar con la base de datos: {ex.Message}");
+        }
+        finally
+        {
+            BtnIniciarSesion.IsEnabled = true;
+        }
     }
 
     private void MostrarError(string mensaje)

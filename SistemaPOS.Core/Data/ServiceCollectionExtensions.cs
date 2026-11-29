@@ -15,6 +15,8 @@ public static class ServiceCollectionExtensions
             options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
             
         services.AddScoped<CajaService>();
+        services.AddScoped<UsuarioService>();
+        
         return services;
     }
 }
