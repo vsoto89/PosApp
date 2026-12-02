@@ -1,4 +1,4 @@
-using System.Globalization;
+using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
 using SistemaPOS.Maui.Modals;
@@ -9,7 +9,7 @@ public partial class CajaPage : ContentPage
 {
     private readonly Usuario? _usuarioActual;
     private readonly IServiceProvider? _services;
-    private readonly CultureInfo _culturaCl = new("es-CL");
+    private bool _formateandoPagaCon;
 
     private CajaTurno? _turnoActual;
     private string _tipoDocSeleccionado = "Boleta Electrónica";
@@ -25,6 +25,8 @@ public partial class CajaPage : ContentPage
             ?? IPlatformApplication.Current?.Services;
 
         InitializeComponent();
+        LblTotalCobrar.Text = MonedaHelper.Formatear(_totalCobrarActual, conSigno: true);
+        LblVuelto.Text = MonedaHelper.Formatear(0, conSigno: true);
         ActualizarEstadoCajaUI();
     }
 
@@ -47,7 +49,7 @@ public partial class CajaPage : ContentPage
 
         if (estaAbierta && _turnoActual is not null)
         {
-            BtnAbrirCaja.Text = "🔒  Cerrar Caja";
+            BtnAbrirCaja.Text = "🔒 Cerrar Caja";
             BtnAbrirCaja.TextColor = Color.FromArgb("#EF4444");
             BtnAbrirCaja.BorderColor = Color.FromArgb("#FECACA");
 
@@ -55,19 +57,19 @@ public partial class CajaPage : ContentPage
             LblEstadoTag.TextColor = Color.FromArgb("#10B981");
             LblEstadoDetalle.Text = $"Turno #{_turnoActual.CajaTurnoID}";
             LblHoraApertura.Text = _turnoActual.FechaApertura.ToString("HH:mm:ss");
-            LblFondoInicial.Text = FormatearPesos(_turnoActual.MontoInicial);
+            LblFondoInicial.Text = MonedaHelper.Formatear(_turnoActual.MontoInicial, conSigno: true);
         }
         else
         {
-            BtnAbrirCaja.Text = "🏪  Abrir Caja";
-            BtnAbrirCaja.TextColor = Color.FromArgb("#2563EB");
-            BtnAbrirCaja.BorderColor = Color.FromArgb("#BFDBFE");
+            BtnAbrirCaja.Text = "🔓 Abrir Caja";
+            BtnAbrirCaja.TextColor = Color.FromArgb("#7C3AED");
+            BtnAbrirCaja.BorderColor = Color.FromArgb("#C4B5FD");
 
             LblEstadoTag.Text = "🔴 CAJA CERRADA";
             LblEstadoTag.TextColor = Color.FromArgb("#EF4444");
             LblEstadoDetalle.Text = "Turno --";
             LblHoraApertura.Text = "--:--";
-            LblFondoInicial.Text = "$ 0";
+            LblFondoInicial.Text = MonedaHelper.Formatear(0, conSigno: true);
         }
     }
 
@@ -129,7 +131,7 @@ public partial class CajaPage : ContentPage
             Estado = "Abierta"
         };
 
-        LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
+        LblUltimaActualizacion.Text = $"🕒 Última actualización: {DateTime.Now:HH:mm:ss}";
         ActualizarEstadoCajaUI();
     }
 
@@ -143,7 +145,7 @@ public partial class CajaPage : ContentPage
 
         await DisplayAlertAsync(
             $"Resumen Turno #{_turnoActual.CajaTurnoID}",
-            $"Usuario: {_turnoActual.Usuario}\nApertura: {_turnoActual.FechaApertura:dd/MM/yyyy HH:mm}\nFondo inicial: {FormatearPesos(_turnoActual.MontoInicial)}",
+            $"Usuario: {_turnoActual.Usuario}\nApertura: {_turnoActual.FechaApertura:dd/MM/yyyy HH:mm}\nFondo inicial: {MonedaHelper.Formatear(_turnoActual.MontoInicial, conSigno: true)}",
             "Cerrar");
     }
 
@@ -215,28 +217,39 @@ public partial class CajaPage : ContentPage
 
     private void OnPagaConTextChanged(object? sender, TextChangedEventArgs e)
     {
-        RecalcularVuelto();
+        if (_formateandoPagaCon || sender is not Entry entry)
+        {
+            return;
+        }
+
+        _formateandoPagaCon = true;
+        try
+        {
+            int pagaCon = MonedaHelper.LimpiarEntero(entry.Text);
+            string formateado = string.IsNullOrWhiteSpace(entry.Text)
+                ? string.Empty
+                : MonedaHelper.Formatear(pagaCon, conSigno: false);
+
+            if (entry.Text != formateado)
+            {
+                entry.Text = formateado;
+                entry.CursorPosition = formateado.Length;
+            }
+
+            RecalcularVuelto();
+        }
+        finally
+        {
+            _formateandoPagaCon = false;
+        }
     }
 
     private void RecalcularVuelto()
     {
-        string textoLimpio = (TxtPagaCon.Text ?? string.Empty)
-            .Replace("$", string.Empty)
-            .Replace(".", string.Empty)
-            .Replace(",", string.Empty)
-            .Replace(" ", string.Empty)
-            .Trim();
-
-        int pagaCon = int.TryParse(textoLimpio, NumberStyles.Integer, CultureInfo.InvariantCulture, out int val)
-            ? val
-            : 0;
-
+        int pagaCon = MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
         int vuelto = pagaCon > _totalCobrarActual ? pagaCon - _totalCobrarActual : 0;
-        LblVuelto.Text = FormatearPesos(vuelto);
+        LblVuelto.Text = MonedaHelper.Formatear(vuelto, conSigno: true);
     }
 
-    private string FormatearPesos(int monto)
-    {
-        return $"$ {monto.ToString("#,##0", _culturaCl)}";
-    }
+
 }

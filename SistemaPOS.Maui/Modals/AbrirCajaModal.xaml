@@ -35,11 +35,13 @@
                     <RoundRectangle CornerRadius="10" />
                 </Border.StrokeShape>
                 <Entry x:Name="TxtMontoInicial"
-                       Placeholder="0"
-                       FontSize="16"
-                       FontAttributes="Bold"
-                       TextColor="#0F172A"
-                       Keyboard="Numeric" />
+                        Placeholder="0"
+                        FontFamily="Segoe UI"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        TextColor="#0F172A"
+                        Keyboard="Numeric"
+                        TextChanged="OnMontoInicialTextChanged" />
             </Border>
 
             <Label x:Name="LblJornadaInfo"

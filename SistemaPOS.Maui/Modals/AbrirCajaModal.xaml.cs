@@ -1,5 +1,7 @@
 using System.Globalization;
 using SistemaPOS.Core.Models;
+using SistemaPOS.Core.Helpers;
+
 
 namespace SistemaPOS.Maui.Modals;
 
@@ -7,6 +9,7 @@ public partial class AbrirCajaModal : ContentPage
 {
     private readonly Usuario? _usuario;
     private readonly TaskCompletionSource<int?> _resultadoTcs = new();
+    private bool _formateandoMonto;
 
     public Task<int?> ResultadoAsync => _resultadoTcs.Task;
 
@@ -21,24 +24,18 @@ public partial class AbrirCajaModal : ContentPage
 
     private async void OnIniciarTurnoClicked(object? sender, EventArgs e)
     {
+        int montoInicial = MonedaHelper.LimpiarEntero(TxtMontoInicial.Text);
         LblErrorModal.IsVisible = false;
         LblErrorModal.Text = string.Empty;
 
-        string textoLimpio = (TxtMontoInicial.Text ?? string.Empty)
-            .Replace("$", string.Empty)
-            .Replace(".", string.Empty)
-            .Replace(",", string.Empty)
-            .Replace(" ", string.Empty)
-            .Trim();
-
-        if (!int.TryParse(textoLimpio, NumberStyles.Integer, CultureInfo.InvariantCulture, out int monto) || monto < 0)
+        if (montoInicial < 0)
         {
             LblErrorModal.Text = "Ingresa un monto inicial entero válido (0 o mayor).";
             LblErrorModal.IsVisible = true;
             return;
         }
 
-        _resultadoTcs.TrySetResult(monto);
+        _resultadoTcs.TrySetResult(montoInicial);
         await Navigation.PopModalAsync();
     }
 
@@ -46,5 +43,40 @@ public partial class AbrirCajaModal : ContentPage
     {
         _resultadoTcs.TrySetResult(null);
         await Navigation.PopModalAsync();
+    }
+
+    private void OnMontoInicialTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoMonto || sender is not Entry entry)
+        {
+            return;
+        }
+
+        _formateandoMonto = true;
+        try
+        {
+            string actual = entry.Text ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(actual))
+            {
+                entry.Text = string.Empty;
+                return;
+            }
+
+            int monto = MonedaHelper.LimpiarEntero(actual);
+            string formateado = monto == 0 && !actual.Any(char.IsDigit)
+                ? string.Empty
+                : MonedaHelper.Formatear(monto, conSigno: false);
+
+            if (entry.Text != formateado)
+            {
+                entry.Text = formateado;
+                entry.CursorPosition = formateado.Length;
+            }
+        }
+        finally
+        {
+            _formateandoMonto = false;
+        }
     }
 }

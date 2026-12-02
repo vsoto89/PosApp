@@ -3,96 +3,105 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SistemaPOS.Maui.Pages.CajaPage"
              Title="Control de Caja"
-             BackgroundColor="#F8FAFC">
+             BackgroundColor="#F4F6FF">
 
     <Grid RowDefinitions="Auto,*">
 
         <!-- Encabezado de Caja: Botón Abrir/Cerrar, Métricas y Resumen -->
         <Grid Grid.Row="0"
               ColumnDefinitions="Auto,Auto,*,Auto"
-              ColumnSpacing="12"
-              Margin="0,0,0,12">
+              ColumnSpacing="10"
+              Margin="0,0,0,10">
 
             <Label Grid.Column="0"
                    Text="Caja"
-                   FontSize="24"
+                   FontFamily="Segoe UI"
+                   FontSize="22"
                    FontAttributes="Bold"
                    TextColor="#0F172A"
                    VerticalOptions="Center" />
 
             <Button x:Name="BtnAbrirCaja"
                     Grid.Column="1"
-                    Text="🏪  Abrir Caja"
+                    Text="🔓 Abrir Caja"
+                    FontFamily="Segoe UI"
                     HeightRequest="38"
-                    Padding="14,0"
-                    BackgroundColor="White"
-                    TextColor="#2563EB"
-                    BorderColor="#BFDBFE"
-                    BorderWidth="1"
-                    CornerRadius="8"
-                    FontSize="13"
+                    Padding="14,2"
+                    BackgroundColor="#F5F3FF"
+                    TextColor="#7C3AED"
+                    BorderColor="#C4B5FD"
+                    BorderWidth="1.5"
+                    CornerRadius="10"
+                    FontSize="12"
                     FontAttributes="Bold"
+                    LineBreakMode="NoWrap"
                     Clicked="OnAbrirCajaClicked" />
 
             <!-- Tarjetas de Estado, Hora y Fondo -->
             <HorizontalStackLayout Grid.Column="2"
                                    Spacing="8"
                                    VerticalOptions="Center">
-                <Border Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        BackgroundColor="White"
+                <Border Stroke="#BBF7D0"
+                        StrokeThickness="1.5"
+                        BackgroundColor="#F0FDF4"
                         Padding="12,5">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="8" />
+                        <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="1">
                         <Label x:Name="LblEstadoTag"
                                Text="🔴 CAJA CERRADA"
+                               FontFamily="Segoe UI"
                                FontSize="10"
                                FontAttributes="Bold"
                                TextColor="#EF4444" />
                         <Label x:Name="LblEstadoDetalle"
                                Text="Turno --"
+                               FontFamily="Segoe UI"
                                FontSize="13"
                                FontAttributes="Bold"
                                TextColor="#0F172A" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        BackgroundColor="White"
+                <Border Stroke="#BFDBFE"
+                        StrokeThickness="1.5"
+                        BackgroundColor="#EFF6FF"
                         Padding="12,5">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="8" />
+                        <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="1">
                         <Label Text="🕒 INICIO TURNO"
+                               FontFamily="Segoe UI"
                                FontSize="10"
                                FontAttributes="Bold"
-                               TextColor="#10B981" />
+                               TextColor="#2563EB" />
                         <Label x:Name="LblHoraApertura"
                                Text="--:--"
+                               FontFamily="Segoe UI"
                                FontSize="13"
                                FontAttributes="Bold"
                                TextColor="#0F172A" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Stroke="#E2E8F0"
-                        StrokeThickness="1"
-                        BackgroundColor="White"
+                <Border Stroke="#DDD6FE"
+                        StrokeThickness="1.5"
+                        BackgroundColor="#F5F3FF"
                         Padding="12,5">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="8" />
+                        <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="1">
-                        <Label Text="🛍️ FONDO INICIAL"
+                        <Label Text="🪙 FONDO INICIAL"
+                               FontFamily="Segoe UI"
                                FontSize="10"
                                FontAttributes="Bold"
                                TextColor="#7C3AED" />
                         <Label x:Name="LblFondoInicial"
                                Text="$ 0"
+                               FontFamily="Segoe UI"
                                FontSize="13"
                                FontAttributes="Bold"
                                TextColor="#0F172A" />
@@ -102,118 +111,159 @@
 
             <Button x:Name="BtnVerResumen"
                     Grid.Column="3"
-                    Text="📈  Ver resumen del turno"
+                    Text="📈 Ver resumen del turno"
+                    FontFamily="Segoe UI"
                     HeightRequest="38"
-                    Padding="14,0"
+                    Padding="14,2"
                     BackgroundColor="White"
-                    TextColor="#0F172A"
-                    BorderColor="#E2E8F0"
+                    TextColor="#1E293B"
+                    BorderColor="#CBD5E1"
                     BorderWidth="1"
-                    CornerRadius="8"
+                    CornerRadius="10"
                     FontSize="12"
                     FontAttributes="Bold"
+                    LineBreakMode="NoWrap"
                     Clicked="OnVerResumenClicked" />
         </Grid>
 
-        <!-- Área de Trabajo + Capa de Caja Cerrada -->
+        <!-- Área de Trabajo Responsiva + Capa de Caja Cerrada -->
         <Grid Grid.Row="1">
 
-            <!-- Contenido Principal (2 columnas cuando el turno está abierto) -->
-            <Grid ColumnDefinitions="*,460"
+            <Grid ColumnDefinitions="1.15*,1*"
                   ColumnSpacing="12">
 
                 <!-- Columna Izquierda: Búsqueda, Tickets Pendientes y Detalle -->
                 <Grid Grid.Column="0"
-                      RowDefinitions="74,*,*"
+                      RowDefinitions="92,*,*"
                       RowSpacing="10">
 
                     <!-- Buscador -->
                     <Border Grid.Row="0"
-                            Stroke="#E2E8F0"
-                            StrokeThickness="1"
+                            Stroke="#BFDBFE"
+                            StrokeThickness="1.5"
                             BackgroundColor="White"
                             Padding="12,8">
                         <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="10" />
+                            <RoundRectangle CornerRadius="12" />
                         </Border.StrokeShape>
 
                         <Grid RowDefinitions="Auto,Auto"
                               RowSpacing="6">
                             <Label Grid.Row="0"
-                                   Text="BUSCAR TICKET PENDIENTE"
+                                   Text="🏷️ BUSCAR TICKET PENDIENTE"
+                                   FontFamily="Segoe UI"
                                    FontSize="11"
                                    FontAttributes="Bold"
-                                   TextColor="#0F172A" />
+                                   TextColor="#1E3A8A" />
 
                             <Grid Grid.Row="1"
-                                  ColumnDefinitions="*,Auto,Auto,Auto"
-                                  ColumnSpacing="8">
+                                  ColumnDefinitions="*,94,106,94"
+                                  ColumnSpacing="6">
                                 <Entry x:Name="TxtBuscarTicket"
                                        Grid.Column="0"
                                        Placeholder="N° Ticket o Cliente..."
+                                       FontFamily="Segoe UI"
                                        FontSize="13"
-                                       TextColor="#0F172A" />
+                                       TextColor="#0F172A"
+                                       VerticalOptions="Center"
+                                       HorizontalOptions="Fill" />
 
                                 <Button Grid.Column="1"
                                         Text="🔍 Buscar"
-                                        HeightRequest="32"
-                                        Padding="12,0"
+                                        FontFamily="Segoe UI"
+                                        HeightRequest="38"
+                                        Padding="6,2"
                                         BackgroundColor="#2563EB"
                                         TextColor="White"
-                                        CornerRadius="6"
-                                        FontSize="12"
-                                        FontAttributes="Bold" />
+                                        CornerRadius="8"
+                                        FontSize="11"
+                                        FontAttributes="Bold"
+                                        LineBreakMode="NoWrap"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Fill" />
 
                                 <Button Grid.Column="2"
                                         Text="🔄 Recargar"
-                                        HeightRequest="32"
-                                        Padding="12,0"
-                                        BackgroundColor="#F1F5F9"
+                                        FontFamily="Segoe UI"
+                                        HeightRequest="38"
+                                        Padding="6,2"
+                                        BackgroundColor="#EFF6FF"
                                         TextColor="#2563EB"
-                                        CornerRadius="6"
-                                        FontSize="12"
-                                        FontAttributes="Bold" />
+                                        BorderColor="#BFDBFE"
+                                        BorderWidth="1"
+                                        CornerRadius="8"
+                                        FontSize="11"
+                                        FontAttributes="Bold"
+                                        LineBreakMode="NoWrap"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Fill" />
 
                                 <Button Grid.Column="3"
                                         Text="🗑️ Limpiar"
-                                        HeightRequest="32"
-                                        Padding="12,0"
+                                        FontFamily="Segoe UI"
+                                        HeightRequest="38"
+                                        Padding="6,2"
                                         BackgroundColor="#FEF2F2"
                                         TextColor="#EF4444"
-                                        CornerRadius="6"
-                                        FontSize="12"
-                                        FontAttributes="Bold" />
+                                        BorderColor="#FECACA"
+                                        BorderWidth="1"
+                                        CornerRadius="8"
+                                        FontSize="11"
+                                        FontAttributes="Bold"
+                                        LineBreakMode="NoWrap"
+                                        VerticalOptions="Center"
+                                        HorizontalOptions="Fill" />
                             </Grid>
                         </Grid>
                     </Border>
 
                     <!-- Tickets Pendientes -->
                     <Border Grid.Row="1"
-                            Stroke="#E2E8F0"
-                            StrokeThickness="1"
+                            Stroke="#BFDBFE"
+                            StrokeThickness="1.5"
                             BackgroundColor="White"
-                            Padding="12">
+                            Padding="12,10">
                         <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="10" />
+                            <RoundRectangle CornerRadius="12" />
                         </Border.StrokeShape>
 
                         <Grid RowDefinitions="Auto,*,Auto"
                               RowSpacing="6">
                             <Label Grid.Row="0"
-                                   Text="TICKETS PENDIENTES DE PAGO"
-                                   FontSize="12"
+                                   Text="🧾 TICKETS PENDIENTES DE PAGO"
+                                   FontFamily="Segoe UI"
+                                   FontSize="11"
                                    FontAttributes="Bold"
-                                   TextColor="#0F172A" />
+                                   TextColor="#1E3A8A" />
 
                             <CollectionView x:Name="LstTicketsPendientes"
                                             Grid.Row="1"
                                             SelectionMode="Single">
                                 <CollectionView.EmptyView>
-                                    <Label Text="No hay tickets pendientes por cobrar."
-                                           FontSize="13"
-                                           TextColor="#94A3B8"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
+                                    <VerticalStackLayout Spacing="8"
+                                                         HorizontalOptions="Center"
+                                                         VerticalOptions="Center">
+                                        <Border WidthRequest="68"
+                                                HeightRequest="68"
+                                                BackgroundColor="#EFF6FF"
+                                                Stroke="#BFDBFE"
+                                                StrokeThickness="1"
+                                                HorizontalOptions="Center">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="34" />
+                                            </Border.StrokeShape>
+                                            <Label Text="🧾"
+                                                   FontSize="30"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Text="No hay tickets pendientes por cobrar."
+                                               FontFamily="Segoe UI"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="#64748B"
+                                               HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
                                 </CollectionView.EmptyView>
                             </CollectionView>
 
@@ -222,13 +272,15 @@
                                 <Label x:Name="LblTotalResultados"
                                        Grid.Column="0"
                                        Text="✔ 0 ticket(s) encontrado(s)"
+                                       FontFamily="Segoe UI"
                                        FontSize="12"
                                        FontAttributes="Bold"
-                                       TextColor="#10B981" />
+                                       TextColor="#7C3AED" />
 
                                 <Label x:Name="LblUltimaActualizacion"
                                        Grid.Column="1"
-                                       Text="Última actualización: --:--:--"
+                                       Text="🕒 Última actualización: --:--:--"
+                                       FontFamily="Segoe UI"
                                        FontSize="12"
                                        TextColor="#64748B" />
                             </Grid>
@@ -237,71 +289,96 @@
 
                     <!-- Detalle del Ticket Seleccionado -->
                     <Border Grid.Row="2"
-                            Stroke="#E2E8F0"
-                            StrokeThickness="1"
+                            Stroke="#BFDBFE"
+                            StrokeThickness="1.5"
                             BackgroundColor="White"
-                            Padding="12">
+                            Padding="12,10">
                         <Border.StrokeShape>
-                            <RoundRectangle CornerRadius="10" />
+                            <RoundRectangle CornerRadius="12" />
                         </Border.StrokeShape>
 
                         <Grid RowDefinitions="Auto,*"
                               RowSpacing="6">
                             <Label Grid.Row="0"
-                                   Text="DETALLE DEL TICKET SELECCIONADO"
-                                   FontSize="12"
+                                   Text="🔎 DETALLE DEL TICKET SELECCIONADO"
+                                   FontFamily="Segoe UI"
+                                   FontSize="11"
                                    FontAttributes="Bold"
-                                   TextColor="#0F172A" />
+                                   TextColor="#1E3A8A" />
 
                             <CollectionView x:Name="LstDetalleTicket"
                                             Grid.Row="1">
                                 <CollectionView.EmptyView>
-                                    <Label Text="Selecciona un ticket pendiente para ver su detalle."
-                                           FontSize="13"
-                                           TextColor="#94A3B8"
-                                           HorizontalOptions="Center"
-                                           VerticalOptions="Center" />
+                                    <VerticalStackLayout Spacing="8"
+                                                         HorizontalOptions="Center"
+                                                         VerticalOptions="Center">
+                                        <Border WidthRequest="68"
+                                                HeightRequest="68"
+                                                BackgroundColor="#F5F3FF"
+                                                Stroke="#DDD6FE"
+                                                StrokeThickness="1"
+                                                HorizontalOptions="Center">
+                                            <Border.StrokeShape>
+                                                <RoundRectangle CornerRadius="34" />
+                                            </Border.StrokeShape>
+                                            <Label Text="🔎"
+                                                   FontSize="30"
+                                                   HorizontalOptions="Center"
+                                                   VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Text="Selecciona un ticket pendiente para ver su detalle."
+                                               FontFamily="Segoe UI"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="#64748B"
+                                               HorizontalTextAlignment="Center" />
+                                    </VerticalStackLayout>
                                 </CollectionView.EmptyView>
                             </CollectionView>
                         </Grid>
                     </Border>
                 </Grid>
 
-                <!-- Columna Derecha: Secciones 1 a 4 -->
+                <!-- Columna Derecha Responsiva: Secciones 1 a 4 -->
                 <ScrollView Grid.Column="1">
-                    <VerticalStackLayout Spacing="10">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto"
+                          RowSpacing="8">
 
                         <!-- 1. Tipo de Documento -->
-                        <Border Stroke="#7C3AED"
+                        <Border Grid.Row="0"
+                                Stroke="#7C3AED"
                                 StrokeThickness="1.5"
                                 BackgroundColor="White"
-                                Padding="12">
+                                Padding="12,8">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="10" />
+                                <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
 
-                            <VerticalStackLayout Spacing="8">
+                            <VerticalStackLayout Spacing="6">
                                 <HorizontalStackLayout Spacing="8">
-                                    <Border WidthRequest="24"
-                                            HeightRequest="24"
+                                    <Border WidthRequest="22"
+                                            HeightRequest="22"
                                             BackgroundColor="#7C3AED"
                                             StrokeThickness="0">
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="12" />
+                                            <RoundRectangle CornerRadius="11" />
                                         </Border.StrokeShape>
                                         <Label Text="1"
+                                               FontFamily="Segoe UI"
                                                TextColor="White"
-                                               FontSize="12"
+                                               FontSize="11"
                                                FontAttributes="Bold"
                                                HorizontalOptions="Center"
                                                VerticalOptions="Center" />
                                     </Border>
-                                    <VerticalStackLayout Spacing="1">
+                                    <VerticalStackLayout Spacing="0">
                                         <Label Text="TIPO DE DOCUMENTO"
-                                               FontSize="12"
+                                               FontFamily="Segoe UI"
+                                               FontSize="11"
                                                FontAttributes="Bold"
-                                               TextColor="#7C3AED" />
+                                               TextColor="#4C1D95" />
                                         <Label Text="Selecciona el tipo de documento a emitir"
+                                               FontFamily="Segoe UI"
                                                FontSize="11"
                                                TextColor="#64748B" />
                                     </VerticalStackLayout>
@@ -311,177 +388,221 @@
                                       ColumnSpacing="8">
                                     <Button x:Name="BtnDocBoleta"
                                             Grid.Column="0"
-                                            Text="📄  BOLETA ELECTRÓNICA"
-                                            HeightRequest="44"
+                                            Text="📄 BOLETA ELECTRÓNICA"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="40"
+                                            Padding="6,2"
                                             BackgroundColor="#7C3AED"
                                             TextColor="White"
                                             CornerRadius="8"
-                                            FontSize="12"
+                                            FontSize="11"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
                                             Clicked="OnSeleccionarDocClicked" />
 
                                     <Button x:Name="BtnDocFactura"
                                             Grid.Column="1"
-                                            Text="📑  FACTURA ELECTRÓNICA"
-                                            HeightRequest="44"
+                                            Text="📑 FACTURA ELECTRÓNICA"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="40"
+                                            Padding="6,2"
                                             BackgroundColor="White"
                                             TextColor="#0F172A"
                                             BorderColor="#CBD5E1"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="12"
+                                            FontSize="11"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
                                             Clicked="OnSeleccionarDocClicked" />
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
 
                         <!-- 2. Medio de Pago -->
-                        <Border Stroke="#2563EB"
+                        <Border Grid.Row="1"
+                                Stroke="#2563EB"
                                 StrokeThickness="1.5"
                                 BackgroundColor="White"
-                                Padding="12">
+                                Padding="12,8">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="10" />
+                                <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
 
-                            <VerticalStackLayout Spacing="8">
+                            <VerticalStackLayout Spacing="6">
                                 <HorizontalStackLayout Spacing="8">
-                                    <Border WidthRequest="24"
-                                            HeightRequest="24"
+                                    <Border WidthRequest="22"
+                                            HeightRequest="22"
                                             BackgroundColor="#2563EB"
                                             StrokeThickness="0">
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="12" />
+                                            <RoundRectangle CornerRadius="11" />
                                         </Border.StrokeShape>
                                         <Label Text="2"
+                                               FontFamily="Segoe UI"
                                                TextColor="White"
-                                               FontSize="12"
+                                               FontSize="11"
                                                FontAttributes="Bold"
                                                HorizontalOptions="Center"
                                                VerticalOptions="Center" />
                                     </Border>
-                                    <VerticalStackLayout Spacing="1">
+                                    <VerticalStackLayout Spacing="0">
                                         <Label Text="MEDIO DE PAGO"
-                                               FontSize="12"
+                                               FontFamily="Segoe UI"
+                                               FontSize="11"
                                                FontAttributes="Bold"
-                                               TextColor="#2563EB" />
+                                               TextColor="#1E3A8A" />
                                         <Label Text="Selecciona el medio de pago"
+                                               FontFamily="Segoe UI"
                                                FontSize="11"
                                                TextColor="#64748B" />
                                     </VerticalStackLayout>
                                 </HorizontalStackLayout>
 
                                 <Grid ColumnDefinitions="*,*,*"
-                                      RowDefinitions="42,42"
+                                      RowDefinitions="46,46"
                                       ColumnSpacing="6"
                                       RowSpacing="6">
                                     <Button x:Name="BtnPagoEfectivo"
                                             Grid.Row="0" Grid.Column="0"
                                             Text="💵 EFECTIVO"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="42"
+                                            Padding="4,2"
                                             BackgroundColor="#ECFDF5"
                                             TextColor="#065F46"
                                             BorderColor="#10B981"
                                             BorderWidth="1.5"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            VerticalOptions="Center"
                                             Clicked="OnSeleccionarPagoClicked" />
 
                                     <Button x:Name="BtnPagoDebito"
                                             Grid.Row="0" Grid.Column="1"
                                             Text="💳 DÉBITO"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="42"
+                                            Padding="4,2"
                                             BackgroundColor="White"
                                             TextColor="#0F172A"
                                             BorderColor="#CBD5E1"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            VerticalOptions="Center"
                                             Clicked="OnSeleccionarPagoClicked" />
 
                                     <Button x:Name="BtnPagoCredito"
                                             Grid.Row="0" Grid.Column="2"
                                             Text="💳 CRÉDITO"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="42"
+                                            Padding="4,2"
                                             BackgroundColor="White"
                                             TextColor="#0F172A"
                                             BorderColor="#CBD5E1"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            VerticalOptions="Center"
                                             Clicked="OnSeleccionarPagoClicked" />
 
                                     <Button x:Name="BtnPagoCreditoComercial"
                                             Grid.Row="1" Grid.Column="0"
-                                            Text="🕒 A PLAZO / CRÉD."
+                                            Text="📅 A PLAZO"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="42"
+                                            Padding="4,2"
                                             BackgroundColor="White"
                                             TextColor="#0F172A"
                                             BorderColor="#CBD5E1"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            VerticalOptions="Center"
                                             Clicked="OnSeleccionarPagoClicked" />
 
                                     <Button x:Name="BtnPagoTransferencia"
                                             Grid.Row="1" Grid.Column="1"
-                                            Text="🏦 TRANSFERENCIA"
+                                            Text="🏦 TRANSFER."
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="42"
+                                            Padding="4,2"
                                             BackgroundColor="White"
                                             TextColor="#0F172A"
                                             BorderColor="#CBD5E1"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            VerticalOptions="Center"
                                             Clicked="OnSeleccionarPagoClicked" />
 
                                     <Button x:Name="BtnPagoMultiple"
                                             Grid.Row="1" Grid.Column="2"
-                                            Text="🔀 PAGO MÚLTIPLE"
+                                            Text="🔀 MÚLTIPLE"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="42"
+                                            Padding="4,2"
                                             BackgroundColor="White"
                                             TextColor="#0F172A"
                                             BorderColor="#CBD5E1"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            VerticalOptions="Center"
                                             Clicked="OnSeleccionarPagoClicked" />
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
 
                         <!-- 3. Datos de Cobro -->
-                        <Border Stroke="#10B981"
+                        <Border Grid.Row="2"
+                                Stroke="#10B981"
                                 StrokeThickness="1.5"
                                 BackgroundColor="White"
-                                Padding="12">
+                                Padding="12,8">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="10" />
+                                <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
 
-                            <VerticalStackLayout Spacing="8">
+                            <VerticalStackLayout Spacing="6">
                                 <HorizontalStackLayout Spacing="8">
-                                    <Border WidthRequest="24"
-                                            HeightRequest="24"
+                                    <Border WidthRequest="22"
+                                            HeightRequest="22"
                                             BackgroundColor="#10B981"
                                             StrokeThickness="0">
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="12" />
+                                            <RoundRectangle CornerRadius="11" />
                                         </Border.StrokeShape>
                                         <Label Text="3"
+                                               FontFamily="Segoe UI"
                                                TextColor="White"
-                                               FontSize="12"
+                                               FontSize="11"
                                                FontAttributes="Bold"
                                                HorizontalOptions="Center"
                                                VerticalOptions="Center" />
                                     </Border>
-                                    <VerticalStackLayout Spacing="1">
+                                    <VerticalStackLayout Spacing="0">
                                         <Label Text="DATOS DE COBRO"
-                                               FontSize="12"
+                                               FontFamily="Segoe UI"
+                                               FontSize="11"
                                                FontAttributes="Bold"
-                                               TextColor="#10B981" />
-                                        <Label Text="Ingresa el monto recibido (solo para Efectivo o Pago Múltiple)"
+                                               TextColor="#047857" />
+                                        <Label Text="Ingrese el monto recibido (Solo para Efectivo o Pago Múltiple)"
+                                               FontFamily="Segoe UI"
                                                FontSize="11"
                                                TextColor="#64748B" />
                                     </VerticalStackLayout>
@@ -490,6 +611,7 @@
                                 <Grid ColumnDefinitions="*,*"
                                       ColumnSpacing="8">
                                     <Border Grid.Column="0"
+                                            HeightRequest="66"
                                             Stroke="#CBD5E1"
                                             StrokeThickness="1"
                                             BackgroundColor="#F8FAFC"
@@ -497,14 +619,17 @@
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="8" />
                                         </Border.StrokeShape>
-                                        <VerticalStackLayout Spacing="2">
+                                        <VerticalStackLayout Spacing="2"
+                                                             VerticalOptions="Center">
                                             <Label Text="PAGA CON ($)"
+                                                   FontFamily="Segoe UI"
                                                    FontSize="10"
                                                    FontAttributes="Bold"
                                                    TextColor="#0F172A" />
                                             <Entry x:Name="TxtPagaCon"
                                                    Text="0"
-                                                   FontSize="15"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="14"
                                                    FontAttributes="Bold"
                                                    TextColor="#0F172A"
                                                    Keyboard="Numeric"
@@ -513,6 +638,7 @@
                                     </Border>
 
                                     <Border Grid.Column="1"
+                                            HeightRequest="66"
                                             Stroke="#BBF7D0"
                                             StrokeThickness="1"
                                             BackgroundColor="#F0FDF4"
@@ -520,14 +646,17 @@
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="8" />
                                         </Border.StrokeShape>
-                                        <VerticalStackLayout Spacing="2">
+                                        <VerticalStackLayout Spacing="2"
+                                                             VerticalOptions="Center">
                                             <Label Text="💵 VUELTO"
+                                                   FontFamily="Segoe UI"
                                                    FontSize="10"
                                                    FontAttributes="Bold"
                                                    TextColor="#166534" />
                                             <Label x:Name="LblVuelto"
                                                    Text="$ 0"
-                                                   FontSize="18"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="16"
                                                    FontAttributes="Bold"
                                                    TextColor="#10B981"
                                                    HorizontalOptions="End" />
@@ -538,35 +667,38 @@
                                 <Border Stroke="#DDD6FE"
                                         StrokeThickness="1"
                                         BackgroundColor="#F5F3FF"
-                                        Padding="12,8">
+                                        Padding="10,6">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="8" />
                                     </Border.StrokeShape>
                                     <HorizontalStackLayout Spacing="10"
                                                            VerticalOptions="Center">
-                                        <Border WidthRequest="28"
-                                                HeightRequest="28"
+                                        <Border WidthRequest="26"
+                                                HeightRequest="26"
                                                 BackgroundColor="#7C3AED"
                                                 StrokeThickness="0"
                                                 VerticalOptions="Center">
                                             <Border.StrokeShape>
-                                                <RoundRectangle CornerRadius="14" />
+                                                <RoundRectangle CornerRadius="13" />
                                             </Border.StrokeShape>
                                             <Label Text="$"
+                                                   FontFamily="Segoe UI"
                                                    TextColor="White"
-                                                   FontSize="14"
+                                                   FontSize="13"
                                                    FontAttributes="Bold"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center" />
                                         </Border>
-                                        <VerticalStackLayout Spacing="1">
+                                        <VerticalStackLayout Spacing="0">
                                             <Label Text="TOTAL A COBRAR"
+                                                   FontFamily="Segoe UI"
                                                    FontSize="10"
                                                    FontAttributes="Bold"
                                                    TextColor="#7C3AED" />
                                             <Label x:Name="LblTotalCobrar"
                                                    Text="$ 0"
-                                                   FontSize="20"
+                                                   FontFamily="Segoe UI"
+                                                   FontSize="18"
                                                    FontAttributes="Bold"
                                                    TextColor="#7C3AED" />
                                         </VerticalStackLayout>
@@ -576,76 +708,86 @@
                         </Border>
 
                         <!-- 4. Acciones Principales -->
-                        <Border Stroke="#2563EB"
+                        <Border Grid.Row="3"
+                                Stroke="#2563EB"
                                 StrokeThickness="1.5"
                                 BackgroundColor="White"
-                                Padding="12">
+                                Padding="12,8">
                             <Border.StrokeShape>
-                                <RoundRectangle CornerRadius="10" />
+                                <RoundRectangle CornerRadius="12" />
                             </Border.StrokeShape>
 
-                            <VerticalStackLayout Spacing="8">
+                            <VerticalStackLayout Spacing="6">
                                 <HorizontalStackLayout Spacing="8">
-                                    <Border WidthRequest="24"
-                                            HeightRequest="24"
+                                    <Border WidthRequest="22"
+                                            HeightRequest="22"
                                             BackgroundColor="#2563EB"
                                             StrokeThickness="0">
                                         <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="12" />
+                                            <RoundRectangle CornerRadius="11" />
                                         </Border.StrokeShape>
                                         <Label Text="4"
+                                               FontFamily="Segoe UI"
                                                TextColor="White"
-                                               FontSize="12"
+                                               FontSize="11"
                                                FontAttributes="Bold"
                                                HorizontalOptions="Center"
                                                VerticalOptions="Center" />
                                     </Border>
                                     <Label Text="ACCIONES PRINCIPALES"
-                                           FontSize="12"
+                                           FontFamily="Segoe UI"
+                                           FontSize="11"
                                            FontAttributes="Bold"
-                                           TextColor="#2563EB"
+                                           TextColor="#1E3A8A"
                                            VerticalOptions="Center" />
                                 </HorizontalStackLayout>
 
                                 <Button x:Name="BtnCobrarTicket"
-                                        Text="⚡  COBRAR Y EMITIR DTE"
-                                        HeightRequest="42"
-                                        BackgroundColor="#10B981"
+                                        Text="⚡ COBRAR Y EMITIR DTE"
+                                        FontFamily="Segoe UI"
+                                        HeightRequest="38"
+                                        BackgroundColor="#7C3AED"
                                         TextColor="White"
                                         CornerRadius="8"
-                                        FontSize="14"
+                                        FontSize="13"
                                         FontAttributes="Bold"
                                         IsEnabled="False" />
 
                                 <Grid ColumnDefinitions="*,*"
                                       ColumnSpacing="8">
                                     <Button Grid.Column="0"
-                                            Text="🖨️  IMPRIMIR VISTA PREVIA"
+                                            Text="🖨️ VISTA PREVIA"
+                                            FontFamily="Segoe UI"
                                             HeightRequest="34"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            Padding="4,2"
+                                            BackgroundColor="#EFF6FF"
+                                            TextColor="#1D4ED8"
+                                            BorderColor="#BFDBFE"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="11"
-                                            FontAttributes="Bold" />
+                                            FontAttributes="Bold"
+                                            LineBreakMode="NoWrap" />
 
                                     <Button x:Name="BtnAnularTicket"
                                             Grid.Column="1"
-                                            Text="🚫  ANULAR TICKET"
+                                            Text="🚫 ANULAR TICKET"
+                                            FontFamily="Segoe UI"
                                             HeightRequest="34"
-                                            BackgroundColor="White"
+                                            Padding="4,2"
+                                            BackgroundColor="#FEF2F2"
                                             TextColor="#EF4444"
                                             BorderColor="#FECACA"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="11"
                                             FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
                                             IsEnabled="False" />
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
-                    </VerticalStackLayout>
+                    </Grid>
                 </ScrollView>
             </Grid>
 
@@ -666,11 +808,13 @@
                     <VerticalStackLayout Spacing="8"
                                          HorizontalOptions="Center">
                         <Label Text="🔒 LA CAJA SE ENCUENTRA CERRADA"
+                               FontFamily="Segoe UI"
                                FontSize="17"
                                FontAttributes="Bold"
                                TextColor="#0F172A"
                                HorizontalTextAlignment="Center" />
                         <Label Text="Presione el botón 'Abrir Caja' para iniciar su jornada."
+                               FontFamily="Segoe UI"
                                FontSize="14"
                                TextColor="#475569"
                                HorizontalTextAlignment="Center" />
