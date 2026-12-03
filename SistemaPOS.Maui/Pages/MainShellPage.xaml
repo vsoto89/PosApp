@@ -58,7 +58,7 @@
                     <Button x:Name="BtnNavVentas"
                             Text="🛒  Punto de Venta"
                             Style="{StaticResource NavItemStyle}"
-                            Clicked="OnNavegarSeccionClicked" />
+                            Clicked="OnNavegarVentasClicked" />
                     <Button x:Name="BtnNavLibroVentas"
                             Text="📊  Libro Ventas LVE"
                             Style="{StaticResource NavItemStyle}"

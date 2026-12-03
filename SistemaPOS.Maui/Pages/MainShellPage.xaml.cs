@@ -1,5 +1,6 @@
 using SistemaPOS.Core.Models;
 using SistemaPOS.Maui.Modals;
+using Microsoft.Maui.Storage;
 
 namespace SistemaPOS.Maui.Pages;
 
@@ -137,6 +138,20 @@ public partial class MainShellPage : ContentPage
         AbrirControlDeCaja();
     }
 
+    private void OnNavegarVentasClicked(object? sender, EventArgs e)
+    {
+        AbrirPuntoDeVenta();
+    }
+
+    private void AbrirPuntoDeVenta()
+    {
+        ResaltarBoton(BtnNavVentas);
+        LblTituloVista.Text = "Punto de Venta DTE";
+
+        var ventaPage = new VentaPage(_usuarioActual);
+        ContentArea.Content = ventaPage.Content;
+    }
+
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
     {
         if (sender is not Button btn)
@@ -167,6 +182,18 @@ public partial class MainShellPage : ContentPage
         }
 
         _botonActivo = boton;
+    }
+
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        AplicarMaximizadoActual();
+    }
+
+    private void AplicarMaximizadoActual()
+    {
+        var window = this.Window ?? Application.Current?.Windows.FirstOrDefault();
+        App.AplicarMaximizadoSiCorresponde(window);
     }
 
     private async void OnCerrarSesionClicked(object? sender, EventArgs e)

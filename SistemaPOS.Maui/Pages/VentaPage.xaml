@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SistemaPOS.Maui.Pages.VentaPage"
+             BackgroundColor="#EEF3FB">
+
+    <Grid x:Name="RootGrid"
+          RowDefinitions="*,36"
+          BackgroundColor="#EEF3FB">
+
+        <!-- CUERPO PRINCIPAL: CATÁLOGO (IZQUIERDA) + VENTA ACTUAL (DERECHA) -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,350"
+              ColumnSpacing="14"
+              Padding="14,12,14,8">
+
+            <!-- PANEL IZQUIERDO -->
+            <Grid Grid.Column="0"
+                  RowDefinitions="Auto,Auto,*"
+                  RowSpacing="10">
+
+                <!-- 1. BUSCADOR + VENDEDOR + ACCIONES SUPERIORES -->
+                <Grid Grid.Row="0"
+                      ColumnDefinitions="*,Auto"
+                      ColumnSpacing="10">
+
+                    <Border Grid.Column="0"
+                            BackgroundColor="White"
+                            Stroke="#DCE5F2"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            HeightRequest="40"
+                            Padding="10,0">
+                        <Grid ColumnDefinitions="Auto,*,Auto"
+                              ColumnSpacing="8"
+                              VerticalOptions="Center">
+                            <Label Grid.Column="0"
+                                   Text="🔍"
+                                   FontSize="14"
+                                   TextColor="#64748B"
+                                   VerticalOptions="Center" />
+                            <Entry x:Name="TxtBuscarProducto"
+                                   Grid.Column="1"
+                                   Placeholder="Buscar productos..."
+                                   PlaceholderColor="#94A3B8"
+                                   TextColor="#0F172A"
+                                   FontSize="13"
+                                   BackgroundColor="Transparent"
+                                   VerticalOptions="Center"
+                                   TextChanged="OnBuscarTextChanged"
+                                   Completed="OnBuscarCompleted" />
+                            <Button Grid.Column="2"
+                                    Text="🔍"
+                                    BackgroundColor="#F1F5F9"
+                                    TextColor="#334155"
+                                    FontSize="12"
+                                    WidthRequest="32"
+                                    HeightRequest="28"
+                                    CornerRadius="8"
+                                    Padding="0"
+                                    Clicked="OnBuscarCompleted" />
+                        </Grid>
+                    </Border>
+
+                    <HorizontalStackLayout Grid.Column="1"
+                                           Spacing="8"
+                                           VerticalOptions="Center">
+                        <Border BackgroundColor="White"
+                                Stroke="#DCE5F2"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10"
+                                HeightRequest="38"
+                                Padding="8,0">
+                            <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                                <Label Text="👤" FontSize="13" VerticalOptions="Center" />
+                                <Picker x:Name="PkrVendedor"
+                                        FontSize="13"
+                                        TextColor="#0F172A"
+                                        WidthRequest="130"
+                                        SelectedIndexChanged="OnVendedorChanged" />
+                            </HorizontalStackLayout>
+                        </Border>
+
+                        <Button x:Name="BtnTickets"
+                                Text="📋 Tickets"
+                                BackgroundColor="#2563EB"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HeightRequest="38"
+                                Padding="14,0"
+                                CornerRadius="10"
+                                Clicked="OnTicketsClicked" />
+
+                        <Button x:Name="BtnVentasEnEspera"
+                                Text="⏸ Ventas en Espera"
+                                BackgroundColor="#FEF3C7"
+                                TextColor="#B45309"
+                                BorderColor="#FDE68A"
+                                BorderWidth="1"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HeightRequest="38"
+                                Padding="14,0"
+                                CornerRadius="10"
+                                Clicked="OnVentasEnEsperaClicked" />
+
+                        <Button x:Name="BtnVentaActualTop"
+                                Text="📄 Venta Actual"
+                                BackgroundColor="White"
+                                TextColor="#1E3A8A"
+                                BorderColor="#CBD5E1"
+                                BorderWidth="1"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HeightRequest="38"
+                                Padding="14,0"
+                                CornerRadius="10"
+                                Clicked="OnEnfocarCarritoClicked" />
+                    </HorizontalStackLayout>
+                </Grid>
+
+                <!-- 2. CATEGORÍAS Y SUBFAMILIAS -->
+                <VerticalStackLayout Grid.Row="1" Spacing="6">
+                    <Label Text="⊞ CATEGORÍAS:"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="#475569" />
+
+                    <FlexLayout x:Name="FlexCategorias"
+                                Wrap="Wrap"
+                                Direction="Row"
+                                JustifyContent="Start"
+                                AlignItems="Center" />
+
+                    <FlexLayout x:Name="FlexSubFamilias"
+                                Wrap="Wrap"
+                                Direction="Row"
+                                JustifyContent="Start"
+                                AlignItems="Center"
+                                IsVisible="False" />
+                </VerticalStackLayout>
+
+                <!-- 3. TARJETA CONTENEDORA DE PRODUCTOS -->
+                <Border Grid.Row="2"
+                        BackgroundColor="#F8FAFC"
+                        Stroke="#E2E8F0"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                        <Label Grid.Row="0"
+                               Text="📦 PRODUCTOS"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#334155" />
+
+                        <ScrollView Grid.Row="1"
+                                    Orientation="Vertical"
+                                    VerticalScrollBarVisibility="Default">
+                            <FlexLayout x:Name="FlexProductos"
+                                        Wrap="Wrap"
+                                        Direction="Row"
+                                        JustifyContent="Start"
+                                        AlignItems="Start" />
+                        </ScrollView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- PANEL DERECHO: VENTA ACTUAL -->
+            <Border Grid.Column="1"
+                    BackgroundColor="White"
+                    Stroke="#3B82F6"
+                    StrokeThickness="1.5"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="14">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+
+                    <!-- CABECERA DEL CARRITO -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                            <Label Text="🛒" FontSize="16" VerticalOptions="Center" />
+                            <Label Text="VENTA ACTUAL"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <Border Grid.Column="1"
+                                BackgroundColor="#E2E8F0"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="8,2"
+                                VerticalOptions="Center">
+                            <Label x:Name="LblCantItems"
+                                   Text="0"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   TextColor="#1E293B" />
+                        </Border>
+
+                        <Button Grid.Column="2"
+                                Text="🗑 Limpiar"
+                                BackgroundColor="#FEE2E2"
+                                TextColor="#B91C1C"
+                                FontSize="11"
+                                FontAttributes="Bold"
+                                HeightRequest="30"
+                                Padding="10,0"
+                                CornerRadius="8"
+                                Clicked="OnLimpiarCarritoClicked" />
+                    </Grid>
+
+                    <!-- CUERPO DEL CARRITO: ESTADO VACÍO O LISTA DE ÍTEMS -->
+                    <Grid Grid.Row="1">
+                        <VerticalStackLayout x:Name="StackCarritoVacio"
+                                             VerticalOptions="Center"
+                                             HorizontalOptions="Center"
+                                             Spacing="8">
+                            <Label Text="🛒"
+                                   FontSize="44"
+                                   TextColor="#93C5FD"
+                                   HorizontalOptions="Center" />
+                            <Label Text="Aún no hay productos en el carrito"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#334155"
+                                   HorizontalTextAlignment="Center" />
+                            <Label Text="Selecciona productos para comenzar la venta"
+                                   FontSize="11"
+                                   TextColor="#94A3B8"
+                                   HorizontalTextAlignment="Center" />
+                        </VerticalStackLayout>
+
+                        <ScrollView x:Name="ScrollCarritoItems"
+                                    IsVisible="False"
+                                    VerticalScrollBarVisibility="Default">
+                            <VerticalStackLayout x:Name="StackCarritoItems" Spacing="6" />
+                        </ScrollView>
+                    </Grid>
+
+                    <!-- RESUMEN DE TOTALES Y BOTONES DE ACCIÓN -->
+                    <VerticalStackLayout Grid.Row="2" Spacing="8">
+                        <Border BackgroundColor="#F8FAFC"
+                                Stroke="#E2E8F0"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12,10">
+                            <Grid RowDefinitions="Auto,Auto,Auto"
+                                  ColumnDefinitions="*,Auto"
+                                  RowSpacing="4">
+                                <Label Grid.Row="0" Grid.Column="0"
+                                       Text="Subtotal"
+                                       FontSize="12"
+                                       TextColor="#64748B" />
+                                <Label x:Name="LblSubtotal"
+                                       Grid.Row="0" Grid.Column="1"
+                                       Text="$ 0"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#0F172A" />
+
+                                <Label Grid.Row="1" Grid.Column="0"
+                                       Text="Descuento"
+                                       FontSize="12"
+                                       TextColor="#64748B" />
+                                <Label x:Name="LblDescuento"
+                                       Grid.Row="1" Grid.Column="1"
+                                       Text="$ 0"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#10B981" />
+
+                                <Label Grid.Row="2" Grid.Column="0"
+                                       Text="TOTAL"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="#0F172A"
+                                       VerticalOptions="Center" />
+                                <Label x:Name="LblTotal"
+                                       Grid.Row="2" Grid.Column="1"
+                                       Text="$ 0"
+                                       FontSize="20"
+                                       FontAttributes="Bold"
+                                       TextColor="#1D4ED8"
+                                       VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+
+                        <Button x:Name="BtnGenerarTicket"
+                                Text="💳 F4 GENERAR TICKET"
+                                BackgroundColor="#10B981"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="13"
+                                HeightRequest="42"
+                                CornerRadius="10"
+                                Clicked="OnGenerarTicketClicked" />
+
+                        <Button x:Name="BtnVistaPrevia"
+                                Text="🖨 F9 IMPRIMIR / VISTA PREVIA"
+                                BackgroundColor="#E2E8F0"
+                                TextColor="#1E293B"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HeightRequest="38"
+                                CornerRadius="10"
+                                Clicked="OnVistaPreviaClicked" />
+
+                        <Button x:Name="BtnReservarPedido"
+                                Text="🧾 F8 RESERVAR / PEDIDO POR ENCARGO"
+                                BackgroundColor="#7C3AED"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="12"
+                                HeightRequest="38"
+                                CornerRadius="10"
+                                Clicked="OnReservarPedidoClicked" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- BARRA INFERIOR DE ATAJOS -->
+        <Border Grid.Row="1"
+                BackgroundColor="#F8FAFC"
+                Stroke="#E2E8F0"
+                StrokeThickness="1"
+                Padding="16,0">
+            <HorizontalStackLayout Spacing="18" VerticalOptions="Center">
+                <Label Text="⚙ F4 Agregar" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                <Label Text="|" FontSize="11" TextColor="#CBD5E1" />
+                <Label Text="🔍 F2 Buscar" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                <Label Text="|" FontSize="11" TextColor="#CBD5E1" />
+                <Label Text="🗑 F3 Eliminar" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                <Label Text="|" FontSize="11" TextColor="#CBD5E1" />
+                <Label Text="🏷 F5 Precio" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                <Label Text="|" FontSize="11" TextColor="#CBD5E1" />
+                <Label Text="🔄 F6 Limpiar" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+            </HorizontalStackLayout>
+        </Border>
+    </Grid>
+</ContentPage>
