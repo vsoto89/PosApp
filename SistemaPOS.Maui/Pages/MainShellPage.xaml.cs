@@ -8,11 +8,13 @@ public partial class MainShellPage : ContentPage
 {
     private readonly Usuario? _usuarioActual;
     private Button? _botonActivo;
+    private bool _menuColapsado;
 
     public MainShellPage(Usuario? usuario = null)
     {
         _usuarioActual = usuario;
         InitializeComponent();
+        AplicarEstadoMenuLateral();
 
         ConfigurarCabeceraUsuario();
         AplicarPermisosPorRol();
@@ -103,6 +105,33 @@ public partial class MainShellPage : ContentPage
         BtnNavUsuarios.IsVisible = true;
         BtnNavReportes.IsVisible = true;
         BtnNavConfiguracion.IsVisible = true;
+    }
+
+    private void OnToggleMenuClicked(object? sender, EventArgs e)
+    {
+        _menuColapsado = !_menuColapsado;
+        AplicarEstadoMenuLateral();
+    }
+
+    private void AplicarEstadoMenuLateral()
+    {
+        if (ColMenuLateral is not null)
+        {
+            ColMenuLateral.Width = _menuColapsado ? new GridLength(0) : new GridLength(245);
+        }
+
+        if (PanelMenuLateral is not null)
+        {
+            PanelMenuLateral.IsVisible = !_menuColapsado;
+        }
+
+        if (BtnToggleMenu is not null)
+        {
+            BtnToggleMenu.Text = _menuColapsado ? "☰" : "◀";
+            BtnToggleMenu.BackgroundColor = _menuColapsado
+                ? Color.FromArgb("#1D4ED8")
+                : Color.FromArgb("#1E3A8A");
+        }
     }
 
     private void AbrirControlDeCaja()

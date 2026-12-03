@@ -6,10 +6,15 @@
              BackgroundColor="#EEF2FF"
              NavigationPage.HasNavigationBar="False">
 
-    <Grid ColumnDefinitions="245,*">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="ColMenuLateral" Width="245" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
         <!-- Menú Lateral Izquierdo con Degradado Azul / Morado -->
-        <Grid Grid.Column="0"
+        <Grid x:Name="PanelMenuLateral"
+              Grid.Column="0"
               RowDefinitions="84,*,Auto">
 
             <Grid.Background>
@@ -132,7 +137,7 @@
 
             <Border Grid.Row="0"
                     StrokeThickness="0"
-                    Padding="22,0">
+                    Padding="0,0,22,0">
                 <Border.Background>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
                         <GradientStop Color="#E0E7FF" Offset="0.0" />
@@ -146,6 +151,21 @@
                     <HorizontalStackLayout Grid.Column="0"
                                            Spacing="10"
                                            VerticalOptions="Center">
+                        <Button x:Name="BtnToggleMenu"
+                                Text="◀"
+                                WidthRequest="46"
+                                HeightRequest="64"
+                                Padding="0"
+                                Margin="-10,0,0,0"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                BackgroundColor="#1E3A8A"
+                                TextColor="White"
+                                BorderColor="#312E81"
+                                BorderWidth="1"
+                                CornerRadius="10"
+                                VerticalOptions="Center"
+                                Clicked="OnToggleMenuClicked" />
                         <Label Text="🏪"
                                FontSize="20"
                                VerticalOptions="Center" />

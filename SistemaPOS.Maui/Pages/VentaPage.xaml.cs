@@ -78,10 +78,10 @@ public partial class VentaPage : ContentPage
                 BorderWidth = 1,
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 12,
-                HeightRequest = 34,
-                Padding = new Thickness(16, 0),
-                CornerRadius = 17,
-                Margin = new Thickness(0, 0, 8, 6)
+                MinimumHeightRequest = 36,
+                Padding = new Thickness(14, 6),
+                CornerRadius = 16,
+                Margin = new Thickness(0, 0, 8, 8)
             };
 
             btn.Clicked += (_, _) =>
@@ -125,10 +125,10 @@ public partial class VentaPage : ContentPage
                 TextColor = activa ? Colors.White : Color.FromArgb("#334155"),
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 11,
-                HeightRequest = 28,
-                Padding = new Thickness(12, 0),
+                MinimumHeightRequest = 32,
+                Padding = new Thickness(12, 5),
                 CornerRadius = 14,
-                Margin = new Thickness(0, 0, 6, 4)
+                Margin = new Thickness(0, 0, 8, 6)
             };
 
             btn.Clicked += (_, _) =>
@@ -142,59 +142,28 @@ public partial class VentaPage : ContentPage
         }
     }
 
-    private void RenderizarProductos()
-    {
-        FlexProductos.Children.Clear();
-
-        string filtro = (TxtBuscarProducto.Text ?? string.Empty).Trim();
-
-        var query = _productosDemo.AsEnumerable();
-
-        if (!string.Equals(_categoriaActiva, "General", StringComparison.OrdinalIgnoreCase))
-        {
-            query = query.Where(p => string.Equals(p.Categoria, _categoriaActiva, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (!string.Equals(_subFamiliaActiva, "Todas", StringComparison.OrdinalIgnoreCase))
-        {
-            query = query.Where(p => string.Equals(p.SubFamilia, _subFamiliaActiva, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (!string.IsNullOrWhiteSpace(filtro))
-        {
-            query = query.Where(p =>
-                p.Nombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
-                p.CodigoBarra.Contains(filtro, StringComparison.OrdinalIgnoreCase));
-        }
-
-        foreach (var prod in query)
-        {
-            FlexProductos.Children.Add(CrearTarjetaProducto(prod));
-        }
-    }
-
     private Border CrearTarjetaProducto(ProductoItemDemo prod)
     {
         var tarjeta = new Border
         {
-            WidthRequest = 165,
-            HeightRequest = 225,
+            WidthRequest = 168,
+            MinimumHeightRequest = 232,
             BackgroundColor = Colors.White,
             Stroke = new SolidColorBrush(Color.FromArgb("#E2E8F0")),
             StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Padding = new Thickness(10),
+            Padding = new Thickness(10, 8, 10, 10),
             Margin = new Thickness(0, 0, 12, 12)
         };
 
-        var stack = new VerticalStackLayout { Spacing = 4 };
+        var stack = new VerticalStackLayout { Spacing = 3 };
 
         var iconLabel = new Label
         {
             Text = prod.Emoji,
-            FontSize = 36,
+            FontSize = 34,
             HorizontalOptions = LayoutOptions.Center,
-            HeightRequest = 68,
+            HeightRequest = 56,
             VerticalTextAlignment = TextAlignment.Center
         };
 
@@ -258,6 +227,39 @@ public partial class VentaPage : ContentPage
         tarjeta.Content = stack;
         return tarjeta;
     }
+
+    private void RenderizarProductos()
+    {
+        FlexProductos.Children.Clear();
+
+        string filtro = (TxtBuscarProducto.Text ?? string.Empty).Trim();
+
+        var query = _productosDemo.AsEnumerable();
+
+        if (!string.Equals(_categoriaActiva, "General", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(p => string.Equals(p.Categoria, _categoriaActiva, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.Equals(_subFamiliaActiva, "Todas", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(p => string.Equals(p.SubFamilia, _subFamiliaActiva, StringComparison.OrdinalIgnoreCase));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+        {
+            query = query.Where(p =>
+                p.Nombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                p.CodigoBarra.Contains(filtro, StringComparison.OrdinalIgnoreCase));
+        }
+
+        foreach (var prod in query)
+        {
+            FlexProductos.Children.Add(CrearTarjetaProducto(prod));
+        }
+    }
+
+    
 
     private void AgregarProductoAlCarrito(ProductoItemDemo prod, int cantidad)
     {

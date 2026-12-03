@@ -21,8 +21,8 @@
 
                 <!-- 1. BUSCADOR + VENDEDOR + ACCIONES SUPERIORES -->
                 <Grid Grid.Row="0"
-                      ColumnDefinitions="*,Auto"
-                      ColumnSpacing="10">
+                    ColumnDefinitions="*,Auto"
+                    ColumnSpacing="10">
 
                     <Border Grid.Column="0"
                             BackgroundColor="White"
@@ -32,39 +32,41 @@
                             HeightRequest="40"
                             Padding="10,0">
                         <Grid ColumnDefinitions="Auto,*,Auto"
-                              ColumnSpacing="8"
-                              VerticalOptions="Center">
+                            ColumnSpacing="6"
+                            VerticalOptions="Center">
                             <Label Grid.Column="0"
-                                   Text="🔍"
-                                   FontSize="14"
-                                   TextColor="#64748B"
-                                   VerticalOptions="Center" />
+                                Text="🔍"
+                                FontSize="14"
+                                TextColor="#64748B"
+                                VerticalOptions="Center" />
                             <Entry x:Name="TxtBuscarProducto"
-                                   Grid.Column="1"
-                                   Placeholder="Buscar productos..."
-                                   PlaceholderColor="#94A3B8"
-                                   TextColor="#0F172A"
-                                   FontSize="13"
-                                   BackgroundColor="Transparent"
-                                   VerticalOptions="Center"
-                                   TextChanged="OnBuscarTextChanged"
-                                   Completed="OnBuscarCompleted" />
+                                Grid.Column="1"
+                                Placeholder="Buscar productos..."
+                                PlaceholderColor="#94A3B8"
+                                TextColor="#0F172A"
+                                FontSize="13"
+                                BackgroundColor="Transparent"
+                                VerticalOptions="Center"
+                                TextChanged="OnBuscarTextChanged"
+                                Completed="OnBuscarCompleted" />
                             <Button Grid.Column="2"
                                     Text="🔍"
-                                    BackgroundColor="#F1F5F9"
-                                    TextColor="#334155"
+                                    BackgroundColor="#EFF6FF"
+                                    TextColor="#1D4ED8"
                                     FontSize="12"
-                                    WidthRequest="32"
-                                    HeightRequest="28"
-                                    CornerRadius="8"
+                                    WidthRequest="30"
+                                    HeightRequest="26"
+                                    CornerRadius="7"
                                     Padding="0"
+                                    Margin="0"
+                                    VerticalOptions="Center"
                                     Clicked="OnBuscarCompleted" />
                         </Grid>
                     </Border>
 
                     <HorizontalStackLayout Grid.Column="1"
-                                           Spacing="8"
-                                           VerticalOptions="Center">
+                                        Spacing="8"
+                                        VerticalOptions="Center">
                         <Border BackgroundColor="White"
                                 Stroke="#DCE5F2"
                                 StrokeThickness="1"
@@ -76,7 +78,7 @@
                                 <Picker x:Name="PkrVendedor"
                                         FontSize="13"
                                         TextColor="#0F172A"
-                                        WidthRequest="130"
+                                        WidthRequest="190"
                                         SelectedIndexChanged="OnVendedorChanged" />
                             </HorizontalStackLayout>
                         </Border>
