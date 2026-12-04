@@ -26,6 +26,9 @@ public partial class UsuariosPage : ContentPage
 
     private UsuarioFilaVm? _seleccionado;
     private bool _modoEdicion;
+    private bool _modoCreacion;
+    private bool _enModoFormulario => _modoEdicion || _modoCreacion;
+    private int _adminsActivosCount;
 
     public UsuariosPage(Usuario? usuarioActual = null)
     {
@@ -78,20 +81,23 @@ public partial class UsuariosPage : ContentPage
         PkrFiltroEstado.ItemsSource = new List<string> { "Todos", "Activos", "Inactivos" };
         PkrFiltroEstado.SelectedIndex = 0;
 
-        RefrescarFiltroRoles(mantenerSeleccion: "Todos");
+        RefrescarRolesDisponibles(mantenerFiltro: "Todos");
     }
 
-    private void RefrescarFiltroRoles(string mantenerSeleccion)
+    private void RefrescarRolesDisponibles(string mantenerFiltro)
     {
         using var scope = _scopeFactory.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<UsuarioService>();
 
-        var roles = new List<string> { "Todos" };
-        roles.AddRange(service.ObtenerRolesDisponibles());
+        var rolesExistentes = service.ObtenerRolesDisponibles();
 
-        PkrFiltroRol.ItemsSource = roles;
-        int idx = roles.FindIndex(r => r.Equals(mantenerSeleccion, StringComparison.OrdinalIgnoreCase));
+        var rolesFiltro = new List<string> { "Todos" };
+        rolesFiltro.AddRange(rolesExistentes);
+
+        PkrFiltroRol.ItemsSource = rolesFiltro;
+        int idx = rolesFiltro.FindIndex(r => r.Equals(mantenerFiltro, StringComparison.OrdinalIgnoreCase));
         PkrFiltroRol.SelectedIndex = idx >= 0 ? idx : 0;
+
     }
 
     private void CargarDatos()
@@ -104,6 +110,9 @@ public partial class UsuariosPage : ContentPage
         var service = scope.ServiceProvider.GetRequiredService<UsuarioService>();
 
         var todos = service.ObtenerUsuarios();
+        _adminsActivosCount = todos.Count(u =>
+            u.Estado && u.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase));
+
         LblTotalUsuarios.Text = todos.Count.ToString();
         LblUsuariosActivos.Text = todos.Count(u => u.Estado).ToString();
         LblUsuariosInactivos.Text = todos.Count(u => !u.Estado).ToString();
@@ -137,6 +146,72 @@ public partial class UsuariosPage : ContentPage
         }
     }
 
+    private bool EsUltimoAdminActivo(UsuarioFilaVm u)
+    {
+        return u.Estado &&
+               u.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase) &&
+               _adminsActivosCount <= 1;
+    }
+
+    private bool EsSesionActual(UsuarioFilaVm u)
+    {
+        return _usuarioActual is not null && _usuarioActual.UsuarioID == u.UsuarioID;
+    }
+
+    private void AplicarBadgeEstado(UsuarioFilaVm? u)
+    {
+        if (u is null)
+        {
+            BadgeEstadoLectura.BackgroundColor = Color.FromArgb("#F1F5F9");
+            LblEstadoBadge.Text = "Sin selección";
+            LblEstadoBadge.TextColor = Color.FromArgb("#64748B");
+            return;
+        }
+
+        if (u.Estado)
+        {
+            BadgeEstadoLectura.BackgroundColor = Color.FromArgb("#DCFCE7");
+            LblEstadoBadge.Text = "● Cuenta activa";
+            LblEstadoBadge.TextColor = Color.FromArgb("#15803D");
+        }
+        else
+        {
+            BadgeEstadoLectura.BackgroundColor = Color.FromArgb("#F1F5F9");
+            LblEstadoBadge.Text = "○ Cuenta inactiva";
+            LblEstadoBadge.TextColor = Color.FromArgb("#64748B");
+        }
+    }
+    private static void AbrirPicker(Picker picker)
+    {
+#if WINDOWS
+        if (picker.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ComboBox comboBox)
+        {
+            comboBox.IsDropDownOpen = true;
+            return;
+        }
+#endif
+        picker.Focus();
+    }
+
+    private void OnAbrirFiltroRolClicked(object? sender, EventArgs e)
+    {
+        if (_modoEdicion)
+        {
+            return;
+        }
+        AbrirPicker(PkrFiltroRol);
+    }
+
+    private void OnAbrirFiltroEstadoClicked(object? sender, EventArgs e)
+    {
+        if (_modoEdicion)
+        {
+            return;
+        }
+        AbrirPicker(PkrFiltroEstado);
+    }
+
+
     private void MostrarDetalle(UsuarioFilaVm? u)
     {
         if (u is null)
@@ -148,7 +223,7 @@ public partial class UsuariosPage : ContentPage
             TxtDetalleHoras.Text = string.Empty;
             TxtDetalleClave.Text = string.Empty;
             SwtDetalleEstado.IsToggled = false;
-            LblDetalleEstadoTexto.Text = "Sin selección";
+            AplicarBadgeEstado(null);
 
             BtnEditarGuardar.IsEnabled = false;
             BtnCancelarEliminar.IsEnabled = false;
@@ -163,10 +238,12 @@ public partial class UsuariosPage : ContentPage
         TxtDetalleHoras.Text = u.HorasTurno.ToString();
         TxtDetalleClave.Text = string.Empty;
         SwtDetalleEstado.IsToggled = u.Estado;
-        LblDetalleEstadoTexto.Text = u.Estado ? "Cuenta activa" : "Cuenta inactiva";
+        AplicarBadgeEstado(u);
 
         BtnEditarGuardar.IsEnabled = true;
-        BtnCancelarEliminar.IsEnabled = true;
+
+        bool protegerAdmin = EsUltimoAdminActivo(u) || EsSesionActual(u);
+        BtnCancelarEliminar.IsEnabled = _modoEdicion || !protegerAdmin;
 
         bool esAdmin = u.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
         var vistas = UsuarioService.ObtenerVistasPermitidas(new Usuario
@@ -178,54 +255,165 @@ public partial class UsuariosPage : ContentPage
         EstablecerPermisosEnUI(vistas, esAdmin);
     }
 
-    private void EstablecerPermisosEnUI(HashSet<string> vistasHabilitadas, bool esAdmin)
-    {
-        foreach (var par in _checksVistas)
-        {
-            par.Value.IsChecked = esAdmin || vistasHabilitadas.Contains(par.Key);
-            par.Value.IsEnabled = _modoEdicion && !esAdmin;
-        }
 
-        BtnRestablecerRol.IsEnabled = _modoEdicion && !esAdmin;
-    }
-
-    private void ConfigurarModoEdicion(bool activar)
+    private void ConfigurarModoFormulario(bool activar, bool esCreacion)
     {
-        _modoEdicion = activar;
+        _modoEdicion = activar && !esCreacion;
+        _modoCreacion = activar && esCreacion;
+
         OverlayGrillaBloqueada.IsVisible = activar;
         BtnNuevoUsuario.IsEnabled = !activar;
 
+        LblTituloDetalle.Text = _modoCreacion ? "Registrar usuario" : "Detalles del usuario";
+        if (_modoCreacion)
+        {
+            LblSubtituloDetalle.Text = "Completa los datos y permisos del nuevo usuario";
+            LblEtiquetaClave.Text = "Contraseña inicial *";
+            TxtDetalleClave.Placeholder = "Ingresa contraseña inicial";
+        }
+        else
+        {
+            LblEtiquetaClave.Text = "Nueva contraseña (vacío = mantener actual)";
+            TxtDetalleClave.Placeholder = "••••••••";
+        }
+
+        bool protegerAdmin = !_modoCreacion &&
+                             _seleccionado is not null &&
+                             (EsUltimoAdminActivo(_seleccionado) || EsSesionActual(_seleccionado));
+
         TxtDetalleUsuario.IsReadOnly = !activar;
         TxtDetalleNombre.IsReadOnly = !activar;
-        TxtDetalleRol.IsReadOnly = !activar;
+        TxtDetalleRol.IsReadOnly = !activar || protegerAdmin;
+        BtnElegirRolExistente.IsVisible = activar && !protegerAdmin;
         TxtDetalleHoras.IsReadOnly = !activar;
         TxtDetalleClave.IsReadOnly = !activar;
-        SwtDetalleEstado.IsEnabled = activar;
+
+        BadgeEstadoLectura.IsVisible = !activar;
+        PanelSwitchEstadoEdicion.IsVisible = activar;
+        SwtDetalleEstado.IsEnabled = activar && !protegerAdmin;
 
         if (activar)
         {
             BtnEditarGuardar.Text = "💾 Guardar";
             BtnEditarGuardar.BackgroundColor = Color.FromArgb("#10B981");
             BtnEditarGuardar.TextColor = Colors.White;
+            BtnEditarGuardar.IsEnabled = true;
 
             BtnCancelarEliminar.Text = "✖ Cancelar";
             BtnCancelarEliminar.BackgroundColor = Color.FromArgb("#E2E8F0");
             BtnCancelarEliminar.TextColor = Color.FromArgb("#0F172A");
+            BtnCancelarEliminar.IsEnabled = true;
         }
         else
         {
             BtnEditarGuardar.Text = "✏️ Editar";
             BtnEditarGuardar.BackgroundColor = Color.FromArgb("#EFF6FF");
             BtnEditarGuardar.TextColor = Color.FromArgb("#1D4ED8");
+            BtnEditarGuardar.IsEnabled = _seleccionado is not null;
 
             BtnCancelarEliminar.Text = "🗑️ Eliminar";
             BtnCancelarEliminar.BackgroundColor = Color.FromArgb("#FEF2F2");
             BtnCancelarEliminar.TextColor = Color.FromArgb("#DC2626");
+            BtnCancelarEliminar.IsEnabled = _seleccionado is not null && !protegerAdmin;
         }
 
         bool esAdmin = (TxtDetalleRol.Text ?? string.Empty).Trim().Equals("Administrador", StringComparison.OrdinalIgnoreCase);
         var marcadas = _checksVistas.Where(x => x.Value.IsChecked).Select(x => x.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         EstablecerPermisosEnUI(marcadas, esAdmin);
+    }
+
+    private async void OnElegirRolExistenteClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+        {
+            return;
+        }
+
+        List<string> roles;
+        using (var scope = _scopeFactory.CreateScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<UsuarioService>();
+            roles = service.ObtenerRolesDisponibles();
+        }
+
+        if (roles.Count == 0)
+        {
+            return;
+        }
+
+#if WINDOWS
+        if (BtnElegirRolExistente.Handler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement anchor)
+        {
+            var flyout = new Microsoft.UI.Xaml.Controls.MenuFlyout();
+
+            foreach (var rol in roles)
+            {
+                var item = new Microsoft.UI.Xaml.Controls.MenuFlyoutItem
+                {
+                    Text = rol
+                };
+
+                item.Click += (_, _) =>
+                {
+                    TxtDetalleRol.Text = rol;
+                    ActualizarPermisosPorCambioDeRol(rol);
+                };
+
+                flyout.Items.Add(item);
+            }
+
+            flyout.ShowAt(anchor);
+            return;
+        }
+#endif
+
+        var hostPage = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        string? elegido = await hostPage.DisplayActionSheetAsync(
+            "Seleccionar rol existente",
+            "Cancelar",
+            null,
+            roles.ToArray());
+
+        if (!string.IsNullOrWhiteSpace(elegido) && !elegido.Equals("Cancelar", StringComparison.OrdinalIgnoreCase))
+        {
+            TxtDetalleRol.Text = elegido;
+            ActualizarPermisosPorCambioDeRol(elegido);
+        }
+    }
+
+    private void OnDetalleRolTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (!_enModoFormulario)
+        {
+            return;
+        }
+
+        ActualizarPermisosPorCambioDeRol((e.NewTextValue ?? string.Empty).Trim());
+    }
+
+    private void EstablecerPermisosEnUI(HashSet<string> vistasHabilitadas, bool esAdmin)
+    {
+        LblAvisoPermisos.Text = esAdmin
+            ? "El rol Administrador tiene acceso automático a todas las vistas."
+            : "Marca las vistas a las que podrá acceder este usuario.";
+
+        foreach (var par in _checksVistas)
+        {
+            par.Value.IsChecked = esAdmin || vistasHabilitadas.Contains(par.Key);
+            par.Value.IsEnabled = _enModoFormulario && !esAdmin;
+        }
+
+        bool puedeEditarVistas = _enModoFormulario && !esAdmin;
+        BtnMarcarTodas.IsEnabled = puedeEditarVistas;
+        BtnLimpiarPermisos.IsEnabled = puedeEditarVistas;
+        PanelAccionesRapidasPermisos.IsVisible = !esAdmin;
+    }
+
+    private void ActualizarPermisosPorCambioDeRol(string rolTexto)
+    {
+        bool esAdmin = rolTexto.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
+        var actuales = _checksVistas.Where(x => x.Value.IsChecked).Select(x => x.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        EstablecerPermisosEnUI(actuales, esAdmin);
     }
 
     private void OnUsuarioSeleccionadoChanged(object? sender, SelectionChangedEventArgs e)
@@ -242,14 +430,14 @@ public partial class UsuariosPage : ContentPage
 
     private async void OnEditarGuardarClicked(object? sender, EventArgs e)
     {
-        if (_seleccionado is null)
+        if (!_modoCreacion && _seleccionado is null)
         {
             return;
         }
 
-        if (!_modoEdicion)
+        if (!_enModoFormulario)
         {
-            ConfigurarModoEdicion(true);
+            ConfigurarModoFormulario(activar: true, esCreacion: false);
             return;
         }
 
@@ -261,6 +449,12 @@ public partial class UsuariosPage : ContentPage
         if (string.IsNullOrWhiteSpace(usuarioLogin))
         {
             await DisplayAlertAsync("Validación", "El nombre de usuario es obligatorio.", "Aceptar");
+            return;
+        }
+
+        if (_modoCreacion && string.IsNullOrWhiteSpace(claveNueva))
+        {
+            await DisplayAlertAsync("Validación", "La contraseña inicial es obligatoria para un nuevo usuario.", "Aceptar");
             return;
         }
 
@@ -279,24 +473,31 @@ public partial class UsuariosPage : ContentPage
 
             var entidad = new Usuario
             {
-                UsuarioID = _seleccionado.UsuarioID,
+                UsuarioID = _modoCreacion ? 0 : _seleccionado!.UsuarioID,
                 NombreUsuario = usuarioLogin,
                 NombreCompleto = nombreCompleto,
                 Rol = string.IsNullOrWhiteSpace(rol) ? "Vendedor" : rol,
                 PermisosVistas = permisosJson,
                 HorasTurno = horas,
-                Clave = string.IsNullOrWhiteSpace(claveNueva) ? string.Empty : claveNueva,
-                Estado = SwtDetalleEstado.IsToggled
+                Clave = _modoCreacion ? claveNueva : (string.IsNullOrWhiteSpace(claveNueva) ? string.Empty : claveNueva),
+                Estado = _modoCreacion ? true : SwtDetalleEstado.IsToggled
             };
 
             using var scope = _scopeFactory.CreateScope();
             var service = scope.ServiceProvider.GetRequiredService<UsuarioService>();
-            service.GuardarUsuario(entidad, esNuevo: false);
+            service.GuardarUsuario(entidad, esNuevo: _modoCreacion, usuarioActualId: _usuarioActual?.UsuarioID);
 
-            ConfigurarModoEdicion(false);
-            RefrescarFiltroRoles(PkrFiltroRol.SelectedItem?.ToString() ?? "Todos");
+            bool eraCreacion = _modoCreacion;
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
+            RefrescarRolesDisponibles(PkrFiltroRol.SelectedItem?.ToString() ?? "Todos");
             CargarDatos();
-            await DisplayAlertAsync("Guardado", "Datos y permisos actualizados correctamente.", "Aceptar");
+
+            await DisplayAlertAsync(
+                eraCreacion ? "Usuario creado" : "Guardado",
+                eraCreacion
+                    ? $"Se registró el usuario '@{usuarioLogin}' correctamente."
+                    : "Datos y permisos actualizados correctamente.",
+                "Aceptar");
         }
         catch (Exception ex)
         {
@@ -306,6 +507,13 @@ public partial class UsuariosPage : ContentPage
 
     private async void OnCancelarEliminarClicked(object? sender, EventArgs e)
     {
+        if (_modoCreacion)
+        {
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
+            MostrarDetalle(_seleccionado);
+            return;
+        }
+
         if (_seleccionado is null)
         {
             return;
@@ -313,12 +521,13 @@ public partial class UsuariosPage : ContentPage
 
         if (_modoEdicion)
         {
-            ConfigurarModoEdicion(false);
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
             MostrarDetalle(_seleccionado);
             return;
         }
 
-        bool confirmar = await DisplayAlertAsync(
+        var hostPage = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        bool confirmar = await hostPage.DisplayAlertAsync(
             "Eliminar usuario",
             $"¿Deseas eliminar permanentemente a '{_seleccionado.NombreUsuario}'? Si tiene historial de caja, se te pedirá desactivarlo.",
             "Eliminar",
@@ -336,22 +545,29 @@ public partial class UsuariosPage : ContentPage
             service.EliminarUsuario(_seleccionado.UsuarioID, _usuarioActual?.UsuarioID);
 
             _seleccionado = null;
-            RefrescarFiltroRoles(PkrFiltroRol.SelectedItem?.ToString() ?? "Todos");
+            RefrescarRolesDisponibles(PkrFiltroRol.SelectedItem?.ToString() ?? "Todos");
             CargarDatos();
+            await hostPage.DisplayAlertAsync("Eliminado", "El usuario fue eliminado correctamente.", "Aceptar");
         }
         catch (Exception ex)
         {
-            await DisplayAlertAsync("No se pudo eliminar", ex.Message, "Aceptar");
+            await hostPage.DisplayAlertAsync("No se pudo eliminar", ex.Message, "Aceptar");
         }
     }
 
-    private void OnRestablecerPermisosRolClicked(object? sender, EventArgs e)
+    private void OnMarcarTodasPermisosClicked(object? sender, EventArgs e)
     {
-        string rol = (TxtDetalleRol.Text ?? string.Empty).Trim();
-        var sugeridas = VistasSistema.ClavesPorDefectoSegunRol(rol);
         foreach (var par in _checksVistas)
         {
-            par.Value.IsChecked = sugeridas.Contains(par.Key);
+            par.Value.IsChecked = true;
+        }
+    }
+
+    private void OnLimpiarPermisosClicked(object? sender, EventArgs e)
+    {
+        foreach (var par in _checksVistas)
+        {
+            par.Value.IsChecked = false;
         }
     }
 
@@ -375,52 +591,26 @@ public partial class UsuariosPage : ContentPage
         BtnTabInformacion.TextColor = Color.FromArgb("#334155");
     }
 
-    private async void OnNuevoUsuarioClicked(object? sender, EventArgs e)
+    private void OnNuevoUsuarioClicked(object? sender, EventArgs e)
     {
-        if (_modoEdicion)
+        if (_enModoFormulario)
         {
             return;
         }
 
-        string login = await DisplayPromptAsync("Nuevo Usuario", "Nombre de usuario (login):", "Siguiente", "Cancelar");
-        if (string.IsNullOrWhiteSpace(login))
-        {
-            return;
-        }
+        CvUsuarios.SelectedItem = null;
+        _seleccionado = null;
 
-        string nombre = await DisplayPromptAsync("Nuevo Usuario", "Nombre completo:", "Siguiente", "Cancelar") ?? login;
-        string clave = await DisplayPromptAsync("Nuevo Usuario", "Contraseña inicial:", "Crear", "Cancelar") ?? string.Empty;
-        if (string.IsNullOrWhiteSpace(clave))
-        {
-            await DisplayAlertAsync("Validación", "La contraseña inicial es obligatoria.", "Aceptar");
-            return;
-        }
+        TxtDetalleUsuario.Text = string.Empty;
+        TxtDetalleNombre.Text = string.Empty;
+        TxtDetalleRol.Text = string.Empty;
+        TxtDetalleHoras.Text = "9";
+        TxtDetalleClave.Text = string.Empty;
+        SwtDetalleEstado.IsToggled = true;
 
-        try
-        {
-            var nuevo = new Usuario
-            {
-                NombreUsuario = login.Trim(),
-                NombreCompleto = nombre.Trim(),
-                Clave = clave,
-                Rol = "Vendedor",
-                PermisosVistas = UsuarioService.SerializarVistas(new[] { "VENTAS" }),
-                HorasTurno = 9,
-                Estado = true
-            };
-
-            using var scope = _scopeFactory.CreateScope();
-            var service = scope.ServiceProvider.GetRequiredService<UsuarioService>();
-            service.GuardarUsuario(nuevo, esNuevo: true);
-
-            RefrescarFiltroRoles(PkrFiltroRol.SelectedItem?.ToString() ?? "Todos");
-            CargarDatos();
-            await DisplayAlertAsync("Creado", "Usuario creado. Selecciona su fila y pulsa Editar para ajustar cargo, horas o vistas.", "Aceptar");
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlertAsync("Error", ex.Message, "Aceptar");
-        }
+        OnTabInformacionClicked(sender, e);
+        ConfigurarModoFormulario(activar: true, esCreacion: true);
+        EstablecerPermisosEnUI(VistasSistema.ClavesPorDefectoSegunRol(string.Empty), esAdmin: false);
     }
 
     private void OnFiltroChanged(object? sender, EventArgs e)

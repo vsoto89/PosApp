@@ -161,7 +161,7 @@ public class UsuarioService
         return lista;
     }
 
-    public void GuardarUsuario(Usuario usuario, bool esNuevo)
+    public void GuardarUsuario(Usuario usuario, bool esNuevo, int? usuarioActualId = null)
     {
         usuario.NombreUsuario = usuario.NombreUsuario.Trim();
         usuario.NombreCompleto = usuario.NombreCompleto.Trim();
@@ -182,6 +182,27 @@ public class UsuarioService
         {
             var existente = _db.Usuarios.Find(usuario.UsuarioID)
                 ?? throw new InvalidOperationException("No se encontró el usuario a actualizar.");
+
+            bool eraAdminActivo = existente.Estado &&
+                                existente.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
+
+            if (eraAdminActivo)
+            {
+                bool sigueAdminActivo = usuario.Estado &&
+                                        usuario.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
+
+                if (!sigueAdminActivo)
+                {
+                    int adminsActivos = _db.Usuarios.Count(x =>
+                        x.Estado && x.Rol.ToLower() == "administrador");
+
+                    if (adminsActivos <= 1)
+                    {
+                        throw new InvalidOperationException(
+                            "No puedes desactivar ni cambiar el rol del último Administrador activo del sistema.");
+                    }
+                }
+            }
 
             bool duplicado = _db.Usuarios.Any(u =>
                 u.UsuarioID != usuario.UsuarioID &&

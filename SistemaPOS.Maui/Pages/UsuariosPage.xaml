@@ -87,7 +87,7 @@
 
         <!-- 2. CUERPO PRINCIPAL: GRILLA IZQUIERDA + DETALLES DERECHA -->
         <Grid Grid.Row="1"
-              ColumnDefinitions="*,360"
+              ColumnDefinitions="*,365"
               ColumnSpacing="14">
 
             <!-- PANEL IZQUIERDO: FILTROS + GRILLA CON BLOQUEO EN MODO EDICIÓN -->
@@ -99,12 +99,13 @@
                         Padding="14">
                     <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
 
+                        <!-- BARRA DE BÚSQUEDA Y FILTROS CON FLECHA DESPLEGABLE VISIBLE -->
                         <Grid Grid.Row="0"
-                              ColumnDefinitions="*,170,150,Auto"
+                              ColumnDefinitions="*,190,175,Auto"
                               ColumnSpacing="8">
                             <Border Grid.Column="0"
                                     BackgroundColor="#F8FAFC"
-                                    Stroke="#E2E8F0"
+                                    Stroke="#CBD5E1"
                                     StrokeThickness="1"
                                     StrokeShape="RoundRectangle 10"
                                     HeightRequest="38"
@@ -118,17 +119,79 @@
                                        TextChanged="OnFiltroChanged" />
                             </Border>
 
-                            <Picker x:Name="PkrFiltroRol"
-                                    Grid.Column="1"
-                                    FontSize="12"
-                                    TextColor="#0F172A"
-                                    SelectedIndexChanged="OnFiltroChanged" />
+                            <Border Grid.Column="1"
+                                    BackgroundColor="#F8FAFC"
+                                    Stroke="#CBD5E1"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 10"
+                                    HeightRequest="38"
+                                    Padding="8,0">
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      ColumnSpacing="4"
+                                      VerticalOptions="Center">
+                                    <Label Grid.Column="0"
+                                           Text="Rol:"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#64748B"
+                                           VerticalOptions="Center" />
+                                    <Picker x:Name="PkrFiltroRol"
+                                            Grid.Column="1"
+                                            FontSize="12"
+                                            TextColor="#0F172A"
+                                            HorizontalOptions="Fill"
+                                            VerticalOptions="Center"
+                                            SelectedIndexChanged="OnFiltroChanged" />
+                                    <Button Grid.Column="2"
+                                            Text="▾"
+                                            FontSize="13"
+                                            FontAttributes="Bold"
+                                            TextColor="#334155"
+                                            BackgroundColor="Transparent"
+                                            Padding="4,0"
+                                            MinimumWidthRequest="24"
+                                            HeightRequest="32"
+                                            VerticalOptions="Center"
+                                            Clicked="OnAbrirFiltroRolClicked" />
+                                </Grid>
+                            </Border>
 
-                            <Picker x:Name="PkrFiltroEstado"
-                                    Grid.Column="2"
-                                    FontSize="12"
-                                    TextColor="#0F172A"
-                                    SelectedIndexChanged="OnFiltroChanged" />
+                            <Border Grid.Column="2"
+                                    BackgroundColor="#F8FAFC"
+                                    Stroke="#CBD5E1"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 10"
+                                    HeightRequest="38"
+                                    Padding="8,0">
+                                <Grid ColumnDefinitions="Auto,*,Auto"
+                                      ColumnSpacing="4"
+                                      VerticalOptions="Center">
+                                    <Label Grid.Column="0"
+                                           Text="Estado:"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#64748B"
+                                           VerticalOptions="Center" />
+                                    <Picker x:Name="PkrFiltroEstado"
+                                            Grid.Column="1"
+                                            FontSize="12"
+                                            TextColor="#0F172A"
+                                            HorizontalOptions="Fill"
+                                            VerticalOptions="Center"
+                                            SelectedIndexChanged="OnFiltroChanged" />
+                                    <Button Grid.Column="2"
+                                            Text="▾"
+                                            FontSize="13"
+                                            FontAttributes="Bold"
+                                            TextColor="#334155"
+                                            BackgroundColor="Transparent"
+                                            Padding="4,0"
+                                            MinimumWidthRequest="24"
+                                            HeightRequest="32"
+                                            VerticalOptions="Center"
+                                            Clicked="OnAbrirFiltroEstadoClicked" />
+                                </Grid>
+                            </Border>
 
                             <Button Grid.Column="3"
                                     Text="🔄"
@@ -141,6 +204,7 @@
                                     Clicked="OnRecargarClicked" />
                         </Grid>
 
+                        <!-- GRILLA DE USUARIOS -->
                         <CollectionView x:Name="CvUsuarios"
                                         Grid.Row="1"
                                         SelectionMode="Single"
@@ -159,10 +223,31 @@
 
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BackgroundColor="White"
-                                            Stroke="#F1F5F9"
+                                    <Border Padding="10,9"
+                                            Margin="0,1"
+                                            StrokeShape="RoundRectangle 8"
                                             StrokeThickness="1"
-                                            Padding="10,8">
+                                            Stroke="Transparent"
+                                            BackgroundColor="White">
+                                        <VisualStateManager.VisualStateGroups>
+                                            <VisualStateGroupList>
+                                                <VisualStateGroup x:Name="CommonStates">
+                                                    <VisualState x:Name="Normal">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="White" />
+                                                            <Setter Property="Stroke" Value="#F1F5F9" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                    <VisualState x:Name="Selected">
+                                                        <VisualState.Setters>
+                                                            <Setter Property="BackgroundColor" Value="#DBEAFE" />
+                                                            <Setter Property="Stroke" Value="#3B82F6" />
+                                                        </VisualState.Setters>
+                                                    </VisualState>
+                                                </VisualStateGroup>
+                                            </VisualStateGroupList>
+                                        </VisualStateManager.VisualStateGroups>
+
                                         <Grid ColumnDefinitions="2*,2*,1.3*,0.9*,1*"
                                               ColumnSpacing="6"
                                               VerticalOptions="Center">
@@ -255,14 +340,15 @@
                 <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
 
                     <VerticalStackLayout Grid.Row="0" Spacing="2">
-                        <Label Text="Detalles del usuario"
-                               FontSize="15"
-                               FontAttributes="Bold"
-                               TextColor="#0F172A" />
+                        <Label x:Name="LblTituloDetalle"
+                            Text="Detalles del usuario"
+                            FontSize="15"
+                            FontAttributes="Bold"
+                            TextColor="#0F172A" />
                         <Label x:Name="LblSubtituloDetalle"
-                               Text="Selecciona un usuario para ver o editar"
-                               FontSize="11"
-                               TextColor="#64748B" />
+                            Text="Selecciona un usuario para ver o editar"
+                            FontSize="11"
+                            TextColor="#64748B" />
                     </VerticalStackLayout>
 
                     <Grid Grid.Row="1"
@@ -293,6 +379,7 @@
 
                     <ScrollView Grid.Row="2">
                         <Grid>
+                            <!-- PESTAÑA INFORMACIÓN -->
                             <VerticalStackLayout x:Name="PanelTabInformacion" Spacing="8">
                                 <Label Text="Usuario (Login)" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
                                 <Entry x:Name="TxtDetalleUsuario" IsReadOnly="True" BackgroundColor="#F8FAFC" TextColor="#0F172A" FontSize="12" />
@@ -300,48 +387,105 @@
                                 <Label Text="Nombre completo" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
                                 <Entry x:Name="TxtDetalleNombre" IsReadOnly="True" BackgroundColor="#F8FAFC" TextColor="#0F172A" FontSize="12" />
 
+                                <!-- ROL / CARGO: ENTRY LIBRE + DESPLEGABLE DE ROLES EXISTENTES -->
                                 <Label Text="Rol / Cargo" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
-                                <Entry x:Name="TxtDetalleRol" IsReadOnly="True" BackgroundColor="#F8FAFC" TextColor="#0F172A" FontSize="12" Placeholder="Ej: Administrador, Cajero, Garzón" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                    <Entry x:Name="TxtDetalleRol"
+                                           Grid.Column="0"
+                                           IsReadOnly="True"
+                                           BackgroundColor="#F8FAFC"
+                                           TextColor="#0F172A"
+                                           FontSize="12"
+                                           Placeholder="Ej: Administrador, Cajero..."
+                                           TextChanged="OnDetalleRolTextChanged" />
+
+                                    <Button x:Name="BtnElegirRolExistente"
+                                            Grid.Column="1"
+                                            Text="Roles ▾"
+                                            IsVisible="False"
+                                            HeightRequest="36"
+                                            WidthRequest="80"
+                                            Padding="6,0"
+                                            CornerRadius="8"
+                                            FontSize="11"
+                                            FontAttributes="Bold"
+                                            BackgroundColor="#EFF6FF"
+                                            TextColor="#1D4ED8"
+                                            Clicked="OnElegirRolExistenteClicked" />
+                                </Grid>
 
                                 <Label Text="Horas turno" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
                                 <Entry x:Name="TxtDetalleHoras" IsReadOnly="True" Keyboard="Numeric" BackgroundColor="#F8FAFC" TextColor="#0F172A" FontSize="12" />
 
-                                <Label Text="Nueva contraseña (vacío = mantener actual)" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                                <Label x:Name="LblEtiquetaClave"
+                                        Text="Nueva contraseña (vacío = mantener actual)"
+                                        FontSize="11"
+                                        FontAttributes="Bold"
+                                        TextColor="#475569" />
                                 <Entry x:Name="TxtDetalleClave" IsReadOnly="True" IsPassword="True" BackgroundColor="#F8FAFC" TextColor="#0F172A" FontSize="12" Placeholder="••••••••" />
 
-                                <HorizontalStackLayout Spacing="8" Margin="0,4,0,0">
-                                    <Switch x:Name="SwtDetalleEstado" IsEnabled="False" OnColor="#10B981" />
-                                    <Label x:Name="LblDetalleEstadoTexto"
-                                           Text="Cuenta activa"
-                                           FontSize="12"
-                                           FontAttributes="Bold"
-                                           TextColor="#0F172A"
-                                           VerticalOptions="Center" />
-                                </HorizontalStackLayout>
+                                <!-- ESTADO: PÍLDORA EN LECTURA / SWITCH EN EDICIÓN -->
+                                <VerticalStackLayout Spacing="4" Margin="0,4,0,0">
+                                    <Label Text="Estado de la cuenta" FontSize="11" FontAttributes="Bold" TextColor="#475569" />
+                                    <Border x:Name="BadgeEstadoLectura"
+                                            BackgroundColor="#F1F5F9"
+                                            StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 8"
+                                            Padding="10,6"
+                                            HorizontalOptions="Start">
+                                        <Label x:Name="LblEstadoBadge"
+                                               Text="Sin selección"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="#64748B" />
+                                    </Border>
+
+                                    <HorizontalStackLayout x:Name="PanelSwitchEstadoEdicion"
+                                                           IsVisible="False"
+                                                           Spacing="8">
+                                        <Switch x:Name="SwtDetalleEstado" OnColor="#10B981" />
+                                        <Label Text="Cuenta activa"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="#0F172A"
+                                               VerticalOptions="Center" />
+                                    </HorizontalStackLayout>
+                                </VerticalStackLayout>
                             </VerticalStackLayout>
 
+                            <!-- PESTAÑA PERMISOS -->
                             <VerticalStackLayout x:Name="PanelTabPermisos"
                                                  IsVisible="False"
                                                  Spacing="6">
-                                <Grid ColumnDefinitions="*,Auto">
-                                    <Label Grid.Column="0"
-                                           Text="Vistas habilitadas en menú lateral"
-                                           FontSize="11"
-                                           FontAttributes="Bold"
-                                           TextColor="#475569"
-                                           VerticalOptions="Center" />
-                                    <Button x:Name="BtnRestablecerRol"
-                                            Grid.Column="1"
-                                            Text="Por rol"
+                                <Label x:Name="LblAvisoPermisos"
+                                       Text="Marca las vistas a las que podrá acceder este usuario."
+                                       FontSize="11"
+                                       TextColor="#475569" />
+
+                                <HorizontalStackLayout x:Name="PanelAccionesRapidasPermisos"
+                                                       Spacing="6">
+                                    <Button x:Name="BtnMarcarTodas"
+                                            Text="Todas"
                                             HeightRequest="26"
-                                            Padding="8,0"
-                                            FontSize="10"
+                                            Padding="10,0"
+                                            FontSize="11"
                                             CornerRadius="6"
-                                            BackgroundColor="#E2E8F0"
-                                            TextColor="#1E293B"
+                                            BackgroundColor="#EFF6FF"
+                                            TextColor="#1D4ED8"
                                             IsEnabled="False"
-                                            Clicked="OnRestablecerPermisosRolClicked" />
-                                </Grid>
+                                            Clicked="OnMarcarTodasPermisosClicked" />
+
+                                    <Button x:Name="BtnLimpiarPermisos"
+                                            Text="Ninguna"
+                                            HeightRequest="26"
+                                            Padding="10,0"
+                                            FontSize="11"
+                                            CornerRadius="6"
+                                            BackgroundColor="#F1F5F9"
+                                            TextColor="#334155"
+                                            IsEnabled="False"
+                                            Clicked="OnLimpiarPermisosClicked" />
+                                </HorizontalStackLayout>
 
                                 <VerticalStackLayout x:Name="StackPermisosVistas" Spacing="4" />
                             </VerticalStackLayout>
