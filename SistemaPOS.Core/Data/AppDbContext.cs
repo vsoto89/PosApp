@@ -34,6 +34,7 @@ namespace SistemaPOS.Core.Data
                 entity.Property(u => u.Clave).HasMaxLength(100).IsRequired();
                 entity.Property(u => u.NombreCompleto).HasMaxLength(100).IsRequired();
                 entity.Property(u => u.Rol).HasMaxLength(50).IsRequired();
+                entity.Property(u => u.PermisosVistas).HasMaxLength(500);
             });
         }
     }

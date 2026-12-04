@@ -36,75 +36,30 @@ public partial class MainShellPage : ContentPage
 
     private void AplicarPermisosPorRol()
     {
-        string rol = _usuarioActual?.Rol ?? "Administrador";
+        var vistas = SistemaPOS.Core.Services.UsuarioService.ObtenerVistasPermitidas(_usuarioActual);
 
-        if (rol.Equals("Vendedor", StringComparison.OrdinalIgnoreCase))
-        {
-            BtnNavCaja.IsVisible = false;
-            BtnNavVentas.IsVisible = true;
-            BtnNavLibroVentas.IsVisible = false;
-            BtnNavLibroCompras.IsVisible = false;
-            BtnNavFolios.IsVisible = false;
-            BtnNavCompras.IsVisible = false;
-            BtnNavClientes.IsVisible = false;
-            BtnNavCobrar.IsVisible = false;
-            BtnNavPedidos.IsVisible = true;
-            BtnNavProductos.IsVisible = false;
-            BtnNavUsuarios.IsVisible = false;
-            BtnNavReportes.IsVisible = false;
-            BtnNavConfiguracion.IsVisible = false;
-            return;
-        }
+        BtnNavCaja.IsVisible = vistas.Contains("CAJA");
+        BtnNavVentas.IsVisible = vistas.Contains("VENTAS");
+        BtnNavLibroVentas.IsVisible = vistas.Contains("LIBRO_VENTAS");
+        BtnNavLibroCompras.IsVisible = vistas.Contains("LIBRO_COMPRAS");
+        BtnNavFolios.IsVisible = vistas.Contains("FOLIOS");
+        BtnNavCompras.IsVisible = vistas.Contains("COMPRAS");
+        BtnNavClientes.IsVisible = vistas.Contains("CLIENTES");
+        BtnNavCobrar.IsVisible = vistas.Contains("COBRAR");
+        BtnNavPedidos.IsVisible = vistas.Contains("PEDIDOS");
+        BtnNavProductos.IsVisible = vistas.Contains("PRODUCTOS");
+        BtnNavUsuarios.IsVisible = vistas.Contains("USUARIOS");
+        BtnNavReportes.IsVisible = vistas.Contains("REPORTES");
+        BtnNavConfiguracion.IsVisible = vistas.Contains("CONFIGURACION");
+    }
 
-        if (rol.Equals("Bodeguero", StringComparison.OrdinalIgnoreCase))
-        {
-            BtnNavCaja.IsVisible = false;
-            BtnNavVentas.IsVisible = false;
-            BtnNavLibroVentas.IsVisible = false;
-            BtnNavLibroCompras.IsVisible = false;
-            BtnNavFolios.IsVisible = false;
-            BtnNavCompras.IsVisible = true;
-            BtnNavClientes.IsVisible = false;
-            BtnNavCobrar.IsVisible = false;
-            BtnNavPedidos.IsVisible = false;
-            BtnNavProductos.IsVisible = false;
-            BtnNavUsuarios.IsVisible = false;
-            BtnNavReportes.IsVisible = false;
-            BtnNavConfiguracion.IsVisible = false;
-            return;
-        }
+    private void OnNavegarUsuariosClicked(object? sender, EventArgs e)
+    {
+        ResaltarBoton(BtnNavUsuarios);
+        LblTituloVista.Text = "Gestión de Usuarios y Permisos";
 
-        if (rol.Equals("Cajero", StringComparison.OrdinalIgnoreCase))
-        {
-            BtnNavCaja.IsVisible = true;
-            BtnNavVentas.IsVisible = true;
-            BtnNavLibroVentas.IsVisible = false;
-            BtnNavLibroCompras.IsVisible = false;
-            BtnNavFolios.IsVisible = false;
-            BtnNavCompras.IsVisible = false;
-            BtnNavClientes.IsVisible = false;
-            BtnNavCobrar.IsVisible = false;
-            BtnNavPedidos.IsVisible = true;
-            BtnNavProductos.IsVisible = false;
-            BtnNavUsuarios.IsVisible = false;
-            BtnNavReportes.IsVisible = false;
-            BtnNavConfiguracion.IsVisible = false;
-            return;
-        }
-
-        BtnNavCaja.IsVisible = true;
-        BtnNavVentas.IsVisible = true;
-        BtnNavLibroVentas.IsVisible = true;
-        BtnNavLibroCompras.IsVisible = true;
-        BtnNavFolios.IsVisible = true;
-        BtnNavCompras.IsVisible = true;
-        BtnNavClientes.IsVisible = true;
-        BtnNavCobrar.IsVisible = true;
-        BtnNavPedidos.IsVisible = true;
-        BtnNavProductos.IsVisible = true;
-        BtnNavUsuarios.IsVisible = true;
-        BtnNavReportes.IsVisible = true;
-        BtnNavConfiguracion.IsVisible = true;
+        var usuariosPage = new UsuariosPage(_usuarioActual);
+        ContentArea.Content = usuariosPage.Content;
     }
 
     private void OnToggleMenuClicked(object? sender, EventArgs e)

@@ -99,7 +99,7 @@
                     <Button x:Name="BtnNavUsuarios"
                             Text="👤  Usuarios"
                             Style="{StaticResource NavItemStyle}"
-                            Clicked="OnNavegarSeccionClicked" />
+                            Clicked="OnNavegarUsuariosClicked" />
                     <Button x:Name="BtnNavReportes"
                             Text="📈  Reportes"
                             Style="{StaticResource NavItemStyle}"

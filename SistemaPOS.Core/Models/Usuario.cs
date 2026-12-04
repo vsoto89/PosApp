@@ -7,6 +7,7 @@ public class Usuario
     public string Clave { get; set; } = string.Empty;
     public string NombreCompleto { get; set; } = string.Empty;
     public string Rol { get; set; } = "Cajero";
+    public string? PermisosVistas { get; set; }
     public int HorasTurno { get; set; } = 9;
     public bool Estado { get; set; } = true;
 }

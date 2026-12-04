@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SistemaPOS.Core.Data;
 using SistemaPOS.Core.Models;
@@ -9,6 +10,38 @@ public class ResultadoLogin
     public bool Exitoso { get; init; }
     public string Mensaje { get; init; } = string.Empty;
     public Usuario? Usuario { get; init; }
+}
+public static class VistasSistema
+{
+    public sealed record VistaDefinicion(string Clave, string Etiqueta, string Icono);
+
+    public static readonly IReadOnlyList<VistaDefinicion> Todas =
+    [
+        new("CAJA", "Control de Caja", "🏠"),
+        new("VENTAS", "Punto de Venta", "🛒"),
+        new("LIBRO_VENTAS", "Libro Ventas LVE", "📊"),
+        new("LIBRO_COMPRAS", "Libro de Compras", "📄"),
+        new("FOLIOS", "Control de Folios", "📋"),
+        new("COMPRAS", "Recepción Compras", "📥"),
+        new("CLIENTES", "Clientes", "👥"),
+        new("COBRAR", "Cuentas por Cobrar", "💲"),
+        new("PEDIDOS", "Pedidos / Reservas", "📅"),
+        new("PRODUCTOS", "Productos", "📦"),
+        new("USUARIOS", "Usuarios", "👤"),
+        new("REPORTES", "Reportes", "📈"),
+        new("CONFIGURACION", "Configuración", "⚙️")
+    ];
+
+    public static HashSet<string> ClavesPorDefectoSegunRol(string? rol)
+    {
+        if (!string.IsNullOrWhiteSpace(rol) &&
+            rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase))
+        {
+            return Todas.Select(v => v.Clave).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        return ["VENTAS"];
+    }
 }
 
 public class UsuarioService
@@ -33,7 +66,6 @@ public class UsuarioService
             };
         }
 
-        // Busca el usuario activo sin rastrear cambios en memoria
         var usuario = await _db.Usuarios
             .AsNoTracking()
             .FirstOrDefaultAsync(u => u.NombreUsuario.ToLower() == usuarioLimpio.ToLower());
@@ -73,9 +105,181 @@ public class UsuarioService
         };
     }
 
-    // Punto único para validar la clave; más adelante puede evolucionar a hash sin cambiar la llamada
     private static bool VerificarClave(string claveGuardada, string claveIngresada)
     {
         return claveGuardada == claveIngresada;
+    }
+
+    public List<Usuario> ObtenerUsuarios(string filtro = "", string rol = "Todos", string estado = "Todos")
+    {
+        var query = _db.Usuarios.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+        {
+            string q = filtro.Trim().ToLower();
+            query = query.Where(u =>
+                u.NombreUsuario.ToLower().Contains(q) ||
+                u.NombreCompleto.ToLower().Contains(q) ||
+                u.Rol.ToLower().Contains(q));
+        }
+
+        if (!string.IsNullOrWhiteSpace(rol) && !rol.Equals("Todos", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(u => u.Rol == rol);
+        }
+
+        if (estado.Equals("Activos", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(u => u.Estado);
+        }
+        else if (estado.Equals("Inactivos", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(u => !u.Estado);
+        }
+
+        return query.OrderBy(u => u.NombreUsuario).ToList();
+    }
+
+    public List<string> ObtenerRolesDisponibles()
+    {
+        var rolesDb = _db.Usuarios
+            .AsNoTracking()
+            .Where(u => !string.IsNullOrWhiteSpace(u.Rol))
+            .Select(u => u.Rol.Trim())
+            .Distinct()
+            .ToList();
+
+        var lista = new List<string> { "Administrador" };
+        foreach (var r in rolesDb.OrderBy(x => x))
+        {
+            if (!lista.Any(existing => existing.Equals(r, StringComparison.OrdinalIgnoreCase)))
+            {
+                lista.Add(r);
+            }
+        }
+
+        return lista;
+    }
+
+    public void GuardarUsuario(Usuario usuario, bool esNuevo)
+    {
+        usuario.NombreUsuario = usuario.NombreUsuario.Trim();
+        usuario.NombreCompleto = usuario.NombreCompleto.Trim();
+        usuario.Rol = string.IsNullOrWhiteSpace(usuario.Rol) ? "Vendedor" : usuario.Rol.Trim();
+
+        if (esNuevo)
+        {
+            bool duplicado = _db.Usuarios.Any(u => u.NombreUsuario.ToLower() == usuario.NombreUsuario.ToLower());
+            if (duplicado)
+            {
+                throw new InvalidOperationException($"Ya existe un usuario con el login '{usuario.NombreUsuario}'.");
+            }
+
+            usuario.Estado = true;
+            _db.Usuarios.Add(usuario);
+        }
+        else
+        {
+            var existente = _db.Usuarios.Find(usuario.UsuarioID)
+                ?? throw new InvalidOperationException("No se encontró el usuario a actualizar.");
+
+            bool duplicado = _db.Usuarios.Any(u =>
+                u.UsuarioID != usuario.UsuarioID &&
+                u.NombreUsuario.ToLower() == usuario.NombreUsuario.ToLower());
+
+            if (duplicado)
+            {
+                throw new InvalidOperationException($"Ya existe otro usuario con el login '{usuario.NombreUsuario}'.");
+            }
+
+            existente.NombreUsuario = usuario.NombreUsuario;
+            existente.NombreCompleto = usuario.NombreCompleto;
+            if (!string.IsNullOrWhiteSpace(usuario.Clave))
+            {
+                existente.Clave = usuario.Clave;
+            }
+            existente.Rol = usuario.Rol;
+            existente.PermisosVistas = usuario.PermisosVistas;
+            existente.HorasTurno = usuario.HorasTurno;
+            existente.Estado = usuario.Estado;
+        }
+
+        _db.SaveChanges();
+    }
+
+    public void EliminarUsuario(int usuarioId, int? usuarioActualId = null)
+    {
+        if (usuarioActualId.HasValue && usuarioActualId.Value == usuarioId)
+        {
+            throw new InvalidOperationException("No puedes eliminar el usuario con el que tienes sesión iniciada.");
+        }
+
+        var u = _db.Usuarios.Find(usuarioId)
+            ?? throw new InvalidOperationException("El usuario seleccionado no existe.");
+
+        if (u.Estado && u.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase))
+        {
+            int adminsActivos = _db.Usuarios.Count(x => x.Estado && x.Rol.ToLower() == "administrador");
+            if (adminsActivos <= 1)
+            {
+                throw new InvalidOperationException("Debe quedar al menos un Administrador activo en el sistema.");
+            }
+        }
+
+        try
+        {
+            _db.Usuarios.Remove(u);
+            _db.SaveChanges();
+        }
+        catch (DbUpdateException)
+        {
+            throw new InvalidOperationException(
+                "Este usuario tiene registros históricos asociados en el sistema. Desactívalo en su lugar para mantener la auditoría.");
+        }
+    }
+
+    public static HashSet<string> ObtenerVistasPermitidas(Usuario? usuario)
+    {
+        if (usuario is null)
+        {
+            return [];
+        }
+
+        if (usuario.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase))
+        {
+            return VistasSistema.Todas.Select(v => v.Clave).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+
+        if (!string.IsNullOrWhiteSpace(usuario.PermisosVistas))
+        {
+            try
+            {
+                var lista = JsonSerializer.Deserialize<List<string>>(usuario.PermisosVistas);
+                if (lista is not null)
+                {
+                    return lista
+                        .Where(s => !string.IsNullOrWhiteSpace(s))
+                        .Select(s => s.Trim().ToUpperInvariant())
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                }
+            }
+            catch
+            {
+                // Si el JSON no es válido, cae a respaldo por rol
+            }
+        }
+
+        return VistasSistema.ClavesPorDefectoSegunRol(usuario.Rol);
+    }
+
+    public static string SerializarVistas(IEnumerable<string> clavesVistas)
+    {
+        var limpias = clavesVistas
+            .Where(s => !string.IsNullOrWhiteSpace(s))
+            .Select(s => s.Trim().ToUpperInvariant())
+            .Distinct()
+            .ToList();
+
+        return JsonSerializer.Serialize(limpias);
     }
 }
