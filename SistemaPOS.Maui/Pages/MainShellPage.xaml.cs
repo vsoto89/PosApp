@@ -89,15 +89,53 @@ public partial class MainShellPage : ContentPage
         }
     }
 
-    private void AbrirControlDeCaja()
+    private async void AbrirControlDeCaja()
     {
         ResaltarBoton(BtnNavCaja);
         LblTituloVista.Text = "Apertura y Cierre de Caja";
 
         var cajaPage = new CajaPage(_usuarioActual);
         cajaPage.AbrirCajaSolicitada += AbrirModalDeCajaAsync;
+        cajaPage.ExtenderTurnoSolicitada += AbrirModalExtensionTurnoAsync;
+        cajaPage.CerrarCajaSolicitada += AbrirModalCerrarCajaAsync;
 
         ContentArea.Content = cajaPage.Content;
+        await cajaPage.CargarEstadoCajaDesdeDbAsync();
+    }
+
+    private INavigation? ObtenerNavegacionModal()
+    {
+        return Navigation?.ModalStack is not null
+            ? Navigation
+            : Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation;
+    }
+
+    private async Task<bool> AbrirModalExtensionTurnoAsync(SistemaPOS.Core.Models.CajaTurno turno)
+    {
+        var nav = ObtenerNavegacionModal();
+        if (nav is null)
+        {
+            await DisplayAlertAsync("Navegación", "No hay pila de navegación disponible.", "Aceptar");
+            return false;
+        }
+
+        var modal = new ExtenderTurnoModal(turno);
+        await nav.PushModalAsync(modal);
+        return await modal.ResultadoAsync;
+    }
+
+    private async Task<ResultadoCierreCaja?> AbrirModalCerrarCajaAsync(SistemaPOS.Core.Models.CajaTurno turno)
+    {
+        var nav = ObtenerNavegacionModal();
+        if (nav is null)
+        {
+            await DisplayAlertAsync("Navegación", "No hay pila de navegación disponible.", "Aceptar");
+            return null;
+        }
+
+        var modal = new CerrarCajaModal(turno);
+        await nav.PushModalAsync(modal);
+        return await modal.ResultadoAsync;
     }
 
     private async Task<int?> AbrirModalDeCajaAsync()

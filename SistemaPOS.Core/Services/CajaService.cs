@@ -102,21 +102,69 @@ public class CajaService
         return true;
     }
 
-    public async Task<bool> CerrarTurnoAsync(int turnoId, int efectivoReal, string? observaciones = null)
+    public async Task<bool> CerrarTurnoAsync(
+        int turnoId,
+        int efectivoReal,
+        string? observaciones = null,
+        int? montoEfectivoVentas = null,
+        int? montoTarjetaVentas = null,
+        int? montoTransferenciaVentas = null,
+        int? montoCreditoComercial = null,
+        string? usuarioAdminAutorizador = null,
+        bool cierrePorExpiracion = false)
     {
         var turno = await _db.CajaTurnos.FindAsync(turnoId);
-        if (turno == null || turno.Estado != "Abierta")
+        if (turno == null || !turno.Estado.Equals("Abierta", StringComparison.OrdinalIgnoreCase))
             return false;
 
-        // Mientras no exista la tabla de ventas migrada, se considera 0 en ventas de efectivo del turno
-        int ventasEfectivo = turno.MontoEfectivoVentas;
-        int esperado = turno.MontoInicial + ventasEfectivo;
+        // Calcular esperado ANTES de sobrescribir con valores declarados del cierre
+        int ventasEfectivoBase = montoEfectivoVentas ?? turno.MontoEfectivoVentas;
+        int esperado = turno.MontoInicial + ventasEfectivoBase;
+
+        if (montoEfectivoVentas.HasValue)
+            turno.MontoEfectivoVentas = montoEfectivoVentas.Value;
+
+        if (montoTarjetaVentas.HasValue)
+            turno.MontoTarjetaVentas = montoTarjetaVentas.Value;
+
+        if (montoTransferenciaVentas.HasValue)
+            turno.MontoTransferenciaVentas = montoTransferenciaVentas.Value;
+
+        if (montoCreditoComercial.HasValue)
+            turno.MontoCreditoComercial = montoCreditoComercial.Value;
 
         turno.FechaCierre = DateTime.Now;
         turno.MontoEfectivoReal = efectivoReal;
         turno.Diferencia = efectivoReal - esperado;
-        turno.Observaciones = observaciones ?? string.Empty;
         turno.Estado = "Cerrada";
+
+        List<string> notas = new();
+
+        if (!string.IsNullOrWhiteSpace(usuarioAdminAutorizador) || cierrePorExpiracion)
+        {
+            string adminTexto = string.IsNullOrWhiteSpace(usuarioAdminAutorizador)
+                ? "no especificado"
+                : usuarioAdminAutorizador.Trim();
+
+            string prefijo = cierrePorExpiracion
+                ? $"[Cierre en turno expirado gestionado/autorizado por Admin '{adminTexto}' el {DateTime.Now:dd/MM/yyyy HH:mm}]"
+                : $"[Cierre autorizado por Admin '{adminTexto}' el {DateTime.Now:dd/MM/yyyy HH:mm}]";
+
+            notas.Add(prefijo);
+        }
+
+        if (!string.IsNullOrWhiteSpace(observaciones))
+        {
+            notas.Add(observaciones.Trim());
+        }
+
+        string textoCierre = string.Join(" ", notas);
+        if (!string.IsNullOrWhiteSpace(textoCierre))
+        {
+            turno.Observaciones = string.IsNullOrWhiteSpace(turno.Observaciones)
+                ? textoCierre
+                : $"{turno.Observaciones} | {textoCierre}";
+        }
 
         await _db.SaveChangesAsync();
         return true;

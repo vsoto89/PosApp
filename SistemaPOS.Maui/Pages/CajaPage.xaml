@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Core.Helpers"
              x:Class="SistemaPOS.Maui.Pages.CajaPage"
              Title="Control de Caja"
              BackgroundColor="#F4F6FF">
@@ -23,7 +24,7 @@
 
             <Button x:Name="BtnAbrirCaja"
                     Grid.Column="1"
-                    Text="🔓 Abrir Caja"
+                    Text=" Abrir Caja"
                     FontFamily="Segoe UI"
                     HeightRequest="38"
                     Padding="14,2"
@@ -35,7 +36,14 @@
                     FontSize="12"
                     FontAttributes="Bold"
                     LineBreakMode="NoWrap"
-                    Clicked="OnAbrirCajaClicked" />
+                    Clicked="OnAbrirCajaClicked">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="{x:Static helpers:IconosPos.CandadoAbierto}"
+                                     FontFamily="Segoe Fluent Icons"
+                                     Size="15"
+                                     Color="#7C3AED" />
+                </Button.ImageSource>
+            </Button>
 
             <!-- Tarjetas de Estado, Hora y Fondo -->
             <HorizontalStackLayout Grid.Column="2"
@@ -49,12 +57,21 @@
                         <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="1">
-                        <Label x:Name="LblEstadoTag"
-                               Text="🔴 CAJA CERRADA"
-                               FontFamily="Segoe UI"
-                               FontSize="10"
-                               FontAttributes="Bold"
-                               TextColor="#EF4444" />
+                        <HorizontalStackLayout Spacing="4">
+                            <Label x:Name="LblEstadoIcono"
+                                   Text="{x:Static helpers:IconosPos.CandadoCerrado}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="11"
+                                   TextColor="#EF4444"
+                                   VerticalOptions="Center" />
+                            <Label x:Name="LblEstadoTag"
+                                   Text="CAJA CERRADA"
+                                   FontFamily="Segoe UI"
+                                   FontSize="10"
+                                   FontAttributes="Bold"
+                                   TextColor="#EF4444"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
                         <Label x:Name="LblEstadoDetalle"
                                Text="Turno --"
                                FontFamily="Segoe UI"
@@ -72,11 +89,19 @@
                         <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="1">
-                        <Label Text="🕒 INICIO TURNO"
-                               FontFamily="Segoe UI"
-                               FontSize="10"
-                               FontAttributes="Bold"
-                               TextColor="#2563EB" />
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{x:Static helpers:IconosPos.Reloj}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="11"
+                                   TextColor="#2563EB"
+                                   VerticalOptions="Center" />
+                            <Label Text="INICIO TURNO"
+                                   FontFamily="Segoe UI"
+                                   FontSize="10"
+                                   FontAttributes="Bold"
+                                   TextColor="#2563EB"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
                         <Label x:Name="LblHoraApertura"
                                Text="--:--"
                                FontFamily="Segoe UI"
@@ -94,11 +119,19 @@
                         <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
                     <VerticalStackLayout Spacing="1">
-                        <Label Text="🪙 FONDO INICIAL"
-                               FontFamily="Segoe UI"
-                               FontSize="10"
-                               FontAttributes="Bold"
-                               TextColor="#7C3AED" />
+                        <HorizontalStackLayout Spacing="4">
+                            <Label Text="{x:Static helpers:IconosPos.Dinero}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="11"
+                                   TextColor="#7C3AED"
+                                   VerticalOptions="Center" />
+                            <Label Text="FONDO INICIAL"
+                                   FontFamily="Segoe UI"
+                                   FontSize="10"
+                                   FontAttributes="Bold"
+                                   TextColor="#7C3AED"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
                         <Label x:Name="LblFondoInicial"
                                Text="$ 0"
                                FontFamily="Segoe UI"
@@ -111,7 +144,7 @@
 
             <Button x:Name="BtnVerResumen"
                     Grid.Column="3"
-                    Text="📈 Ver resumen del turno"
+                    Text=" Ver resumen del turno"
                     FontFamily="Segoe UI"
                     HeightRequest="38"
                     Padding="14,2"
@@ -123,7 +156,14 @@
                     FontSize="12"
                     FontAttributes="Bold"
                     LineBreakMode="NoWrap"
-                    Clicked="OnVerResumenClicked" />
+                    Clicked="OnVerResumenClicked">
+                <Button.ImageSource>
+                    <FontImageSource Glyph="{x:Static helpers:IconosPos.ResumenTurno}"
+                                     FontFamily="Segoe Fluent Icons"
+                                     Size="15"
+                                     Color="#2563EB" />
+                </Button.ImageSource>
+            </Button>
         </Grid>
 
         <!-- Área de Trabajo Responsiva + Capa de Caja Cerrada -->
@@ -149,12 +189,19 @@
 
                         <Grid RowDefinitions="Auto,Auto"
                               RowSpacing="6">
-                            <Label Grid.Row="0"
-                                   Text="🏷️ BUSCAR TICKET PENDIENTE"
-                                   FontFamily="Segoe UI"
-                                   FontSize="11"
-                                   FontAttributes="Bold"
-                                   TextColor="#1E3A8A" />
+                            <HorizontalStackLayout Grid.Row="0" Spacing="5">
+                                <Label Text="{x:Static helpers:IconosPos.Ticket}"
+                                       FontFamily="Segoe Fluent Icons"
+                                       FontSize="12"
+                                       TextColor="#1E3A8A"
+                                       VerticalOptions="Center" />
+                                <Label Text="BUSCAR TICKET PENDIENTE"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11"
+                                       FontAttributes="Bold"
+                                       TextColor="#1E3A8A"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
 
                             <Grid Grid.Row="1"
                                   ColumnDefinitions="*,94,106,94"
@@ -169,7 +216,7 @@
                                        HorizontalOptions="Fill" />
 
                                 <Button Grid.Column="1"
-                                        Text="🔍 Buscar"
+                                        Text=" Buscar"
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
                                         Padding="6,2"
@@ -180,10 +227,17 @@
                                         FontAttributes="Bold"
                                         LineBreakMode="NoWrap"
                                         VerticalOptions="Center"
-                                        HorizontalOptions="Fill" />
+                                        HorizontalOptions="Fill">
+                                    <Button.ImageSource>
+                                        <FontImageSource Glyph="{x:Static helpers:IconosPos.Buscar}"
+                                                         FontFamily="Segoe Fluent Icons"
+                                                         Size="13"
+                                                         Color="White" />
+                                    </Button.ImageSource>
+                                </Button>
 
                                 <Button Grid.Column="2"
-                                        Text="🔄 Recargar"
+                                        Text=" Recargar"
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
                                         Padding="6,2"
@@ -196,10 +250,17 @@
                                         FontAttributes="Bold"
                                         LineBreakMode="NoWrap"
                                         VerticalOptions="Center"
-                                        HorizontalOptions="Fill" />
+                                        HorizontalOptions="Fill">
+                                    <Button.ImageSource>
+                                        <FontImageSource Glyph="{x:Static helpers:IconosPos.Actualizar}"
+                                                         FontFamily="Segoe Fluent Icons"
+                                                         Size="13"
+                                                         Color="#2563EB" />
+                                    </Button.ImageSource>
+                                </Button>
 
                                 <Button Grid.Column="3"
-                                        Text="🗑️ Limpiar"
+                                        Text=" Limpiar"
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
                                         Padding="6,2"
@@ -212,7 +273,14 @@
                                         FontAttributes="Bold"
                                         LineBreakMode="NoWrap"
                                         VerticalOptions="Center"
-                                        HorizontalOptions="Fill" />
+                                        HorizontalOptions="Fill">
+                                    <Button.ImageSource>
+                                        <FontImageSource Glyph="{x:Static helpers:IconosPos.Limpiar}"
+                                                         FontFamily="Segoe Fluent Icons"
+                                                         Size="13"
+                                                         Color="#EF4444" />
+                                    </Button.ImageSource>
+                                </Button>
                             </Grid>
                         </Grid>
                     </Border>
@@ -229,12 +297,19 @@
 
                         <Grid RowDefinitions="Auto,*,Auto"
                               RowSpacing="6">
-                            <Label Grid.Row="0"
-                                   Text="🧾 TICKETS PENDIENTES DE PAGO"
-                                   FontFamily="Segoe UI"
-                                   FontSize="11"
-                                   FontAttributes="Bold"
-                                   TextColor="#1E3A8A" />
+                            <HorizontalStackLayout Grid.Row="0" Spacing="5">
+                                <Label Text="{x:Static helpers:IconosPos.Boleta}"
+                                       FontFamily="Segoe Fluent Icons"
+                                       FontSize="12"
+                                       TextColor="#1E3A8A"
+                                       VerticalOptions="Center" />
+                                <Label Text="TICKETS PENDIENTES DE PAGO"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11"
+                                       FontAttributes="Bold"
+                                       TextColor="#1E3A8A"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
 
                             <CollectionView x:Name="LstTicketsPendientes"
                                             Grid.Row="1"
@@ -252,8 +327,10 @@
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="34" />
                                             </Border.StrokeShape>
-                                            <Label Text="🧾"
-                                                   FontSize="30"
+                                            <Label Text="{x:Static helpers:IconosPos.Boleta}"
+                                                   FontFamily="Segoe Fluent Icons"
+                                                   FontSize="28"
+                                                   TextColor="#2563EB"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center" />
                                         </Border>
@@ -269,20 +346,34 @@
 
                             <Grid Grid.Row="2"
                                   ColumnDefinitions="*,Auto">
-                                <Label x:Name="LblTotalResultados"
-                                       Grid.Column="0"
-                                       Text="✔ 0 ticket(s) encontrado(s)"
-                                       FontFamily="Segoe UI"
-                                       FontSize="12"
-                                       FontAttributes="Bold"
-                                       TextColor="#7C3AED" />
+                                <HorizontalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="{x:Static helpers:IconosPos.Check}"
+                                           FontFamily="Segoe Fluent Icons"
+                                           FontSize="12"
+                                           TextColor="#7C3AED"
+                                           VerticalOptions="Center" />
+                                    <Label x:Name="LblTotalResultados"
+                                           Text="0 ticket(s) encontrado(s)"
+                                           FontFamily="Segoe UI"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="#7C3AED"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
 
-                                <Label x:Name="LblUltimaActualizacion"
-                                       Grid.Column="1"
-                                       Text="🕒 Última actualización: --:--:--"
-                                       FontFamily="Segoe UI"
-                                       FontSize="12"
-                                       TextColor="#64748B" />
+                                <HorizontalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="{x:Static helpers:IconosPos.Reloj}"
+                                           FontFamily="Segoe Fluent Icons"
+                                           FontSize="12"
+                                           TextColor="#64748B"
+                                           VerticalOptions="Center" />
+                                    <Label x:Name="LblUltimaActualizacion"
+                                           Text="Última actualización: --:--:--"
+                                           FontFamily="Segoe UI"
+                                           FontSize="12"
+                                           TextColor="#64748B"
+                                           VerticalOptions="Center" />
+                                </HorizontalStackLayout>
                             </Grid>
                         </Grid>
                     </Border>
@@ -299,12 +390,19 @@
 
                         <Grid RowDefinitions="Auto,*"
                               RowSpacing="6">
-                            <Label Grid.Row="0"
-                                   Text="🔎 DETALLE DEL TICKET SELECCIONADO"
-                                   FontFamily="Segoe UI"
-                                   FontSize="11"
-                                   FontAttributes="Bold"
-                                   TextColor="#1E3A8A" />
+                            <HorizontalStackLayout Grid.Row="0" Spacing="5">
+                                <Label Text="{x:Static helpers:IconosPos.Buscar}"
+                                       FontFamily="Segoe Fluent Icons"
+                                       FontSize="12"
+                                       TextColor="#1E3A8A"
+                                       VerticalOptions="Center" />
+                                <Label Text="DETALLE DEL TICKET SELECCIONADO"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11"
+                                       FontAttributes="Bold"
+                                       TextColor="#1E3A8A"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
 
                             <CollectionView x:Name="LstDetalleTicket"
                                             Grid.Row="1">
@@ -321,8 +419,10 @@
                                             <Border.StrokeShape>
                                                 <RoundRectangle CornerRadius="34" />
                                             </Border.StrokeShape>
-                                            <Label Text="🔎"
-                                                   FontSize="30"
+                                            <Label Text="{x:Static helpers:IconosPos.Buscar}"
+                                                   FontFamily="Segoe Fluent Icons"
+                                                   FontSize="28"
+                                                   TextColor="#7C3AED"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center" />
                                         </Border>
@@ -388,7 +488,7 @@
                                       ColumnSpacing="8">
                                     <Button x:Name="BtnDocBoleta"
                                             Grid.Column="0"
-                                            Text="📄 BOLETA ELECTRÓNICA"
+                                            Text=" BOLETA ELECTRÓNICA"
                                             FontFamily="Segoe UI"
                                             HeightRequest="40"
                                             Padding="6,2"
@@ -398,11 +498,18 @@
                                             FontSize="11"
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
-                                            Clicked="OnSeleccionarDocClicked" />
+                                            Clicked="OnSeleccionarDocClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="14"
+                                                             Color="White" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnDocFactura"
                                             Grid.Column="1"
-                                            Text="📑 FACTURA ELECTRÓNICA"
+                                            Text=" FACTURA ELECTRÓNICA"
                                             FontFamily="Segoe UI"
                                             HeightRequest="40"
                                             Padding="6,2"
@@ -414,7 +521,14 @@
                                             FontSize="11"
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
-                                            Clicked="OnSeleccionarDocClicked" />
+                                            Clicked="OnSeleccionarDocClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Factura}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="14"
+                                                             Color="#0F172A" />
+                                        </Button.ImageSource>
+                                    </Button>
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
@@ -465,7 +579,7 @@
                                       RowSpacing="6">
                                     <Button x:Name="BtnPagoEfectivo"
                                             Grid.Row="0" Grid.Column="0"
-                                            Text="💵 EFECTIVO"
+                                            Text=" EFECTIVO"
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
@@ -478,11 +592,18 @@
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             VerticalOptions="Center"
-                                            Clicked="OnSeleccionarPagoClicked" />
+                                            Clicked="OnSeleccionarPagoClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Efectivo}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#065F46" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnPagoDebito"
                                             Grid.Row="0" Grid.Column="1"
-                                            Text="💳 DÉBITO"
+                                            Text=" DÉBITO"
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
@@ -495,11 +616,18 @@
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             VerticalOptions="Center"
-                                            Clicked="OnSeleccionarPagoClicked" />
+                                            Clicked="OnSeleccionarPagoClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Debito}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#0F172A" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnPagoCredito"
                                             Grid.Row="0" Grid.Column="2"
-                                            Text="💳 CRÉDITO"
+                                            Text=" CRÉDITO"
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
@@ -512,11 +640,18 @@
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             VerticalOptions="Center"
-                                            Clicked="OnSeleccionarPagoClicked" />
+                                            Clicked="OnSeleccionarPagoClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Credito}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#0F172A" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnPagoCreditoComercial"
                                             Grid.Row="1" Grid.Column="0"
-                                            Text="📅 A PLAZO"
+                                            Text=" A PLAZO"
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
@@ -529,11 +664,18 @@
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             VerticalOptions="Center"
-                                            Clicked="OnSeleccionarPagoClicked" />
+                                            Clicked="OnSeleccionarPagoClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.APlazo}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#0F172A" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnPagoTransferencia"
                                             Grid.Row="1" Grid.Column="1"
-                                            Text="🏦 TRANSFER."
+                                            Text=" TRANSFER."
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
@@ -546,11 +688,18 @@
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             VerticalOptions="Center"
-                                            Clicked="OnSeleccionarPagoClicked" />
+                                            Clicked="OnSeleccionarPagoClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Transferencia}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#0F172A" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnPagoMultiple"
                                             Grid.Row="1" Grid.Column="2"
-                                            Text="🔀 MÚLTIPLE"
+                                            Text=" MÚLTIPLE"
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
@@ -563,7 +712,14 @@
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             VerticalOptions="Center"
-                                            Clicked="OnSeleccionarPagoClicked" />
+                                            Clicked="OnSeleccionarPagoClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.PagoMultiple}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#0F172A" />
+                                        </Button.ImageSource>
+                                    </Button>
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
@@ -648,11 +804,19 @@
                                         </Border.StrokeShape>
                                         <VerticalStackLayout Spacing="2"
                                                              VerticalOptions="Center">
-                                            <Label Text="💵 VUELTO"
-                                                   FontFamily="Segoe UI"
-                                                   FontSize="10"
-                                                   FontAttributes="Bold"
-                                                   TextColor="#166534" />
+                                            <HorizontalStackLayout Spacing="4">
+                                                <Label Text="{x:Static helpers:IconosPos.Vuelto}"
+                                                       FontFamily="Segoe Fluent Icons"
+                                                       FontSize="11"
+                                                       TextColor="#166534"
+                                                       VerticalOptions="Center" />
+                                                <Label Text="VUELTO"
+                                                       FontFamily="Segoe UI"
+                                                       FontSize="10"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#166534"
+                                                       VerticalOptions="Center" />
+                                            </HorizontalStackLayout>
                                             <Label x:Name="LblVuelto"
                                                    Text="$ 0"
                                                    FontFamily="Segoe UI"
@@ -743,7 +907,7 @@
                                 </HorizontalStackLayout>
 
                                 <Button x:Name="BtnCobrarTicket"
-                                        Text="⚡ COBRAR Y EMITIR DTE"
+                                        Text=" COBRAR Y EMITIR DTE"
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
                                         BackgroundColor="#7C3AED"
@@ -751,12 +915,19 @@
                                         CornerRadius="8"
                                         FontSize="13"
                                         FontAttributes="Bold"
-                                        IsEnabled="False" />
+                                        IsEnabled="False">
+                                    <Button.ImageSource>
+                                        <FontImageSource Glyph="{x:Static helpers:IconosPos.CobrarDte}"
+                                                         FontFamily="Segoe Fluent Icons"
+                                                         Size="15"
+                                                         Color="White" />
+                                    </Button.ImageSource>
+                                </Button>
 
                                 <Grid ColumnDefinitions="*,*"
                                       ColumnSpacing="8">
                                     <Button Grid.Column="0"
-                                            Text="🖨️ VISTA PREVIA"
+                                            Text=" VISTA PREVIA"
                                             FontFamily="Segoe UI"
                                             HeightRequest="34"
                                             Padding="4,2"
@@ -767,11 +938,18 @@
                                             CornerRadius="8"
                                             FontSize="11"
                                             FontAttributes="Bold"
-                                            LineBreakMode="NoWrap" />
+                                            LineBreakMode="NoWrap">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.VistaPrevia}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#1D4ED8" />
+                                        </Button.ImageSource>
+                                    </Button>
 
                                     <Button x:Name="BtnAnularTicket"
                                             Grid.Column="1"
-                                            Text="🚫 ANULAR TICKET"
+                                            Text=" ANULAR TICKET"
                                             FontFamily="Segoe UI"
                                             HeightRequest="34"
                                             Padding="4,2"
@@ -783,7 +961,14 @@
                                             FontSize="11"
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
-                                            IsEnabled="False" />
+                                            IsEnabled="False">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Anular}"
+                                                             FontFamily="Segoe Fluent Icons"
+                                                             Size="13"
+                                                             Color="#EF4444" />
+                                        </Button.ImageSource>
+                                    </Button>
                                 </Grid>
                             </VerticalStackLayout>
                         </Border>
@@ -791,7 +976,7 @@
                 </ScrollView>
             </Grid>
 
-            <!-- Capa Inicial de Bloqueo cuando la Caja está Cerrada -->
+            <!-- Capa de Bloqueo: Caja Cerrada o Turno Expirado -->
             <Grid x:Name="OverlayCajaCerrada"
                   BackgroundColor="#E6F1F5F9"
                   IsVisible="True">
@@ -805,19 +990,52 @@
                         <RoundRectangle CornerRadius="16" />
                     </Border.StrokeShape>
 
-                    <VerticalStackLayout Spacing="8"
+                    <VerticalStackLayout Spacing="10"
                                          HorizontalOptions="Center">
-                        <Label Text="🔒 LA CAJA SE ENCUENTRA CERRADA"
-                               FontFamily="Segoe UI"
-                               FontSize="17"
-                               FontAttributes="Bold"
-                               TextColor="#0F172A"
-                               HorizontalTextAlignment="Center" />
-                        <Label Text="Presione el botón 'Abrir Caja' para iniciar su jornada."
+                        <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                            <Label x:Name="LblOverlayIcono"
+                                   Text="{x:Static helpers:IconosPos.CandadoCerrado}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="18"
+                                   TextColor="#D97706"
+                                   VerticalOptions="Center" />
+                            <Label x:Name="LblOverlayTitulo"
+                                   Text="LA CAJA SE ENCUENTRA CERRADA"
+                                   FontFamily="Segoe UI"
+                                   FontSize="17"
+                                   FontAttributes="Bold"
+                                   TextColor="#0F172A"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <Label x:Name="LblOverlayMensaje"
+                               Text="Presione el botón 'Abrir Caja' para iniciar su jornada."
                                FontFamily="Segoe UI"
                                FontSize="14"
                                TextColor="#475569"
                                HorizontalTextAlignment="Center" />
+
+                        <Button x:Name="BtnSolicitarExtensionOverlay"
+                                Text=" Solicitar Extensión de Turno"
+                                FontFamily="Segoe UI"
+                                HeightRequest="42"
+                                Padding="20,0"
+                                Margin="0,6,0,0"
+                                BackgroundColor="#2563EB"
+                                TextColor="White"
+                                CornerRadius="8"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                IsVisible="False"
+                                HorizontalOptions="Center"
+                                Clicked="OnSolicitarExtensionOverlayClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.CandadoAbierto}"
+                                                 FontFamily="Segoe Fluent Icons"
+                                                 Size="14"
+                                                 Color="White" />
+                            </Button.ImageSource>
+                        </Button>
                     </VerticalStackLayout>
                 </Border>
             </Grid>

@@ -10,6 +10,7 @@ public partial class CajaPage : ContentPage
     private readonly Usuario? _usuarioActual;
     private readonly IServiceProvider? _services;
     private bool _formateandoPagaCon;
+    private bool _cargandoEstado;
 
     private CajaTurno? _turnoActual;
     private string _tipoDocSeleccionado = "Boleta Electrónica";
@@ -17,6 +18,8 @@ public partial class CajaPage : ContentPage
     private int _totalCobrarActual = 0;
 
     public event Func<Task<int?>>? AbrirCajaSolicitada;
+    public event Func<CajaTurno, Task<bool>>? ExtenderTurnoSolicitada;
+    public event Func<CajaTurno, Task<ResultadoCierreCaja?>>? CerrarCajaSolicitada;
 
     public CajaPage(Usuario? usuario = null)
     {
@@ -30,75 +33,202 @@ public partial class CajaPage : ContentPage
         ActualizarEstadoCajaUI();
     }
 
-    private INavigation? ObtenerNavegacionModal()
+    protected override async void OnAppearing()
     {
-        if (Navigation?.ModalStack is not null)
+        base.OnAppearing();
+        await CargarEstadoCajaDesdeDbAsync();
+    }
+
+    private string ObtenerUsuarioActual()
+    {
+        return string.IsNullOrWhiteSpace(_usuarioActual?.NombreUsuario)
+            ? "admin"
+            : _usuarioActual.NombreUsuario.Trim();
+    }
+
+    private int ObtenerHorasTurnoUsuario()
+    {
+        return (_usuarioActual?.HorasTurno ?? 0) > 0
+            ? _usuarioActual!.HorasTurno
+            : CajaService.HorasTurnoPorDefecto;
+    }
+
+    public async Task CargarEstadoCajaDesdeDbAsync()
+    {
+        if (_cargandoEstado)
         {
-            return Navigation;
+            return;
         }
 
-        return Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation;
+        if (_services is null)
+        {
+            await DisplayAlertAsync(
+                "Error de Configuración",
+                "No se pudo resolver el contenedor de servicios para conectar con la base de datos.",
+                "Aceptar");
+            return;
+        }
+
+        _cargandoEstado = true;
+        try
+        {
+            string usuario = ObtenerUsuarioActual();
+
+            using var scope = _services.CreateScope();
+            var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+
+            _turnoActual = await cajaService.ObtenerTurnoAbiertoAsync(usuario);
+            LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
+            ActualizarEstadoCajaUI();
+
+            var turnosExpirados = await cajaService.ObtenerTurnosExpiradosDeOtrosAsync(usuario);
+            if (turnosExpirados.Count > 0)
+            {
+                string detalle = string.Join("\n", turnosExpirados.Select(t =>
+                    $"• Turno #{t.CajaTurnoID} ({t.Usuario}) — venció el {t.FechaLimite:dd/MM/yyyy HH:mm}"));
+
+                await DisplayAlertAsync(
+                    "Turnos Expirados Detectados",
+                    $"Existen {turnosExpirados.Count} turno(s) abierto(s) fuera de horario:\n\n{detalle}",
+                    "Entendido");
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync(
+                "Error de Base de Datos",
+                $"No se pudo consultar el estado de caja en MySQL:\n{ex.Message}",
+                "Aceptar");
+        }
+        finally
+        {
+            _cargandoEstado = false;
+        }
+    }
+
+    private readonly FontImageSource _iconoBtnCaja = new()
+    {
+        FontFamily = "Segoe Fluent Icons",
+        Size = 15
+    };
+
+    private bool EstaTurnoAbierto =>
+        _turnoActual is not null &&
+        _turnoActual.Estado.Equals("Abierta", StringComparison.OrdinalIgnoreCase);
+
+    private bool EstaTurnoExpirado =>
+        EstaTurnoAbierto &&
+        _turnoActual!.FechaLimite.HasValue &&
+        DateTime.Now > _turnoActual.FechaLimite.Value;
+
+    private Task MostrarAlertaAsync(string titulo, string mensaje, string cancelar = "Aceptar")
+    {
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        return paginaActiva.DisplayAlertAsync(titulo, mensaje, cancelar);
     }
 
     private void ActualizarEstadoCajaUI()
     {
-        bool estaAbierta = _turnoActual is not null &&
-                           _turnoActual.Estado.Equals("Abierta", StringComparison.OrdinalIgnoreCase);
+        bool abierta = EstaTurnoAbierto;
+        bool expirado = EstaTurnoExpirado;
 
-        OverlayCajaCerrada.IsVisible = !estaAbierta;
+        OverlayCajaCerrada.IsVisible = !abierta || expirado;
+        BtnAbrirCaja.ImageSource = _iconoBtnCaja;
 
-        if (estaAbierta && _turnoActual is not null)
+        if (abierta && _turnoActual is not null)
         {
-            BtnAbrirCaja.Text = "🔒 Cerrar Caja";
+            BtnAbrirCaja.Text = " Cerrar Caja";
             BtnAbrirCaja.TextColor = Color.FromArgb("#EF4444");
             BtnAbrirCaja.BorderColor = Color.FromArgb("#FECACA");
+            _iconoBtnCaja.Glyph = IconosPos.CandadoCerrado;
+            _iconoBtnCaja.Color = Color.FromArgb("#EF4444");
 
-            LblEstadoTag.Text = "🟢 CAJA ABIERTA";
-            LblEstadoTag.TextColor = Color.FromArgb("#10B981");
+            if (expirado)
+            {
+                LblEstadoIcono.Text = IconosPos.CandadoCerrado;
+                LblEstadoIcono.TextColor = Color.FromArgb("#EF4444");
+                LblEstadoTag.Text = "TURNO VENCIDO";
+                LblEstadoTag.TextColor = Color.FromArgb("#EF4444");
+
+                LblOverlayIcono.Text = IconosPos.CandadoCerrado;
+                LblOverlayIcono.TextColor = Color.FromArgb("#D97706");
+                LblOverlayTitulo.Text = $"TURNO LÍMITE ALCANZADO ({_turnoActual.FechaLimite:dd/MM HH:mm})";
+                LblOverlayMensaje.Text = "Su jornada ha expirado. Solicite una extensión autorizada a un Administrador o realice el arqueo de cierre.";
+                BtnSolicitarExtensionOverlay.IsVisible = true;
+            }
+            else
+            {
+                LblEstadoIcono.Text = IconosPos.CandadoAbierto;
+                LblEstadoIcono.TextColor = Color.FromArgb("#10B981");
+                LblEstadoTag.Text = "CAJA ABIERTA";
+                LblEstadoTag.TextColor = Color.FromArgb("#10B981");
+                BtnSolicitarExtensionOverlay.IsVisible = false;
+            }
+
             LblEstadoDetalle.Text = $"Turno #{_turnoActual.CajaTurnoID}";
             LblHoraApertura.Text = _turnoActual.FechaApertura.ToString("HH:mm:ss");
             LblFondoInicial.Text = MonedaHelper.Formatear(_turnoActual.MontoInicial, conSigno: true);
         }
         else
         {
-            BtnAbrirCaja.Text = "🔓 Abrir Caja";
+            BtnAbrirCaja.Text = " Abrir Caja";
             BtnAbrirCaja.TextColor = Color.FromArgb("#7C3AED");
             BtnAbrirCaja.BorderColor = Color.FromArgb("#C4B5FD");
+            _iconoBtnCaja.Glyph = IconosPos.CandadoAbierto;
+            _iconoBtnCaja.Color = Color.FromArgb("#7C3AED");
 
-            LblEstadoTag.Text = "🔴 CAJA CERRADA";
+            LblEstadoIcono.Text = IconosPos.CandadoCerrado;
+            LblEstadoIcono.TextColor = Color.FromArgb("#EF4444");
+            LblEstadoTag.Text = "CAJA CERRADA";
             LblEstadoTag.TextColor = Color.FromArgb("#EF4444");
             LblEstadoDetalle.Text = "Turno --";
             LblHoraApertura.Text = "--:--";
             LblFondoInicial.Text = MonedaHelper.Formatear(0, conSigno: true);
+
+            LblOverlayIcono.Text = IconosPos.CandadoCerrado;
+            LblOverlayIcono.TextColor = Color.FromArgb("#D97706");
+            LblOverlayTitulo.Text = "LA CAJA SE ENCUENTRA CERRADA";
+            LblOverlayMensaje.Text = "Presione el botón 'Abrir Caja' para iniciar su jornada.";
+            BtnSolicitarExtensionOverlay.IsVisible = false;
+        }
+    }
+
+    private async void OnSolicitarExtensionOverlayClicked(object? sender, EventArgs e)
+    {
+        if (_turnoActual is null || ExtenderTurnoSolicitada is null)
+        {
+            return;
+        }
+
+        bool extendido = await ExtenderTurnoSolicitada.Invoke(_turnoActual);
+        if (extendido)
+        {
+            await CargarEstadoCajaDesdeDbAsync();
+            await MostrarAlertaAsync("Turno Extendido", "La vigencia del turno fue actualizada en la base de datos.", "Aceptar");
         }
     }
 
     private async void OnAbrirCajaClicked(object? sender, EventArgs e)
     {
+        if (_services is null)
+        {
+            await MostrarAlertaAsync("Error", "No hay conexión disponible con los servicios de base de datos.", "Aceptar");
+            return;
+        }
+
         bool estaAbierta = _turnoActual is not null &&
                            _turnoActual.Estado.Equals("Abierta", StringComparison.OrdinalIgnoreCase);
 
         if (estaAbierta && _turnoActual is not null)
         {
-            bool confirmar = await DisplayAlertAsync(
-                "Cerrar Caja",
-                $"¿Deseas cerrar el Turno #{_turnoActual.CajaTurnoID}?",
-                "Cerrar Turno",
-                "Cancelar");
-
-            if (!confirmar)
-            {
-                return;
-            }
-
-            _turnoActual = null;
-            ActualizarEstadoCajaUI();
+            // Al presionar "Cerrar Caja" abre directamente CerrarCajaModal (si venció, el modal pide clave de Admin)
+            await CerrarTurnoEnDbAsync();
             return;
         }
 
         if (AbrirCajaSolicitada is null)
         {
-            await DisplayAlertAsync("Error", "No se pudo conectar la apertura de caja con la ventana principal.", "Aceptar");
+            await MostrarAlertaAsync("Error", "No se pudo conectar la apertura de caja con la ventana principal.", "Aceptar");
             return;
         }
 
@@ -108,45 +238,128 @@ public partial class CajaPage : ContentPage
             return;
         }
 
-        AplicarAperturaTurno(montoInicial.Value);
+        await AplicarAperturaTurnoAsync(montoInicial.Value);
     }
 
-    public void AplicarAperturaTurno(int montoInicial)
+    public async Task AplicarAperturaTurnoAsync(int montoInicial)
     {
-        string usuario = _usuarioActual?.NombreUsuario ?? "admin";
-        int horasTurno = (_usuarioActual?.HorasTurno ?? 0) > 0 ? _usuarioActual!.HorasTurno : 9;
-
-        if (_services is not null)
+        if (_services is null)
         {
-            using var scope = _services.CreateScope();
-            _ = scope.ServiceProvider.GetService<CajaService>();
+            await MostrarAlertaAsync("Error", "No se encontró el contenedor de servicios.");
+            return;
         }
 
-        _turnoActual = new CajaTurno
+        try
         {
-            Usuario = usuario,
-            FechaApertura = DateTime.Now,
-            FechaLimite = DateTime.Now.AddHours(horasTurno),
-            MontoInicial = montoInicial,
-            Estado = "Abierta"
-        };
+            string usuario = ObtenerUsuarioActual();
+            int horasTurno = ObtenerHorasTurnoUsuario();
 
-        LblUltimaActualizacion.Text = $"🕒 Última actualización: {DateTime.Now:HH:mm:ss}";
-        ActualizarEstadoCajaUI();
+            using var scope = _services.CreateScope();
+            var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+
+            _turnoActual = await cajaService.AbrirTurnoAsync(usuario, montoInicial, horasTurno);
+            LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
+            ActualizarEstadoCajaUI();
+        }
+        catch (Exception ex)
+        {
+            await MostrarAlertaAsync(
+                "Error al Abrir Caja",
+                $"No se pudo registrar la apertura de turno en MySQL:\n{ex.Message}");
+        }
+    }
+
+    private async Task CerrarTurnoEnDbAsync()
+    {
+        if (_turnoActual is null || _services is null)
+        {
+            return;
+        }
+
+        if (CerrarCajaSolicitada is null)
+        {
+            await MostrarAlertaAsync("Error", "No se pudo conectar el cierre de caja con la ventana principal.");
+            return;
+        }
+
+        ResultadoCierreCaja? resultado = await CerrarCajaSolicitada.Invoke(_turnoActual);
+        if (resultado is null || !resultado.Cerrado)
+        {
+            return;
+        }
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+
+            bool cerrado = await cajaService.CerrarTurnoAsync(
+                turnoId: _turnoActual.CajaTurnoID,
+                efectivoReal: resultado.EfectivoReal,
+                observaciones: resultado.Observaciones,
+                montoEfectivoVentas: resultado.MontoEfectivoVentas,
+                montoTarjetaVentas: resultado.MontoTarjetaVentas,
+                montoTransferenciaVentas: resultado.MontoTransferenciaVentas,
+                montoCreditoComercial: resultado.MontoCreditoComercial,
+                usuarioAdminAutorizador: resultado.UsuarioAdminAutorizador,
+                cierrePorExpiracion: resultado.CierrePorExpiracion);
+
+            if (!cerrado)
+            {
+                await MostrarAlertaAsync("Aviso", "El turno ya no figuraba como abierto en la base de datos.");
+            }
+
+            _turnoActual = null;
+            LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
+            ActualizarEstadoCajaUI();
+
+            await MostrarAlertaAsync(
+                "Turno Cerrado",
+                "El cierre de caja fue registrado correctamente.");
+        }
+        catch (Exception ex)
+        {
+            await MostrarAlertaAsync(
+                "Error al Cerrar Caja",
+                $"No se pudo guardar el cierre del turno en MySQL:\n{ex.Message}");
+        }
     }
 
     private async void OnVerResumenClicked(object? sender, EventArgs e)
     {
-        if (_turnoActual is null)
+        if (_turnoActual is null || _services is null)
         {
-            await DisplayAlertAsync("Caja Cerrada", "Debes abrir un turno para consultar el resumen.", "Entendido");
+            await MostrarAlertaAsync("Caja Cerrada", "Debes abrir un turno para consultar el resumen.", "Entendido");
             return;
         }
 
-        await DisplayAlertAsync(
-            $"Resumen Turno #{_turnoActual.CajaTurnoID}",
-            $"Usuario: {_turnoActual.Usuario}\nApertura: {_turnoActual.FechaApertura:dd/MM/yyyy HH:mm}\nFondo inicial: {MonedaHelper.Formatear(_turnoActual.MontoInicial, conSigno: true)}",
-            "Cerrar");
+        try
+        {
+            using var scope = _services.CreateScope();
+            var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+
+            var turnoDb = await cajaService.ObtenerTurnoAbiertoAsync(ObtenerUsuarioActual()) ?? _turnoActual;
+            _turnoActual = turnoDb;
+
+            int efectivoEsperado = turnoDb.MontoInicial + turnoDb.MontoEfectivoVentas;
+
+            string mensaje =
+                $"Usuario: {turnoDb.Usuario}\n" +
+                $"Apertura: {turnoDb.FechaApertura:dd/MM/yyyy HH:mm}\n" +
+                $"Límite turno: {turnoDb.FechaLimite:dd/MM/yyyy HH:mm} (+{turnoDb.HorasExtendidas}h ext.)\n\n" +
+                $"Fondo inicial: {MonedaHelper.Formatear(turnoDb.MontoInicial, conSigno: true)}\n" +
+                $"Ventas efectivo: {MonedaHelper.Formatear(turnoDb.MontoEfectivoVentas, conSigno: true)}\n" +
+                $"Ventas tarjeta: {MonedaHelper.Formatear(turnoDb.MontoTarjetaVentas, conSigno: true)}\n" +
+                $"Ventas transferencia: {MonedaHelper.Formatear(turnoDb.MontoTransferenciaVentas, conSigno: true)}\n" +
+                $"Crédito comercial: {MonedaHelper.Formatear(turnoDb.MontoCreditoComercial, conSigno: true)}\n\n" +
+                $"Efectivo esperado en caja: {MonedaHelper.Formatear(efectivoEsperado, conSigno: true)}";
+
+            await MostrarAlertaAsync($"Resumen Turno #{turnoDb.CajaTurnoID}", mensaje, "Cerrar");
+        }
+        catch (Exception ex)
+        {
+            await MostrarAlertaAsync("Error", $"No se pudo leer el resumen desde MySQL:\n{ex.Message}");
+        }
     }
 
     private void OnSeleccionarDocClicked(object? sender, EventArgs e)
@@ -250,6 +463,4 @@ public partial class CajaPage : ContentPage
         int vuelto = pagaCon > _totalCobrarActual ? pagaCon - _totalCobrarActual : 0;
         LblVuelto.Text = MonedaHelper.Formatear(vuelto, conSigno: true);
     }
-
-
 }

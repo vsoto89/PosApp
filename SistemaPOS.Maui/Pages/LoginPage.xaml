@@ -73,7 +73,7 @@
                            TextColor="#64748B" />
                 </VerticalStackLayout>
 
-                <!-- Campo Usuario -->
+                <!-- Campo Usuario con icono vectorial -->
                 <Border Stroke="#CBD5E1"
                         StrokeThickness="1"
                         BackgroundColor="#F8FAFC"
@@ -82,15 +82,28 @@
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
 
-                    <Entry x:Name="TxtUsuario"
-                           Placeholder="Usuario"
-                           PlaceholderColor="#94A3B8"
-                           TextColor="#0F172A"
-                           FontSize="15"
-                           ReturnType="Next" />
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="10"
+                          VerticalOptions="Center">
+                        <Label Grid.Column="0"
+                               Text="&#xE77B;"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="16"
+                               TextColor="#64748B"
+                               VerticalOptions="Center" />
+
+                        <Entry x:Name="TxtUsuario"
+                               Grid.Column="1"
+                               Placeholder="Usuario"
+                               PlaceholderColor="#94A3B8"
+                               TextColor="#0F172A"
+                               FontSize="15"
+                               ReturnType="Next"
+                               Completed="OnUsuarioCompleted" />
+                    </Grid>
                 </Border>
 
-                <!-- Campo Contraseña -->
+                <!-- Campo Contraseña con icono candado y botón ver/ocultar vectorial -->
                 <Border Stroke="#CBD5E1"
                         StrokeThickness="1"
                         BackgroundColor="#F8FAFC"
@@ -99,10 +112,18 @@
                         <RoundRectangle CornerRadius="12" />
                     </Border.StrokeShape>
 
-                    <Grid ColumnDefinitions="*,Auto"
+                    <Grid ColumnDefinitions="Auto,*,Auto"
+                          ColumnSpacing="10"
                           VerticalOptions="Center">
+                        <Label Grid.Column="0"
+                               Text="&#xE72E;"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="16"
+                               TextColor="#64748B"
+                               VerticalOptions="Center" />
+
                         <Entry x:Name="TxtClave"
-                               Grid.Column="0"
+                               Grid.Column="1"
                                Placeholder="Contraseña"
                                PlaceholderColor="#94A3B8"
                                TextColor="#0F172A"
@@ -112,25 +133,23 @@
                                Completed="OnIniciarSesionClicked" />
 
                         <Button x:Name="BtnToggleClave"
-                                Grid.Column="1"
-                                Text="👁"
+                                Grid.Column="2"
+                                Text="&#xE7B3;"
+                                FontFamily="Segoe Fluent Icons"
                                 BackgroundColor="Transparent"
                                 TextColor="#475569"
                                 FontSize="16"
                                 Padding="8,0"
+                                MinimumWidthRequest="36"
                                 Clicked="OnToggleClaveClicked" />
                     </Grid>
                 </Border>
 
-                <!-- Opciones: Recordarme, Abrir maximizado y Olvidaste tu contraseña -->
-                <Grid RowDefinitions="Auto,Auto"
-                      ColumnDefinitions="Auto,*"
-                      RowSpacing="10"
-                      ColumnSpacing="16"
+                <!-- Opciones: Recordarme y Abrir maximizado -->
+                <Grid ColumnDefinitions="*,Auto"
                       VerticalOptions="Center">
 
-                    <HorizontalStackLayout Grid.Row="0"
-                                           Grid.Column="0"
+                    <HorizontalStackLayout Grid.Column="0"
                                            Spacing="6"
                                            VerticalOptions="Center">
                         <CheckBox x:Name="ChkRecordarme"
@@ -138,11 +157,14 @@
                         <Label Text="Recordarme"
                                FontSize="13"
                                TextColor="#334155"
-                               VerticalOptions="Center" />
+                               VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnToggleRecordarmeTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </HorizontalStackLayout>
 
-                    <HorizontalStackLayout Grid.Row="0"
-                                           Grid.Column="1"
+                    <HorizontalStackLayout Grid.Column="1"
                                            Spacing="6"
                                            VerticalOptions="Center">
                         <CheckBox x:Name="ChkMaximizado"
@@ -150,23 +172,12 @@
                         <Label Text="Abrir maximizado"
                                FontSize="13"
                                TextColor="#334155"
-                               VerticalOptions="Center" />
+                               VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnToggleMaximizadoTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
                     </HorizontalStackLayout>
-
-                    <Label Grid.Row="1"
-                           Grid.Column="0"
-                           Grid.ColumnSpan="2"
-                           Text="¿Olvidaste tu contraseña?"
-                           FontSize="13"
-                           FontAttributes="Bold"
-                           TextColor="#7C3AED"
-                           TextDecorations="Underline"
-                           HorizontalOptions="End"
-                           VerticalOptions="Center">
-                        <Label.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnOlvideClaveTapped" />
-                        </Label.GestureRecognizers>
-                    </Label>
                 </Grid>
 
                 <!-- Mensaje de estado / validación -->
@@ -175,27 +186,50 @@
                        FontSize="13"
                        TextColor="#DC2626" />
 
-                <!-- Botón Iniciar sesión -->
-                <Button x:Name="BtnIniciarSesion"
-                        Text="Iniciar sesión"
-                        HeightRequest="50"
-                        FontSize="16"
-                        FontAttributes="Bold"
-                        TextColor="White"
-                        CornerRadius="12"
-                        BackgroundColor="#2563EB"
-                        Clicked="OnIniciarSesionClicked" />
+                <!-- Botón Iniciar sesión con ruedita de carga integrada -->
+                <Grid HeightRequest="50">
+                    <Button x:Name="BtnIniciarSesion"
+                            Text="Iniciar sesión"
+                            HeightRequest="50"
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            TextColor="White"
+                            CornerRadius="12"
+                            BackgroundColor="#2563EB"
+                            Clicked="OnIniciarSesionClicked" />
+
+                    <HorizontalStackLayout x:Name="PanelCargandoLogin"
+                                           IsVisible="False"
+                                           Spacing="10"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center"
+                                           InputTransparent="True">
+                        <ActivityIndicator x:Name="SpinnerLogin"
+                                           IsRunning="False"
+                                           Color="White"
+                                           WidthRequest="20"
+                                           HeightRequest="20" />
+                        <Label Text="Verificando acceso..."
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="White"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Grid>
 
                 <!-- Pie de seguridad -->
                 <HorizontalStackLayout Spacing="6"
                                        HorizontalOptions="Center"
                                        Margin="0,8,0,0">
-                    <Label Text="🛡"
+                    <Label Text="&#xEA18;"
+                           FontFamily="Segoe Fluent Icons"
                            FontSize="13"
-                           TextColor="#64748B" />
-                    <Label Text="Acceso seguro y protegido"
+                           TextColor="#2563EB"
+                           VerticalOptions="Center" />
+                    <Label Text="Acceso seguro · Restablecimiento vía Administrador"
                            FontSize="12"
-                           TextColor="#64748B" />
+                           TextColor="#64748B"
+                           VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Grid>

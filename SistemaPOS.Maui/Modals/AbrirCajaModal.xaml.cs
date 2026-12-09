@@ -45,6 +45,23 @@ public partial class AbrirCajaModal : ContentPage
         await Navigation.PopModalAsync();
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await Task.Delay(120);
+
+        Dispatcher.Dispatch(() =>
+        {
+            TxtMontoInicial.Focus();
+    #if WINDOWS
+            if (TxtMontoInicial.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.TextBox nativeBox)
+            {
+                nativeBox.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+            }
+    #endif
+        });
+    }
+
     private void OnMontoInicialTextChanged(object? sender, TextChangedEventArgs e)
     {
         if (_formateandoMonto || sender is not Entry entry)
@@ -59,7 +76,10 @@ public partial class AbrirCajaModal : ContentPage
 
             if (string.IsNullOrWhiteSpace(actual))
             {
-                entry.Text = string.Empty;
+                if (entry.Text != string.Empty)
+                {
+                    entry.Text = string.Empty;
+                }
                 return;
             }
 
@@ -71,7 +91,11 @@ public partial class AbrirCajaModal : ContentPage
             if (entry.Text != formateado)
             {
                 entry.Text = formateado;
-                entry.CursorPosition = formateado.Length;
+                entry.Dispatcher.Dispatch(() =>
+                {
+                    entry.CursorPosition = formateado.Length;
+                    entry.SelectionLength = 0;
+                });
             }
         }
         finally

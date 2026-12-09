@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Core.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.ExtenderTurnoModal"
+             Title="Extensión de Turno"
+             BackgroundColor="#800F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border StrokeThickness="0"
+            BackgroundColor="White"
+            WidthRequest="400"
+            Padding="24"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="16" />
+        </Border.StrokeShape>
+
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Autorización de Extensión de Turno"
+                   FontFamily="Segoe UI"
+                   FontSize="17"
+                   FontAttributes="Bold"
+                   TextColor="#1E3A8A" />
+
+            <Label x:Name="LblInfoTurno"
+                   Text="Turno --"
+                   FontFamily="Segoe UI"
+                   FontSize="12"
+                   TextColor="#64748B" />
+
+            <!-- Usuario Administrador -->
+            <Label Text="Usuario Administrador:"
+                   FontFamily="Segoe UI"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="#334155" />
+            <Border Stroke="#CBD5E1"
+                    StrokeThickness="1"
+                    BackgroundColor="#F8FAFC"
+                    Padding="12,4">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="Auto,*"
+                      ColumnSpacing="10"
+                      VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="&#xE77B;"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="15"
+                           TextColor="#64748B"
+                           VerticalOptions="Center" />
+                    <Entry x:Name="TxtUsuarioAdmin"
+                           Grid.Column="1"
+                           Placeholder="Ej. admin"
+                           PlaceholderColor="#94A3B8"
+                           FontFamily="Segoe UI"
+                           FontSize="14"
+                           TextColor="#0F172A"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Contraseña Administrador con botón ver/ocultar igual al Login -->
+            <Label Text="Contraseña Administrador:"
+                   FontFamily="Segoe UI"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="#334155" />
+            <Border Stroke="#CBD5E1"
+                    StrokeThickness="1"
+                    BackgroundColor="#F8FAFC"
+                    Padding="12,4,6,4">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="Auto,*,Auto"
+                      ColumnSpacing="10"
+                      VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                           Text="&#xE72E;"
+                           FontFamily="Segoe Fluent Icons"
+                           FontSize="15"
+                           TextColor="#64748B"
+                           VerticalOptions="Center" />
+
+                    <Entry x:Name="TxtClaveAdmin"
+                           Grid.Column="1"
+                           Placeholder="Contraseña"
+                           PlaceholderColor="#94A3B8"
+                           IsPassword="True"
+                           FontFamily="Segoe UI"
+                           FontSize="14"
+                           TextColor="#0F172A"
+                           VerticalOptions="Center" />
+
+                    <Button x:Name="BtnToggleClave"
+                            Grid.Column="2"
+                            Text="&#xE7B3;"
+                            FontFamily="Segoe Fluent Icons"
+                            BackgroundColor="Transparent"
+                            TextColor="#475569"
+                            FontSize="15"
+                            Padding="8,0"
+                            MinimumWidthRequest="36"
+                            HeightRequest="34"
+                            Clicked="OnToggleClaveClicked" />
+                </Grid>
+            </Border>
+
+            <!-- Horas a Extender -->
+            <Label Text="Horas a Extender:"
+                    FontFamily="Segoe UI"
+                    FontSize="12"
+                    FontAttributes="Bold"
+                    TextColor="#334155" />
+            <Border Stroke="#CBD5E1"
+                    StrokeThickness="1"
+                    BackgroundColor="#F8FAFC"
+                    Padding="12,4">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Grid ColumnDefinitions="Auto,*"
+                    ColumnSpacing="10"
+                    VerticalOptions="Center">
+                    <Label Grid.Column="0"
+                        Text="{x:Static helpers:IconosPos.Reloj}"
+                        FontFamily="Segoe Fluent Icons"
+                        FontSize="15"
+                        TextColor="#64748B"
+                        VerticalOptions="Center" />
+
+                    <Picker x:Name="PkrHorasExtra"
+                            Grid.Column="1"
+                            FontFamily="Segoe UI"
+                            FontSize="14"
+                            TextColor="#0F172A"
+                            HorizontalOptions="Fill"
+                            VerticalOptions="Center">
+                        <Picker.ItemsSource>
+                            <x:Array Type="{x:Type x:String}">
+                                <x:String>1 Hora</x:String>
+                                <x:String>2 Horas</x:String>
+                                <x:String>3 Horas</x:String>
+                                <x:String>4 Horas</x:String>
+                            </x:Array>
+                        </Picker.ItemsSource>
+                    </Picker>
+                </Grid>
+            </Border>
+
+            <Label x:Name="LblErrorExtension"
+                   IsVisible="False"
+                   FontFamily="Segoe UI"
+                   FontSize="12"
+                   TextColor="#EF4444" />
+
+            <Button x:Name="BtnConcederExtension"
+                    Text="Conceder Extensión"
+                    HeightRequest="42"
+                    BackgroundColor="#10B981"
+                    TextColor="White"
+                    CornerRadius="12"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    Clicked="OnConcederExtensionClicked" />
+
+            <Button Text="Cancelar"
+                    HeightRequest="36"
+                    BackgroundColor="#F1F5F9"
+                    TextColor="#475569"
+                    CornerRadius="10"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    Clicked="OnCancelarClicked" />
+        </VerticalStackLayout>
+    </Border>
+</ContentPage>

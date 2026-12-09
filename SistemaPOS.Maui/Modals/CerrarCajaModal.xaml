@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SistemaPOS.Maui.Modals.CerrarCajaModal"
+             Title="Arqueo y Cierre de Caja"
+             BackgroundColor="#800F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border StrokeThickness="0"
+            BackgroundColor="White"
+            WidthRequest="720"
+            MaximumHeightRequest="720"
+            Padding="24"
+            HorizontalOptions="Center"
+            VerticalOptions="Center">
+        <Border.StrokeShape>
+            <RoundRectangle CornerRadius="16" />
+        </Border.StrokeShape>
+
+        <ScrollView>
+            <VerticalStackLayout Spacing="12">
+                <Label x:Name="LblTituloCierre"
+                       Text="Arqueo y Cierre de Caja"
+                       FontFamily="Segoe UI"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="#0F172A" />
+
+                <Label x:Name="LblSubtituloTurno"
+                       Text="Turno --"
+                       FontFamily="Segoe UI"
+                       FontSize="12"
+                       TextColor="#64748B" />
+
+                <!-- Dos columnas: Izquierda = Billetes/Monedas CLP fijos | Derecha = Desglose otros medios -->
+                <Grid ColumnDefinitions="1.15*,1*" ColumnSpacing="14">
+
+                    <!-- Columna Izquierda: Conteo fijo por denominación CLP -->
+                    <Border Grid.Column="0"
+                            x:Name="PanelDenominaciones"
+                            IsVisible="True"
+                            Stroke="#DBEAFE"
+                            StrokeThickness="1"
+                            BackgroundColor="#F8FAFC"
+                            Padding="12">
+                        <Border.StrokeShape>
+                            <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+
+                        <VerticalStackLayout x:Name="StackDenominaciones" Spacing="6">
+                            <Label Text="Efectivo Físico — Billetes y Monedas (CLP)"
+                                   FontFamily="Segoe UI"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#1E3A8A" />
+                            <!-- Filas generadas desde código -->
+                            <Label x:Name="LblTotalDenominaciones"
+                                   Text="Total efectivo contado: $ 0"
+                                   FontFamily="Segoe UI"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#047857"
+                                   HorizontalOptions="End" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Columna Derecha: Desglose declarado por otros medios de pago -->
+                    <VerticalStackLayout Grid.Column="1" Spacing="10">
+                        <Border Stroke="#E2E8F0"
+                                StrokeThickness="1"
+                                BackgroundColor="#F8FAFC"
+                                Padding="12">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Desglose Declarado por Medio de Pago ($)"
+                                       FontFamily="Segoe UI"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#1E3A8A" />
+
+                                <VerticalStackLayout Spacing="3">
+                                    <Label Text="Tarjetas (Débito / Crédito):"
+                                           FontFamily="Segoe UI"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#334155" />
+                                    <Border Stroke="#CBD5E1" StrokeThickness="1" BackgroundColor="White" Padding="8,2">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                        <Entry x:Name="TxtTarjetas"
+                                               Placeholder="0"
+                                               FontFamily="Segoe UI"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="#0F172A"
+                                               Keyboard="Numeric"
+                                               TextChanged="OnMontoFormateadoTextChanged" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Spacing="3">
+                                    <Label Text="Transferencias:"
+                                           FontFamily="Segoe UI"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#334155" />
+                                    <Border Stroke="#CBD5E1" StrokeThickness="1" BackgroundColor="White" Padding="8,2">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                        <Entry x:Name="TxtTransferencias"
+                                               Placeholder="0"
+                                               FontFamily="Segoe UI"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="#0F172A"
+                                               Keyboard="Numeric"
+                                               TextChanged="OnMontoFormateadoTextChanged" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Spacing="3">
+                                    <Label Text="Crédito Comercial / Interno:"
+                                           FontFamily="Segoe UI"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#334155" />
+                                    <Border Stroke="#CBD5E1" StrokeThickness="1" BackgroundColor="White" Padding="8,2">
+                                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
+                                        <Entry x:Name="TxtCreditoComercial"
+                                               Placeholder="0"
+                                               FontFamily="Segoe UI"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               TextColor="#0F172A"
+                                               Keyboard="Numeric"
+                                               TextChanged="OnMontoFormateadoTextChanged" />
+                                    </Border>
+                                </VerticalStackLayout>
+
+                                <Border Stroke="#BFDBFE"
+                                            StrokeThickness="1"
+                                            BackgroundColor="#EFF6FF"
+                                            Padding="10,8">
+                                        <Border.StrokeShape>
+                                            <RoundRectangle CornerRadius="10" />
+                                        </Border.StrokeShape>
+                                        <VerticalStackLayout Spacing="2">
+                                            <Label Text="Total Declarado (Efectivo + Medios):"
+                                                FontFamily="Segoe UI"
+                                                FontSize="11"
+                                                FontAttributes="Bold"
+                                                TextColor="#1E3A8A" />
+                                            <Label x:Name="LblTotalDeclaradoGeneral"
+                                                Text="$ 0"
+                                                FontFamily="Segoe UI"
+                                                FontSize="15"
+                                                FontAttributes="Bold"
+                                                TextColor="#1D4ED8"
+                                                HorizontalOptions="End" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Bloque de Administrador si el turno expiró -->
+                        <Border x:Name="PanelAutorizacionAdmin"
+                                IsVisible="False"
+                                Stroke="#FECACA"
+                                StrokeThickness="1"
+                                BackgroundColor="#FEF2F2"
+                                Padding="10">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Turno expirado: se requiere autorización de Administrador"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#B91C1C" />
+                                <Entry x:Name="TxtAdminCierreUsuario"
+                                       Placeholder="Usuario Administrador"
+                                       TextColor="#0F172A"
+                                       FontSize="13"
+                                       BackgroundColor="White" />
+                                <Entry x:Name="TxtAdminCierreClave"
+                                       Placeholder="Contraseña Administrador"
+                                       TextColor="#0F172A"
+                                       IsPassword="True"
+                                       FontSize="13"
+                                       BackgroundColor="White" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Bloque de Observación de Descuadre: aparece SOLO después de enviar si hay diferencia -->
+                        <Border x:Name="PanelObservacionDescuadre"
+                                IsVisible="False"
+                                Stroke="#FDE68A"
+                                StrokeThickness="1"
+                                BackgroundColor="#FFFBEB"
+                                Padding="10">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Se detectó diferencia respecto al registro del turno. Indica la observación para confirmar el cierre:"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#92400E" />
+                                <Editor x:Name="EdtObservacionDescuadre"
+                                        Placeholder="Motivo de la diferencia o novedad del cierre..."
+                                        TextColor="#0F172A"
+                                        HeightRequest="70"
+                                        FontSize="13"
+                                        BackgroundColor="White" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+
+                <Label x:Name="LblErrorCierre"
+                       IsVisible="False"
+                       FontFamily="Segoe UI"
+                       FontSize="12"
+                       TextColor="#EF4444" />
+
+                <Grid ColumnDefinitions="*,180" ColumnSpacing="10">
+                    <Button x:Name="BtnEnviarCierre"
+                            Grid.Column="0"
+                            Text="Enviar y Cerrar Caja"
+                            HeightRequest="44"
+                            BackgroundColor="#EF4444"
+                            TextColor="White"
+                            CornerRadius="10"
+                            FontSize="14"
+                            FontAttributes="Bold"
+                            Clicked="OnEnviarCierreClicked" />
+
+                    <Button Grid.Column="1"
+                            Text="Cancelar"
+                            HeightRequest="44"
+                            BackgroundColor="#F1F5F9"
+                            TextColor="#475569"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            Clicked="OnCancelarClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Border>
+</ContentPage>

@@ -1,7 +1,6 @@
 using Microsoft.Maui.Storage;
 using SistemaPOS.Core.Services;
 
-
 namespace SistemaPOS.Maui.Pages;
 
 public partial class LoginPage : ContentPage
@@ -11,6 +10,11 @@ public partial class LoginPage : ContentPage
     private const string PrefAbrirMaximizado = "pos_login_maximizado";
     private const string PrefRutaBanner = "pos_login_banner_path";
     private const string BannerPorDefecto = "login_banner.png";
+
+    private const string IconoOjoAbierto = "\uE7B3";
+    private const string IconoOjoCerrado = "\uED1A";
+
+    private bool _autenticando;
 
     public LoginPage()
     {
@@ -22,6 +26,7 @@ public partial class LoginPage : ContentPage
     {
         base.OnAppearing();
         CargarBanner();
+        EnfocarCampoInicial();
     }
 
     private void CargarPreferenciasIniciales()
@@ -35,6 +40,22 @@ public partial class LoginPage : ContentPage
         }
 
         ChkMaximizado.IsChecked = Preferences.Default.Get(PrefAbrirMaximizado, false);
+    }
+
+    private void EnfocarCampoInicial()
+    {
+        Dispatcher.Dispatch(async () =>
+        {
+            await Task.Delay(80);
+            if (ChkRecordarme.IsChecked && !string.IsNullOrWhiteSpace(TxtUsuario.Text))
+            {
+                TxtClave.Focus();
+            }
+            else
+            {
+                TxtUsuario.Focus();
+            }
+        });
     }
 
     private void CargarBanner()
@@ -51,22 +72,58 @@ public partial class LoginPage : ContentPage
         }
     }
 
+    private void OnUsuarioCompleted(object? sender, EventArgs e)
+    {
+        TxtClave.Focus();
+    }
+
     private void OnToggleClaveClicked(object? sender, EventArgs e)
     {
         TxtClave.IsPassword = !TxtClave.IsPassword;
-        BtnToggleClave.Text = TxtClave.IsPassword ? "👁" : "🙈";
+        BtnToggleClave.Text = TxtClave.IsPassword ? IconoOjoAbierto : IconoOjoCerrado;
     }
 
-    private async void OnOlvideClaveTapped(object? sender, EventArgs e)
+    private void OnToggleRecordarmeTapped(object? sender, TappedEventArgs e)
     {
-        await DisplayAlertAsync(
-            "Recuperación de acceso",
-            "Contacta a un administrador del sistema para restablecer o verificar tus credenciales.",
-            "Entendido");
+        if (!_autenticando)
+        {
+            ChkRecordarme.IsChecked = !ChkRecordarme.IsChecked;
+        }
+    }
+
+    private void OnToggleMaximizadoTapped(object? sender, TappedEventArgs e)
+    {
+        if (!_autenticando)
+        {
+            ChkMaximizado.IsChecked = !ChkMaximizado.IsChecked;
+        }
+    }
+
+    private void EstablecerEstadoCarga(bool cargando)
+    {
+        _autenticando = cargando;
+        BtnIniciarSesion.IsEnabled = !cargando;
+        BtnIniciarSesion.Text = cargando ? string.Empty : "Iniciar sesión";
+        BtnIniciarSesion.BackgroundColor = cargando
+            ? Color.FromArgb("#1D4ED8")
+            : Color.FromArgb("#2563EB");
+
+        PanelCargandoLogin.IsVisible = cargando;
+        SpinnerLogin.IsRunning = cargando;
+
+        TxtUsuario.IsEnabled = !cargando;
+        TxtClave.IsEnabled = !cargando;
+        ChkRecordarme.IsEnabled = !cargando;
+        ChkMaximizado.IsEnabled = !cargando;
     }
 
     private async void OnIniciarSesionClicked(object? sender, EventArgs e)
     {
+        if (_autenticando)
+        {
+            return;
+        }
+
         LblMensaje.IsVisible = false;
         LblMensaje.Text = string.Empty;
 
@@ -110,7 +167,10 @@ public partial class LoginPage : ContentPage
 
         try
         {
-            BtnIniciarSesion.IsEnabled = false;
+            EstablecerEstadoCarga(true);
+
+            // Cede un frame al hilo de UI para que el spinner y el cambio de color se pinten antes de abrir EF/MySQL
+            await Task.Yield();
 
             using var scope = services.CreateScope();
             var usuarioService = scope.ServiceProvider.GetRequiredService<UsuarioService>();
@@ -120,6 +180,8 @@ public partial class LoginPage : ContentPage
             if (!resultado.Exitoso || resultado.Usuario is null)
             {
                 MostrarError(resultado.Mensaje);
+                TxtClave.Text = string.Empty;
+                TxtClave.Focus();
                 return;
             }
 
@@ -133,7 +195,7 @@ public partial class LoginPage : ContentPage
         }
         finally
         {
-            BtnIniciarSesion.IsEnabled = true;
+            EstablecerEstadoCarga(false);
         }
     }
 
