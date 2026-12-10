@@ -41,4 +41,33 @@
     <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
     <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
     <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <!-- ========================================== -->
+    <!-- COLORES ADAPTATIVOS MODO CLARO / OSCURO   -->
+    <!-- ========================================== -->
+    
+    <!-- Colores base para pantallas y contenedores -->
+    <Color x:Key="FondoClaro">#F8FAFC</Color>
+    <Color x:Key="FondoOscuro">#0F172A</Color>
+
+    <Color x:Key="CardClaro">#FFFFFF</Color>
+    <Color x:Key="CardOscuro">#1E293B</Color>
+
+    <Color x:Key="TextoClaro">#0F172A</Color>
+    <Color x:Key="TextoOscuro">#F1F5F9</Color>
+
+    <Color x:Key="BordeClaro">#E2E8F0</Color>
+    <Color x:Key="BordeOscuro">#334155</Color>
+
+    <Color x:Key="SubCardClaro">#F8FAFC</Color>
+    <Color x:Key="SubCardOscuro">#273549</Color>
+
+    <Color x:Key="TextoSecundarioClaro">#64748B</Color>
+    <Color x:Key="TextoSecundarioOscuro">#94A3B8</Color>
+
+    <Color x:Key="TituloAcentoClaro">#1E3A8A</Color>
+    <Color x:Key="TituloAcentoOscuro">#93C5FD</Color>
+
+    <Color x:Key="OverlayClaro">#E6F1F5F9</Color>
+    <Color x:Key="OverlayOscuro">#E60F172A</Color>
 </ResourceDictionary>

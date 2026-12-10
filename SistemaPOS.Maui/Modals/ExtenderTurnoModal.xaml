@@ -4,11 +4,12 @@
              xmlns:helpers="clr-namespace:SistemaPOS.Core.Helpers"
              x:Class="SistemaPOS.Maui.Modals.ExtenderTurnoModal"
              Title="Extensión de Turno"
-             BackgroundColor="#800F172A"
+             BackgroundColor="#990F172A"
              NavigationPage.HasNavigationBar="False">
 
-    <Border StrokeThickness="0"
-            BackgroundColor="White"
+    <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            StrokeThickness="1"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
             WidthRequest="400"
             Padding="24"
             HorizontalOptions="Center"
@@ -22,23 +23,23 @@
                    FontFamily="Segoe UI"
                    FontSize="17"
                    FontAttributes="Bold"
-                   TextColor="#1E3A8A" />
+                   TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
 
             <Label x:Name="LblInfoTurno"
                    Text="Turno --"
                    FontFamily="Segoe UI"
                    FontSize="12"
-                   TextColor="#64748B" />
+                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
 
             <!-- Usuario Administrador -->
             <Label Text="Usuario Administrador:"
                    FontFamily="Segoe UI"
                    FontSize="12"
                    FontAttributes="Bold"
-                   TextColor="#334155" />
-            <Border Stroke="#CBD5E1"
+                   TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
+            <Border Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                     StrokeThickness="1"
-                    BackgroundColor="#F8FAFC"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
                     Padding="12,4">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="12" />
@@ -50,28 +51,29 @@
                            Text="&#xE77B;"
                            FontFamily="Segoe Fluent Icons"
                            FontSize="15"
-                           TextColor="#64748B"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                            VerticalOptions="Center" />
                     <Entry x:Name="TxtUsuarioAdmin"
                            Grid.Column="1"
                            Placeholder="Ej. admin"
-                           PlaceholderColor="#94A3B8"
+                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                           BackgroundColor="Transparent"
                            FontFamily="Segoe UI"
                            FontSize="14"
-                           TextColor="#0F172A"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                            VerticalOptions="Center" />
                 </Grid>
             </Border>
 
-            <!-- Contraseña Administrador con botón ver/ocultar igual al Login -->
+            <!-- Contraseña Administrador con botón ver/ocultar -->
             <Label Text="Contraseña Administrador:"
                    FontFamily="Segoe UI"
                    FontSize="12"
                    FontAttributes="Bold"
-                   TextColor="#334155" />
-            <Border Stroke="#CBD5E1"
+                   TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
+            <Border Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                     StrokeThickness="1"
-                    BackgroundColor="#F8FAFC"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
                     Padding="12,4,6,4">
                 <Border.StrokeShape>
                     <RoundRectangle CornerRadius="12" />
@@ -83,17 +85,18 @@
                            Text="&#xE72E;"
                            FontFamily="Segoe Fluent Icons"
                            FontSize="15"
-                           TextColor="#64748B"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                            VerticalOptions="Center" />
 
                     <Entry x:Name="TxtClaveAdmin"
                            Grid.Column="1"
                            Placeholder="Contraseña"
-                           PlaceholderColor="#94A3B8"
+                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                           BackgroundColor="Transparent"
                            IsPassword="True"
                            FontFamily="Segoe UI"
                            FontSize="14"
-                           TextColor="#0F172A"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                            VerticalOptions="Center" />
 
                     <Button x:Name="BtnToggleClave"
@@ -101,7 +104,7 @@
                             Text="&#xE7B3;"
                             FontFamily="Segoe Fluent Icons"
                             BackgroundColor="Transparent"
-                            TextColor="#475569"
+                            TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}"
                             FontSize="15"
                             Padding="8,0"
                             MinimumWidthRequest="36"
@@ -110,47 +113,41 @@
                 </Grid>
             </Border>
 
-            <!-- Horas a Extender -->
+            <!-- Horas a Extender (sin Border externo para evitar doble cuadro en ComboBox nativo) -->
             <Label Text="Horas a Extender:"
-                    FontFamily="Segoe UI"
-                    FontSize="12"
-                    FontAttributes="Bold"
-                    TextColor="#334155" />
-            <Border Stroke="#CBD5E1"
-                    StrokeThickness="1"
-                    BackgroundColor="#F8FAFC"
-                    Padding="12,4">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="12" />
-                </Border.StrokeShape>
-                <Grid ColumnDefinitions="Auto,*"
-                    ColumnSpacing="10"
-                    VerticalOptions="Center">
-                    <Label Grid.Column="0"
-                        Text="{x:Static helpers:IconosPos.Reloj}"
-                        FontFamily="Segoe Fluent Icons"
-                        FontSize="15"
-                        TextColor="#64748B"
-                        VerticalOptions="Center" />
+                   FontFamily="Segoe UI"
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
+            <Grid ColumnDefinitions="Auto,*"
+                  ColumnSpacing="8"
+                  VerticalOptions="Center">
+                <Label Grid.Column="0"
+                       Text="{x:Static helpers:IconosPos.Reloj}"
+                       FontFamily="Segoe Fluent Icons"
+                       FontSize="16"
+                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
+                       VerticalOptions="Center" />
 
-                    <Picker x:Name="PkrHorasExtra"
-                            Grid.Column="1"
-                            FontFamily="Segoe UI"
-                            FontSize="14"
-                            TextColor="#0F172A"
-                            HorizontalOptions="Fill"
-                            VerticalOptions="Center">
-                        <Picker.ItemsSource>
-                            <x:Array Type="{x:Type x:String}">
-                                <x:String>1 Hora</x:String>
-                                <x:String>2 Horas</x:String>
-                                <x:String>3 Horas</x:String>
-                                <x:String>4 Horas</x:String>
-                            </x:Array>
-                        </Picker.ItemsSource>
-                    </Picker>
-                </Grid>
-            </Border>
+                <Picker x:Name="PkrHorasExtra"
+                        Grid.Column="1"
+                        FontFamily="Segoe UI"
+                        FontSize="14"
+                        HeightRequest="40"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                        TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Center">
+                    <Picker.ItemsSource>
+                        <x:Array Type="{x:Type x:String}">
+                            <x:String>1 Hora</x:String>
+                            <x:String>2 Horas</x:String>
+                            <x:String>3 Horas</x:String>
+                            <x:String>4 Horas</x:String>
+                        </x:Array>
+                    </Picker.ItemsSource>
+                </Picker>
+            </Grid>
 
             <Label x:Name="LblErrorExtension"
                    IsVisible="False"
@@ -169,9 +166,11 @@
                     Clicked="OnConcederExtensionClicked" />
 
             <Button Text="Cancelar"
-                    HeightRequest="36"
-                    BackgroundColor="#F1F5F9"
-                    TextColor="#475569"
+                    HeightRequest="38"
+                    BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark={StaticResource SubCardOscuro}}"
+                    TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoOscuro}}"
+                    BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                    BorderWidth="1"
                     CornerRadius="10"
                     FontSize="13"
                     FontAttributes="Bold"

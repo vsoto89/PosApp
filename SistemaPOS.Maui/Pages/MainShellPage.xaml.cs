@@ -15,10 +15,37 @@ public partial class MainShellPage : ContentPage
         _usuarioActual = usuario;
         InitializeComponent();
         AplicarEstadoMenuLateral();
+        CargarPreferenciaTema();
 
         ConfigurarCabeceraUsuario();
         AplicarPermisosPorRol();
         AbrirControlDeCaja();
+    }
+
+    private void CargarPreferenciaTema()
+    {
+        // Recuperar preferencia guardada (por defecto falso = claro)
+        bool esModoOscuro = Preferences.Default.Get("Preferencias_ModoOscuro", false);
+        
+        // Evitar disparar el evento Toggled innecesariamente al cargar
+        SwModoOscuro.Toggled -= OnModoOscuroToggled;
+        SwModoOscuro.IsToggled = esModoOscuro;
+        SwModoOscuro.Toggled += OnModoOscuroToggled;
+
+        AplicarTema(esModoOscuro);
+    }
+
+    private void OnModoOscuroToggled(object? sender, ToggledEventArgs e)
+    {
+        bool esModoOscuro = e.Value;
+        Preferences.Default.Set("Preferencias_ModoOscuro", esModoOscuro);
+        AplicarTema(esModoOscuro);
+    }
+
+    private void AplicarTema(bool esModoOscuro)
+    {
+        // Cambiar el tema global de MAUI
+        Application.Current!.UserAppTheme = esModoOscuro ? AppTheme.Dark : AppTheme.Light;
     }
 
     private void ConfigurarCabeceraUsuario()

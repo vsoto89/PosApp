@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SistemaPOS.Maui.Modals.AbrirCajaModal"
              Title="Apertura de Caja"
-             BackgroundColor="#800F172A"
+             BackgroundColor="#990F172A"
              NavigationPage.HasNavigationBar="False">
 
-    <Border StrokeThickness="0"
-            BackgroundColor="White"
+    <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            StrokeThickness="1"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
             WidthRequest="360"
             Padding="24"
             HorizontalOptions="Center"
@@ -18,45 +19,45 @@
 
         <VerticalStackLayout Spacing="12">
             <Label Text="Apertura de Caja"
+                   FontFamily="Segoe UI"
                    FontSize="18"
                    FontAttributes="Bold"
-                   TextColor="#0F172A" />
+                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
 
             <Label Text="Monto Inicial de Caja ($):"
+                   FontFamily="Segoe UI"
                    FontSize="13"
                    FontAttributes="Bold"
-                   TextColor="#334155" />
+                   TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
 
-            <Border Stroke="#CBD5E1"
-                    StrokeThickness="1"
-                    BackgroundColor="#F8FAFC"
-                    Padding="12,4">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="10" />
-                </Border.StrokeShape>
-                <Entry x:Name="TxtMontoInicial"
-                        Placeholder="0"
-                        FontFamily="Segoe UI"
-                        FontSize="16"
-                        FontAttributes="Bold"
-                        TextColor="#0F172A"
-                        Keyboard="Numeric"
-                        TextChanged="OnMontoInicialTextChanged" />
-            </Border>
+            <Entry x:Name="TxtMontoInicial"
+                   Placeholder="0"
+                   PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                   FontFamily="Segoe UI"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   HeightRequest="42"
+                   BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                   Keyboard="Numeric"
+                   TextChanged="OnMontoInicialTextChanged" />
 
             <Label x:Name="LblJornadaInfo"
                    Text="⏱️ Jornada configurada: 9 hrs de turno"
+                   FontFamily="Segoe UI"
                    FontSize="12"
                    FontAttributes="Bold"
-                   TextColor="#2563EB" />
+                   TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}" />
 
             <Label x:Name="LblErrorModal"
                    IsVisible="False"
+                   FontFamily="Segoe UI"
                    FontSize="12"
                    TextColor="#EF4444" />
 
             <Button x:Name="BtnIniciarTurno"
                     Text="🚀  Iniciar Turno"
+                    FontFamily="Segoe UI"
                     HeightRequest="44"
                     BackgroundColor="#10B981"
                     TextColor="White"
@@ -66,10 +67,13 @@
                     Clicked="OnIniciarTurnoClicked" />
 
             <Button Text="Cancelar"
-                    HeightRequest="36"
-                    BackgroundColor="#F1F5F9"
-                    TextColor="#475569"
-                    CornerRadius="8"
+                    FontFamily="Segoe UI"
+                    HeightRequest="38"
+                    BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark={StaticResource SubCardOscuro}}"
+                    TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoOscuro}}"
+                    BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                    BorderWidth="1"
+                    CornerRadius="10"
                     FontSize="13"
                     FontAttributes="Bold"
                     Clicked="OnCancelarClicked" />

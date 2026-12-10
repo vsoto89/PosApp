@@ -25,4 +25,6 @@ public static class IconosPos
     public const string Vuelto = "\uE8C7";              // Money
     public const string Check = "\uE73E";               // CheckMark
     public const string FlechaAbajo = "\uE70D";
+    public const string Sol = "☀️";
+    public const string Luna = "🌙";
 }

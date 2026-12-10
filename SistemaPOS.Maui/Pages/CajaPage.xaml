@@ -4,7 +4,7 @@
              xmlns:helpers="clr-namespace:SistemaPOS.Core.Helpers"
              x:Class="SistemaPOS.Maui.Pages.CajaPage"
              Title="Control de Caja"
-             BackgroundColor="#F4F6FF">
+             BackgroundColor="{AppThemeBinding Light=#F4F6FF, Dark={StaticResource FondoOscuro}}">
 
     <Grid RowDefinitions="Auto,*">
 
@@ -19,7 +19,7 @@
                    FontFamily="Segoe UI"
                    FontSize="22"
                    FontAttributes="Bold"
-                   TextColor="#0F172A"
+                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                    VerticalOptions="Center" />
 
             <Button x:Name="BtnAbrirCaja"
@@ -28,9 +28,9 @@
                     FontFamily="Segoe UI"
                     HeightRequest="38"
                     Padding="14,2"
-                    BackgroundColor="#F5F3FF"
-                    TextColor="#7C3AED"
-                    BorderColor="#C4B5FD"
+                    BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}"
+                    TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
+                    BorderColor="{AppThemeBinding Light=#C4B5FD, Dark=#6D28D9}"
                     BorderWidth="1.5"
                     CornerRadius="10"
                     FontSize="12"
@@ -49,9 +49,9 @@
             <HorizontalStackLayout Grid.Column="2"
                                    Spacing="8"
                                    VerticalOptions="Center">
-                <Border Stroke="#BBF7D0"
+                <Border Stroke="{AppThemeBinding Light=#BBF7D0, Dark=#166534}"
                         StrokeThickness="1.5"
-                        BackgroundColor="#F0FDF4"
+                        BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#052E16}"
                         Padding="12,5">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="10" />
@@ -77,13 +77,13 @@
                                FontFamily="Segoe UI"
                                FontSize="13"
                                FontAttributes="Bold"
-                               TextColor="#0F172A" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Stroke="#BFDBFE"
+                <Border Stroke="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
                         StrokeThickness="1.5"
-                        BackgroundColor="#EFF6FF"
+                        BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
                         Padding="12,5">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="10" />
@@ -93,13 +93,13 @@
                             <Label Text="{x:Static helpers:IconosPos.Reloj}"
                                    FontFamily="Segoe Fluent Icons"
                                    FontSize="11"
-                                   TextColor="#2563EB"
+                                   TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                                    VerticalOptions="Center" />
                             <Label Text="INICIO TURNO"
                                    FontFamily="Segoe UI"
                                    FontSize="10"
                                    FontAttributes="Bold"
-                                   TextColor="#2563EB"
+                                   TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                         <Label x:Name="LblHoraApertura"
@@ -107,13 +107,13 @@
                                FontFamily="Segoe UI"
                                FontSize="13"
                                FontAttributes="Bold"
-                               TextColor="#0F172A" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border Stroke="#DDD6FE"
+                <Border Stroke="{AppThemeBinding Light=#DDD6FE, Dark=#5B21B6}"
                         StrokeThickness="1.5"
-                        BackgroundColor="#F5F3FF"
+                        BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}"
                         Padding="12,5">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="10" />
@@ -123,13 +123,13 @@
                             <Label Text="{x:Static helpers:IconosPos.Dinero}"
                                    FontFamily="Segoe Fluent Icons"
                                    FontSize="11"
-                                   TextColor="#7C3AED"
+                                   TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                    VerticalOptions="Center" />
                             <Label Text="FONDO INICIAL"
                                    FontFamily="Segoe UI"
                                    FontSize="10"
                                    FontAttributes="Bold"
-                                   TextColor="#7C3AED"
+                                   TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
                         <Label x:Name="LblFondoInicial"
@@ -137,7 +137,7 @@
                                FontFamily="Segoe UI"
                                FontSize="13"
                                FontAttributes="Bold"
-                               TextColor="#0F172A" />
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
             </HorizontalStackLayout>
@@ -148,9 +148,9 @@
                     FontFamily="Segoe UI"
                     HeightRequest="38"
                     Padding="14,2"
-                    BackgroundColor="White"
-                    TextColor="#1E293B"
-                    BorderColor="#CBD5E1"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    TextColor="{AppThemeBinding Light=#1E293B, Dark={StaticResource TextoOscuro}}"
+                    BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                     BorderWidth="1"
                     CornerRadius="10"
                     FontSize="12"
@@ -179,9 +179,9 @@
 
                     <!-- Buscador -->
                     <Border Grid.Row="0"
-                            Stroke="#BFDBFE"
+                            Stroke="{AppThemeBinding Light=#BFDBFE, Dark={StaticResource BordeOscuro}}"
                             StrokeThickness="1.5"
-                            BackgroundColor="White"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                             Padding="12,8">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="12" />
@@ -193,13 +193,13 @@
                                 <Label Text="{x:Static helpers:IconosPos.Ticket}"
                                        FontFamily="Segoe Fluent Icons"
                                        FontSize="12"
-                                       TextColor="#1E3A8A"
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
                                 <Label Text="BUSCAR TICKET PENDIENTE"
                                        FontFamily="Segoe UI"
                                        FontSize="11"
                                        FontAttributes="Bold"
-                                       TextColor="#1E3A8A"
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
                             </HorizontalStackLayout>
 
@@ -209,9 +209,11 @@
                                 <Entry x:Name="TxtBuscarTicket"
                                        Grid.Column="0"
                                        Placeholder="N° Ticket o Cliente..."
+                                       PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
                                        FontFamily="Segoe UI"
                                        FontSize="13"
-                                       TextColor="#0F172A"
+                                       BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                        VerticalOptions="Center"
                                        HorizontalOptions="Fill" />
 
@@ -241,9 +243,9 @@
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
                                         Padding="6,2"
-                                        BackgroundColor="#EFF6FF"
-                                        TextColor="#2563EB"
-                                        BorderColor="#BFDBFE"
+                                        BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                        TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
+                                        BorderColor="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
                                         BorderWidth="1"
                                         CornerRadius="8"
                                         FontSize="11"
@@ -255,7 +257,7 @@
                                         <FontImageSource Glyph="{x:Static helpers:IconosPos.Actualizar}"
                                                          FontFamily="Segoe Fluent Icons"
                                                          Size="13"
-                                                         Color="#2563EB" />
+                                                         Color="#3B82F6" />
                                     </Button.ImageSource>
                                 </Button>
 
@@ -264,9 +266,9 @@
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
                                         Padding="6,2"
-                                        BackgroundColor="#FEF2F2"
-                                        TextColor="#EF4444"
-                                        BorderColor="#FECACA"
+                                        BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
+                                        TextColor="{AppThemeBinding Light=#EF4444, Dark=#FCA5A5}"
+                                        BorderColor="{AppThemeBinding Light=#FECACA, Dark=#991B1B}"
                                         BorderWidth="1"
                                         CornerRadius="8"
                                         FontSize="11"
@@ -287,9 +289,9 @@
 
                     <!-- Tickets Pendientes -->
                     <Border Grid.Row="1"
-                            Stroke="#BFDBFE"
+                            Stroke="{AppThemeBinding Light=#BFDBFE, Dark={StaticResource BordeOscuro}}"
                             StrokeThickness="1.5"
-                            BackgroundColor="White"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                             Padding="12,10">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="12" />
@@ -301,13 +303,13 @@
                                 <Label Text="{x:Static helpers:IconosPos.Boleta}"
                                        FontFamily="Segoe Fluent Icons"
                                        FontSize="12"
-                                       TextColor="#1E3A8A"
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
                                 <Label Text="TICKETS PENDIENTES DE PAGO"
                                        FontFamily="Segoe UI"
                                        FontSize="11"
                                        FontAttributes="Bold"
-                                       TextColor="#1E3A8A"
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
                             </HorizontalStackLayout>
 
@@ -320,8 +322,8 @@
                                                          VerticalOptions="Center">
                                         <Border WidthRequest="68"
                                                 HeightRequest="68"
-                                                BackgroundColor="#EFF6FF"
-                                                Stroke="#BFDBFE"
+                                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                                Stroke="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
                                                 StrokeThickness="1"
                                                 HorizontalOptions="Center">
                                             <Border.StrokeShape>
@@ -330,7 +332,7 @@
                                             <Label Text="{x:Static helpers:IconosPos.Boleta}"
                                                    FontFamily="Segoe Fluent Icons"
                                                    FontSize="28"
-                                                   TextColor="#2563EB"
+                                                   TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center" />
                                         </Border>
@@ -338,7 +340,7 @@
                                                FontFamily="Segoe UI"
                                                FontSize="13"
                                                FontAttributes="Bold"
-                                               TextColor="#64748B"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                                HorizontalTextAlignment="Center" />
                                     </VerticalStackLayout>
                                 </CollectionView.EmptyView>
@@ -350,14 +352,14 @@
                                     <Label Text="{x:Static helpers:IconosPos.Check}"
                                            FontFamily="Segoe Fluent Icons"
                                            FontSize="12"
-                                           TextColor="#7C3AED"
+                                           TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                            VerticalOptions="Center" />
                                     <Label x:Name="LblTotalResultados"
                                            Text="0 ticket(s) encontrado(s)"
                                            FontFamily="Segoe UI"
                                            FontSize="12"
                                            FontAttributes="Bold"
-                                           TextColor="#7C3AED"
+                                           TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                            VerticalOptions="Center" />
                                 </HorizontalStackLayout>
 
@@ -365,13 +367,13 @@
                                     <Label Text="{x:Static helpers:IconosPos.Reloj}"
                                            FontFamily="Segoe Fluent Icons"
                                            FontSize="12"
-                                           TextColor="#64748B"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                            VerticalOptions="Center" />
                                     <Label x:Name="LblUltimaActualizacion"
                                            Text="Última actualización: --:--:--"
                                            FontFamily="Segoe UI"
                                            FontSize="12"
-                                           TextColor="#64748B"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                            VerticalOptions="Center" />
                                 </HorizontalStackLayout>
                             </Grid>
@@ -380,9 +382,9 @@
 
                     <!-- Detalle del Ticket Seleccionado -->
                     <Border Grid.Row="2"
-                            Stroke="#BFDBFE"
+                            Stroke="{AppThemeBinding Light=#BFDBFE, Dark={StaticResource BordeOscuro}}"
                             StrokeThickness="1.5"
-                            BackgroundColor="White"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                             Padding="12,10">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="12" />
@@ -394,13 +396,13 @@
                                 <Label Text="{x:Static helpers:IconosPos.Buscar}"
                                        FontFamily="Segoe Fluent Icons"
                                        FontSize="12"
-                                       TextColor="#1E3A8A"
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
                                 <Label Text="DETALLE DEL TICKET SELECCIONADO"
                                        FontFamily="Segoe UI"
                                        FontSize="11"
                                        FontAttributes="Bold"
-                                       TextColor="#1E3A8A"
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
                             </HorizontalStackLayout>
 
@@ -412,8 +414,8 @@
                                                          VerticalOptions="Center">
                                         <Border WidthRequest="68"
                                                 HeightRequest="68"
-                                                BackgroundColor="#F5F3FF"
-                                                Stroke="#DDD6FE"
+                                                BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}"
+                                                Stroke="{AppThemeBinding Light=#DDD6FE, Dark=#5B21B6}"
                                                 StrokeThickness="1"
                                                 HorizontalOptions="Center">
                                             <Border.StrokeShape>
@@ -422,7 +424,7 @@
                                             <Label Text="{x:Static helpers:IconosPos.Buscar}"
                                                    FontFamily="Segoe Fluent Icons"
                                                    FontSize="28"
-                                                   TextColor="#7C3AED"
+                                                   TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                                    HorizontalOptions="Center"
                                                    VerticalOptions="Center" />
                                         </Border>
@@ -430,7 +432,7 @@
                                                FontFamily="Segoe UI"
                                                FontSize="13"
                                                FontAttributes="Bold"
-                                               TextColor="#64748B"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                                HorizontalTextAlignment="Center" />
                                     </VerticalStackLayout>
                                 </CollectionView.EmptyView>
@@ -448,7 +450,7 @@
                         <Border Grid.Row="0"
                                 Stroke="#7C3AED"
                                 StrokeThickness="1.5"
-                                BackgroundColor="White"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                                 Padding="12,8">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
@@ -476,11 +478,11 @@
                                                FontFamily="Segoe UI"
                                                FontSize="11"
                                                FontAttributes="Bold"
-                                               TextColor="#4C1D95" />
+                                               TextColor="{AppThemeBinding Light=#4C1D95, Dark=#C4B5FD}" />
                                         <Label Text="Selecciona el tipo de documento a emitir"
                                                FontFamily="Segoe UI"
                                                FontSize="11"
-                                               TextColor="#64748B" />
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                                     </VerticalStackLayout>
                                 </HorizontalStackLayout>
 
@@ -513,9 +515,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="40"
                                             Padding="6,2"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="11"
@@ -526,7 +528,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Factura}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="14"
-                                                             Color="#0F172A" />
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>
                                 </Grid>
@@ -537,7 +539,7 @@
                         <Border Grid.Row="1"
                                 Stroke="#2563EB"
                                 StrokeThickness="1.5"
-                                BackgroundColor="White"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                                 Padding="12,8">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
@@ -565,11 +567,11 @@
                                                FontFamily="Segoe UI"
                                                FontSize="11"
                                                FontAttributes="Bold"
-                                               TextColor="#1E3A8A" />
+                                               TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
                                         <Label Text="Selecciona el medio de pago"
                                                FontFamily="Segoe UI"
                                                FontSize="11"
-                                               TextColor="#64748B" />
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                                     </VerticalStackLayout>
                                 </HorizontalStackLayout>
 
@@ -583,8 +585,8 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
-                                            BackgroundColor="#ECFDF5"
-                                            TextColor="#065F46"
+                                            BackgroundColor="{AppThemeBinding Light=#ECFDF5, Dark=#064E3B}"
+                                            TextColor="{AppThemeBinding Light=#065F46, Dark=#6EE7B7}"
                                             BorderColor="#10B981"
                                             BorderWidth="1.5"
                                             CornerRadius="8"
@@ -597,7 +599,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Efectivo}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#065F46" />
+                                                             Color="#10B981" />
                                         </Button.ImageSource>
                                     </Button>
 
@@ -607,9 +609,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="10"
@@ -621,7 +623,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Debito}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#0F172A" />
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>
 
@@ -631,9 +633,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="10"
@@ -645,7 +647,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Credito}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#0F172A" />
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>
 
@@ -655,9 +657,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="10"
@@ -669,7 +671,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.APlazo}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#0F172A" />
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>
 
@@ -679,9 +681,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="10"
@@ -693,7 +695,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Transferencia}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#0F172A" />
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>
 
@@ -703,9 +705,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="42"
                                             Padding="4,2"
-                                            BackgroundColor="White"
-                                            TextColor="#0F172A"
-                                            BorderColor="#CBD5E1"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="10"
@@ -717,7 +719,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.PagoMultiple}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#0F172A" />
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>
                                 </Grid>
@@ -728,7 +730,7 @@
                         <Border Grid.Row="2"
                                 Stroke="#10B981"
                                 StrokeThickness="1.5"
-                                BackgroundColor="White"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                                 Padding="12,8">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
@@ -756,48 +758,50 @@
                                                FontFamily="Segoe UI"
                                                FontSize="11"
                                                FontAttributes="Bold"
-                                               TextColor="#047857" />
+                                               TextColor="{AppThemeBinding Light=#047857, Dark=#34D399}" />
                                         <Label Text="Ingrese el monto recibido (Solo para Efectivo o Pago Múltiple)"
                                                FontFamily="Segoe UI"
                                                FontSize="11"
-                                               TextColor="#64748B" />
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                                     </VerticalStackLayout>
                                 </HorizontalStackLayout>
 
                                 <Grid ColumnDefinitions="*,*"
                                       ColumnSpacing="8">
                                     <Border Grid.Column="0"
-                                            HeightRequest="66"
-                                            Stroke="#CBD5E1"
+                                            MinimumHeightRequest="72"
+                                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             StrokeThickness="1"
-                                            BackgroundColor="#F8FAFC"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
                                             Padding="10,6">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="8" />
                                         </Border.StrokeShape>
                                         <VerticalStackLayout Spacing="2"
-                                                             VerticalOptions="Center">
+                                                            VerticalOptions="Center">
                                             <Label Text="PAGA CON ($)"
-                                                   FontFamily="Segoe UI"
-                                                   FontSize="10"
-                                                   FontAttributes="Bold"
-                                                   TextColor="#0F172A" />
+                                                FontFamily="Segoe UI"
+                                                FontSize="10"
+                                                FontAttributes="Bold"
+                                                TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                                             <Entry x:Name="TxtPagaCon"
-                                                   Text="0"
-                                                   FontFamily="Segoe UI"
-                                                   FontSize="14"
-                                                   FontAttributes="Bold"
-                                                   TextColor="#0F172A"
-                                                   Keyboard="Numeric"
-                                                   TextChanged="OnPagaConTextChanged" />
+                                                Placeholder="0"
+                                                PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                                BackgroundColor="Transparent"
+                                                FontFamily="Segoe UI"
+                                                FontSize="14"
+                                                FontAttributes="Bold"
+                                                TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                                Keyboard="Numeric"
+                                                TextChanged="OnPagaConTextChanged" />
                                         </VerticalStackLayout>
                                     </Border>
 
                                     <Border Grid.Column="1"
                                             HeightRequest="66"
-                                            Stroke="#BBF7D0"
+                                            Stroke="{AppThemeBinding Light=#BBF7D0, Dark=#166534}"
                                             StrokeThickness="1"
-                                            BackgroundColor="#F0FDF4"
+                                            BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#052E16}"
                                             Padding="10,6">
                                         <Border.StrokeShape>
                                             <RoundRectangle CornerRadius="8" />
@@ -808,13 +812,13 @@
                                                 <Label Text="{x:Static helpers:IconosPos.Vuelto}"
                                                        FontFamily="Segoe Fluent Icons"
                                                        FontSize="11"
-                                                       TextColor="#166534"
+                                                       TextColor="{AppThemeBinding Light=#166534, Dark=#6EE7B7}"
                                                        VerticalOptions="Center" />
                                                 <Label Text="VUELTO"
                                                        FontFamily="Segoe UI"
                                                        FontSize="10"
                                                        FontAttributes="Bold"
-                                                       TextColor="#166534"
+                                                       TextColor="{AppThemeBinding Light=#166534, Dark=#6EE7B7}"
                                                        VerticalOptions="Center" />
                                             </HorizontalStackLayout>
                                             <Label x:Name="LblVuelto"
@@ -828,9 +832,9 @@
                                     </Border>
                                 </Grid>
 
-                                <Border Stroke="#DDD6FE"
+                                <Border Stroke="{AppThemeBinding Light=#DDD6FE, Dark=#5B21B6}"
                                         StrokeThickness="1"
-                                        BackgroundColor="#F5F3FF"
+                                        BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}"
                                         Padding="10,6">
                                     <Border.StrokeShape>
                                         <RoundRectangle CornerRadius="8" />
@@ -858,13 +862,13 @@
                                                    FontFamily="Segoe UI"
                                                    FontSize="10"
                                                    FontAttributes="Bold"
-                                                   TextColor="#7C3AED" />
+                                                   TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}" />
                                             <Label x:Name="LblTotalCobrar"
                                                    Text="$ 0"
                                                    FontFamily="Segoe UI"
                                                    FontSize="18"
                                                    FontAttributes="Bold"
-                                                   TextColor="#7C3AED" />
+                                                   TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}" />
                                         </VerticalStackLayout>
                                     </HorizontalStackLayout>
                                 </Border>
@@ -875,7 +879,7 @@
                         <Border Grid.Row="3"
                                 Stroke="#2563EB"
                                 StrokeThickness="1.5"
-                                BackgroundColor="White"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                                 Padding="12,8">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="12" />
@@ -902,7 +906,7 @@
                                            FontFamily="Segoe UI"
                                            FontSize="11"
                                            FontAttributes="Bold"
-                                           TextColor="#1E3A8A"
+                                           TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                            VerticalOptions="Center" />
                                 </HorizontalStackLayout>
 
@@ -931,9 +935,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="34"
                                             Padding="4,2"
-                                            BackgroundColor="#EFF6FF"
-                                            TextColor="#1D4ED8"
-                                            BorderColor="#BFDBFE"
+                                            BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                            TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
+                                            BorderColor="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="11"
@@ -943,7 +947,7 @@
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.VistaPrevia}"
                                                              FontFamily="Segoe Fluent Icons"
                                                              Size="13"
-                                                             Color="#1D4ED8" />
+                                                             Color="#3B82F6" />
                                         </Button.ImageSource>
                                     </Button>
 
@@ -953,9 +957,9 @@
                                             FontFamily="Segoe UI"
                                             HeightRequest="34"
                                             Padding="4,2"
-                                            BackgroundColor="#FEF2F2"
-                                            TextColor="#EF4444"
-                                            BorderColor="#FECACA"
+                                            BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
+                                            TextColor="{AppThemeBinding Light=#EF4444, Dark=#FCA5A5}"
+                                            BorderColor="{AppThemeBinding Light=#FECACA, Dark=#991B1B}"
                                             BorderWidth="1"
                                             CornerRadius="8"
                                             FontSize="11"
@@ -978,11 +982,11 @@
 
             <!-- Capa de Bloqueo: Caja Cerrada o Turno Expirado -->
             <Grid x:Name="OverlayCajaCerrada"
-                  BackgroundColor="#E6F1F5F9"
+                  BackgroundColor="{AppThemeBinding Light={StaticResource OverlayClaro}, Dark={StaticResource OverlayOscuro}}"
                   IsVisible="True">
-                <Border Stroke="#CBD5E1"
+                <Border Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
-                        BackgroundColor="White"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Padding="32,24"
                         HorizontalOptions="Center"
                         VerticalOptions="Center">
@@ -1004,7 +1008,7 @@
                                    FontFamily="Segoe UI"
                                    FontSize="17"
                                    FontAttributes="Bold"
-                                   TextColor="#0F172A"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                    VerticalOptions="Center" />
                         </HorizontalStackLayout>
 
@@ -1012,7 +1016,7 @@
                                Text="Presione el botón 'Abrir Caja' para iniciar su jornada."
                                FontFamily="Segoe UI"
                                FontSize="14"
-                               TextColor="#475569"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                HorizontalTextAlignment="Center" />
 
                         <Button x:Name="BtnSolicitarExtensionOverlay"

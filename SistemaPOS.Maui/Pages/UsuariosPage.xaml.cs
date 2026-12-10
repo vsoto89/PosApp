@@ -61,9 +61,9 @@ public partial class UsuariosPage : ContentPage
             {
                 Text = $"{vista.Icono} {vista.Etiqueta}",
                 FontSize = 12,
-                TextColor = Color.FromArgb("#0F172A"),
                 VerticalOptions = LayoutOptions.Center
             };
+            lbl.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
             var fila = new HorizontalStackLayout
             {
@@ -152,7 +152,6 @@ public partial class UsuariosPage : ContentPage
                u.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase) &&
                _adminsActivosCount <= 1;
     }
-
     private bool EsSesionActual(UsuarioFilaVm u)
     {
         return _usuarioActual is not null && _usuarioActual.UsuarioID == u.UsuarioID;
@@ -162,54 +161,26 @@ public partial class UsuariosPage : ContentPage
     {
         if (u is null)
         {
-            BadgeEstadoLectura.BackgroundColor = Color.FromArgb("#F1F5F9");
+            BadgeEstadoLectura.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
             LblEstadoBadge.Text = "Sin selección";
-            LblEstadoBadge.TextColor = Color.FromArgb("#64748B");
+            LblEstadoBadge.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#64748B"), Color.FromArgb("#94A3B8"));
             return;
         }
 
         if (u.Estado)
         {
-            BadgeEstadoLectura.BackgroundColor = Color.FromArgb("#DCFCE7");
+            BadgeEstadoLectura.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#DCFCE7"), Color.FromArgb("#052E16"));
             LblEstadoBadge.Text = "● Cuenta activa";
-            LblEstadoBadge.TextColor = Color.FromArgb("#15803D");
+            LblEstadoBadge.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#15803D"), Color.FromArgb("#6EE7B7"));
         }
         else
         {
-            BadgeEstadoLectura.BackgroundColor = Color.FromArgb("#F1F5F9");
+            BadgeEstadoLectura.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
             LblEstadoBadge.Text = "○ Cuenta inactiva";
-            LblEstadoBadge.TextColor = Color.FromArgb("#64748B");
+            LblEstadoBadge.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#64748B"), Color.FromArgb("#94A3B8"));
         }
     }
-    private static void AbrirPicker(Picker picker)
-    {
-#if WINDOWS
-        if (picker.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ComboBox comboBox)
-        {
-            comboBox.IsDropDownOpen = true;
-            return;
-        }
-#endif
-        picker.Focus();
-    }
-
-    private void OnAbrirFiltroRolClicked(object? sender, EventArgs e)
-    {
-        if (_modoEdicion)
-        {
-            return;
-        }
-        AbrirPicker(PkrFiltroRol);
-    }
-
-    private void OnAbrirFiltroEstadoClicked(object? sender, EventArgs e)
-    {
-        if (_modoEdicion)
-        {
-            return;
-        }
-        AbrirPicker(PkrFiltroEstado);
-    }
+    
 
 
     private void MostrarDetalle(UsuarioFilaVm? u)
@@ -300,20 +271,20 @@ public partial class UsuariosPage : ContentPage
             BtnEditarGuardar.IsEnabled = true;
 
             BtnCancelarEliminar.Text = "✖ Cancelar";
-            BtnCancelarEliminar.BackgroundColor = Color.FromArgb("#E2E8F0");
-            BtnCancelarEliminar.TextColor = Color.FromArgb("#0F172A");
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
             BtnCancelarEliminar.IsEnabled = true;
         }
         else
         {
             BtnEditarGuardar.Text = "✏️ Editar";
-            BtnEditarGuardar.BackgroundColor = Color.FromArgb("#EFF6FF");
-            BtnEditarGuardar.TextColor = Color.FromArgb("#1D4ED8");
+            BtnEditarGuardar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+            BtnEditarGuardar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
             BtnEditarGuardar.IsEnabled = _seleccionado is not null;
 
             BtnCancelarEliminar.Text = "🗑️ Eliminar";
-            BtnCancelarEliminar.BackgroundColor = Color.FromArgb("#FEF2F2");
-            BtnCancelarEliminar.TextColor = Color.FromArgb("#DC2626");
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
             BtnCancelarEliminar.IsEnabled = _seleccionado is not null && !protegerAdmin;
         }
 
@@ -555,20 +526,26 @@ public partial class UsuariosPage : ContentPage
         }
     }
 
-    private void OnMarcarTodasPermisosClicked(object? sender, EventArgs e)
+    private async void OnMarcarTodasPermisosClicked(object? sender, EventArgs e)
     {
         foreach (var par in _checksVistas)
         {
             par.Value.IsChecked = true;
         }
+
+        await BtnMarcarTodas.ScaleToAsync(0.95, 70);
+        await BtnMarcarTodas.ScaleToAsync(1.0, 70);
     }
 
-    private void OnLimpiarPermisosClicked(object? sender, EventArgs e)
+    private async void OnLimpiarPermisosClicked(object? sender, EventArgs e)
     {
         foreach (var par in _checksVistas)
         {
             par.Value.IsChecked = false;
         }
+
+        await BtnLimpiarPermisos.ScaleToAsync(0.95, 70);
+        await BtnLimpiarPermisos.ScaleToAsync(1.0, 70);
     }
 
     private void OnTabInformacionClicked(object? sender, EventArgs e)
@@ -577,8 +554,8 @@ public partial class UsuariosPage : ContentPage
         PanelTabPermisos.IsVisible = false;
         BtnTabInformacion.BackgroundColor = Color.FromArgb("#2563EB");
         BtnTabInformacion.TextColor = Colors.White;
-        BtnTabPermisos.BackgroundColor = Color.FromArgb("#F1F5F9");
-        BtnTabPermisos.TextColor = Color.FromArgb("#334155");
+        BtnTabPermisos.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
+        BtnTabPermisos.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
     }
 
     private void OnTabPermisosClicked(object? sender, EventArgs e)
@@ -587,8 +564,8 @@ public partial class UsuariosPage : ContentPage
         PanelTabPermisos.IsVisible = true;
         BtnTabPermisos.BackgroundColor = Color.FromArgb("#2563EB");
         BtnTabPermisos.TextColor = Colors.White;
-        BtnTabInformacion.BackgroundColor = Color.FromArgb("#F1F5F9");
-        BtnTabInformacion.TextColor = Color.FromArgb("#334155");
+        BtnTabInformacion.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
+        BtnTabInformacion.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
     }
 
     private void OnNuevoUsuarioClicked(object? sender, EventArgs e)

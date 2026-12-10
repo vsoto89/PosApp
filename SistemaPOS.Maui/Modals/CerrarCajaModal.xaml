@@ -3,11 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SistemaPOS.Maui.Modals.CerrarCajaModal"
              Title="Arqueo y Cierre de Caja"
-             BackgroundColor="#800F172A"
+             BackgroundColor="#990F172A"
              NavigationPage.HasNavigationBar="False">
 
-    <Border StrokeThickness="0"
-            BackgroundColor="White"
+    <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            StrokeThickness="1"
+            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
             WidthRequest="720"
             MaximumHeightRequest="720"
             Padding="24"
@@ -24,13 +25,13 @@
                        FontFamily="Segoe UI"
                        FontSize="18"
                        FontAttributes="Bold"
-                       TextColor="#0F172A" />
+                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
 
                 <Label x:Name="LblSubtituloTurno"
                        Text="Turno --"
                        FontFamily="Segoe UI"
                        FontSize="12"
-                       TextColor="#64748B" />
+                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
 
                 <!-- Dos columnas: Izquierda = Billetes/Monedas CLP fijos | Derecha = Desglose otros medios -->
                 <Grid ColumnDefinitions="1.15*,1*" ColumnSpacing="14">
@@ -39,9 +40,9 @@
                     <Border Grid.Column="0"
                             x:Name="PanelDenominaciones"
                             IsVisible="True"
-                            Stroke="#DBEAFE"
+                            Stroke="{AppThemeBinding Light=#DBEAFE, Dark={StaticResource BordeOscuro}}"
                             StrokeThickness="1"
-                            BackgroundColor="#F8FAFC"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
                             Padding="12">
                         <Border.StrokeShape>
                             <RoundRectangle CornerRadius="10" />
@@ -52,23 +53,23 @@
                                    FontFamily="Segoe UI"
                                    FontSize="12"
                                    FontAttributes="Bold"
-                                   TextColor="#1E3A8A" />
+                                   TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
                             <!-- Filas generadas desde código -->
                             <Label x:Name="LblTotalDenominaciones"
                                    Text="Total efectivo contado: $ 0"
                                    FontFamily="Segoe UI"
                                    FontSize="13"
                                    FontAttributes="Bold"
-                                   TextColor="#047857"
+                                   TextColor="{AppThemeBinding Light=#047857, Dark=#34D399}"
                                    HorizontalOptions="End" />
                         </VerticalStackLayout>
                     </Border>
 
                     <!-- Columna Derecha: Desglose declarado por otros medios de pago -->
                     <VerticalStackLayout Grid.Column="1" Spacing="10">
-                        <Border Stroke="#E2E8F0"
+                        <Border Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                                 StrokeThickness="1"
-                                BackgroundColor="#F8FAFC"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
                                 Padding="12">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="10" />
@@ -79,25 +80,24 @@
                                        FontFamily="Segoe UI"
                                        FontSize="12"
                                        FontAttributes="Bold"
-                                       TextColor="#1E3A8A" />
+                                       TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
 
                                 <VerticalStackLayout Spacing="3">
                                     <Label Text="Tarjetas (Débito / Crédito):"
                                            FontFamily="Segoe UI"
                                            FontSize="11"
                                            FontAttributes="Bold"
-                                           TextColor="#334155" />
-                                    <Border Stroke="#CBD5E1" StrokeThickness="1" BackgroundColor="White" Padding="8,2">
-                                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
-                                        <Entry x:Name="TxtTarjetas"
-                                               Placeholder="0"
-                                               FontFamily="Segoe UI"
-                                               FontSize="13"
-                                               FontAttributes="Bold"
-                                               TextColor="#0F172A"
-                                               Keyboard="Numeric"
-                                               TextChanged="OnMontoFormateadoTextChanged" />
-                                    </Border>
+                                           TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtTarjetas"
+                                           Placeholder="0"
+                                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                           FontFamily="Segoe UI"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                           Keyboard="Numeric"
+                                           TextChanged="OnMontoFormateadoTextChanged" />
                                 </VerticalStackLayout>
 
                                 <VerticalStackLayout Spacing="3">
@@ -105,18 +105,17 @@
                                            FontFamily="Segoe UI"
                                            FontSize="11"
                                            FontAttributes="Bold"
-                                           TextColor="#334155" />
-                                    <Border Stroke="#CBD5E1" StrokeThickness="1" BackgroundColor="White" Padding="8,2">
-                                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
-                                        <Entry x:Name="TxtTransferencias"
-                                               Placeholder="0"
-                                               FontFamily="Segoe UI"
-                                               FontSize="13"
-                                               FontAttributes="Bold"
-                                               TextColor="#0F172A"
-                                               Keyboard="Numeric"
-                                               TextChanged="OnMontoFormateadoTextChanged" />
-                                    </Border>
+                                           TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtTransferencias"
+                                           Placeholder="0"
+                                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                           FontFamily="Segoe UI"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                           Keyboard="Numeric"
+                                           TextChanged="OnMontoFormateadoTextChanged" />
                                 </VerticalStackLayout>
 
                                 <VerticalStackLayout Spacing="3">
@@ -124,51 +123,50 @@
                                            FontFamily="Segoe UI"
                                            FontSize="11"
                                            FontAttributes="Bold"
-                                           TextColor="#334155" />
-                                    <Border Stroke="#CBD5E1" StrokeThickness="1" BackgroundColor="White" Padding="8,2">
-                                        <Border.StrokeShape><RoundRectangle CornerRadius="8" /></Border.StrokeShape>
-                                        <Entry x:Name="TxtCreditoComercial"
-                                               Placeholder="0"
-                                               FontFamily="Segoe UI"
-                                               FontSize="13"
-                                               FontAttributes="Bold"
-                                               TextColor="#0F172A"
-                                               Keyboard="Numeric"
-                                               TextChanged="OnMontoFormateadoTextChanged" />
-                                    </Border>
+                                           TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtCreditoComercial"
+                                           Placeholder="0"
+                                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                           FontFamily="Segoe UI"
+                                           FontSize="13"
+                                           FontAttributes="Bold"
+                                           BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                           Keyboard="Numeric"
+                                           TextChanged="OnMontoFormateadoTextChanged" />
                                 </VerticalStackLayout>
 
-                                <Border Stroke="#BFDBFE"
-                                            StrokeThickness="1"
-                                            BackgroundColor="#EFF6FF"
-                                            Padding="10,8">
-                                        <Border.StrokeShape>
-                                            <RoundRectangle CornerRadius="10" />
-                                        </Border.StrokeShape>
-                                        <VerticalStackLayout Spacing="2">
-                                            <Label Text="Total Declarado (Efectivo + Medios):"
-                                                FontFamily="Segoe UI"
-                                                FontSize="11"
-                                                FontAttributes="Bold"
-                                                TextColor="#1E3A8A" />
-                                            <Label x:Name="LblTotalDeclaradoGeneral"
-                                                Text="$ 0"
-                                                FontFamily="Segoe UI"
-                                                FontSize="15"
-                                                FontAttributes="Bold"
-                                                TextColor="#1D4ED8"
-                                                HorizontalOptions="End" />
-                                        </VerticalStackLayout>
-                                    </Border>
+                                <Border Stroke="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
+                                        StrokeThickness="1"
+                                        BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                        Padding="10,8">
+                                    <Border.StrokeShape>
+                                        <RoundRectangle CornerRadius="10" />
+                                    </Border.StrokeShape>
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="Total Declarado (Efectivo + Medios):"
+                                               FontFamily="Segoe UI"
+                                               FontSize="11"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
+                                        <Label x:Name="LblTotalDeclaradoGeneral"
+                                               Text="$ 0"
+                                               FontFamily="Segoe UI"
+                                               FontSize="15"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
+                                               HorizontalOptions="End" />
+                                    </VerticalStackLayout>
+                                </Border>
                             </VerticalStackLayout>
                         </Border>
 
                         <!-- Bloque de Administrador si el turno expiró -->
                         <Border x:Name="PanelAutorizacionAdmin"
                                 IsVisible="False"
-                                Stroke="#FECACA"
+                                Stroke="{AppThemeBinding Light=#FECACA, Dark=#991B1B}"
                                 StrokeThickness="1"
-                                BackgroundColor="#FEF2F2"
+                                BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
                                 Padding="10">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="10" />
@@ -177,27 +175,29 @@
                                 <Label Text="Turno expirado: se requiere autorización de Administrador"
                                        FontSize="12"
                                        FontAttributes="Bold"
-                                       TextColor="#B91C1C" />
+                                       TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
                                 <Entry x:Name="TxtAdminCierreUsuario"
                                        Placeholder="Usuario Administrador"
-                                       TextColor="#0F172A"
-                                       FontSize="13"
-                                       BackgroundColor="White" />
+                                       PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                       BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                       FontSize="13" />
                                 <Entry x:Name="TxtAdminCierreClave"
                                        Placeholder="Contraseña Administrador"
-                                       TextColor="#0F172A"
+                                       PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                       BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                        IsPassword="True"
-                                       FontSize="13"
-                                       BackgroundColor="White" />
+                                       FontSize="13" />
                             </VerticalStackLayout>
                         </Border>
 
                         <!-- Bloque de Observación de Descuadre: aparece SOLO después de enviar si hay diferencia -->
                         <Border x:Name="PanelObservacionDescuadre"
                                 IsVisible="False"
-                                Stroke="#FDE68A"
+                                Stroke="{AppThemeBinding Light=#FDE68A, Dark=#92400E}"
                                 StrokeThickness="1"
-                                BackgroundColor="#FFFBEB"
+                                BackgroundColor="{AppThemeBinding Light=#FFFBEB, Dark=#451A03}"
                                 Padding="10">
                             <Border.StrokeShape>
                                 <RoundRectangle CornerRadius="10" />
@@ -206,13 +206,14 @@
                                 <Label Text="Se detectó diferencia respecto al registro del turno. Indica la observación para confirmar el cierre:"
                                        FontSize="12"
                                        FontAttributes="Bold"
-                                       TextColor="#92400E" />
+                                       TextColor="{AppThemeBinding Light=#92400E, Dark=#FCD34D}" />
                                 <Editor x:Name="EdtObservacionDescuadre"
                                         Placeholder="Motivo de la diferencia o novedad del cierre..."
-                                        TextColor="#0F172A"
+                                        PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                        TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                         HeightRequest="70"
-                                        FontSize="13"
-                                        BackgroundColor="White" />
+                                        FontSize="13" />
                             </VerticalStackLayout>
                         </Border>
                     </VerticalStackLayout>
@@ -239,8 +240,10 @@
                     <Button Grid.Column="1"
                             Text="Cancelar"
                             HeightRequest="44"
-                            BackgroundColor="#F1F5F9"
-                            TextColor="#475569"
+                            BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark={StaticResource SubCardOscuro}}"
+                            TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoOscuro}}"
+                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                            BorderWidth="1"
                             CornerRadius="10"
                             FontSize="13"
                             FontAttributes="Bold"

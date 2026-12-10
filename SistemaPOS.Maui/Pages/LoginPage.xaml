@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SistemaPOS.Maui.Pages.LoginPage"
              Title="Iniciar sesión"
-             BackgroundColor="White"
+             BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource FondoOscuro}}"
              NavigationPage.HasNavigationBar="False">
 
     <!-- Grid principal de borde a borde sin márgenes externos -->
@@ -47,11 +47,40 @@
             </VerticalStackLayout>
         </Grid>
 
-        <!-- Panel derecho completo: Formulario centrado con ancho cómodo -->
+        <!-- Panel derecho completo: Selector de tema arriba + Formulario centrado -->
         <Grid Grid.Column="1"
-              BackgroundColor="White"
-              Padding="48">
+              BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource FondoOscuro}}"
+              Padding="48,28,48,48">
 
+            <!-- Selector Modo Claro / Oscuro en esquina superior derecha -->
+            <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
+                    Padding="12,5"
+                    HorizontalOptions="End"
+                    VerticalOptions="Start">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="20" />
+                </Border.StrokeShape>
+
+                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                    <Label Text="☀️"
+                           FontSize="14"
+                           VerticalOptions="Center" />
+
+                    <Switch x:Name="SwModoOscuroLogin"
+                            OnColor="#3B82F6"
+                            ThumbColor="White"
+                            VerticalOptions="Center"
+                            Toggled="OnModoOscuroToggled" />
+
+                    <Label Text="🌙"
+                           FontSize="14"
+                           VerticalOptions="Center" />
+                </HorizontalStackLayout>
+            </Border>
+
+            <!-- Formulario centrado -->
             <VerticalStackLayout MaximumWidthRequest="440"
                                  HorizontalOptions="Fill"
                                  VerticalOptions="Center"
@@ -62,21 +91,23 @@
                            FontAttributes="Bold">
                         <Label.FormattedText>
                             <FormattedString>
-                                <Span Text="Bienvenido de " TextColor="#0F172A" />
-                                <Span Text="nuevo" TextColor="#7C3AED" />
+                                <Span Text="Bienvenido de "
+                                      TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                <Span Text="nuevo"
+                                      TextColor="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
                             </FormattedString>
                         </Label.FormattedText>
                     </Label>
 
                     <Label Text="Ingresa tus credenciales para continuar"
                            FontSize="15"
-                           TextColor="#64748B" />
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </VerticalStackLayout>
 
                 <!-- Campo Usuario con icono vectorial -->
-                <Border Stroke="#CBD5E1"
+                <Border Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
-                        BackgroundColor="#F8FAFC"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
                         Padding="14,6">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
@@ -89,14 +120,15 @@
                                Text="&#xE77B;"
                                FontFamily="Segoe Fluent Icons"
                                FontSize="16"
-                               TextColor="#64748B"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                VerticalOptions="Center" />
 
                         <Entry x:Name="TxtUsuario"
                                Grid.Column="1"
                                Placeholder="Usuario"
-                               PlaceholderColor="#94A3B8"
-                               TextColor="#0F172A"
+                               PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                               BackgroundColor="Transparent"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                FontSize="15"
                                ReturnType="Next"
                                Completed="OnUsuarioCompleted" />
@@ -104,9 +136,9 @@
                 </Border>
 
                 <!-- Campo Contraseña con icono candado y botón ver/ocultar vectorial -->
-                <Border Stroke="#CBD5E1"
+                <Border Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
-                        BackgroundColor="#F8FAFC"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
                         Padding="14,6">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="12" />
@@ -119,14 +151,15 @@
                                Text="&#xE72E;"
                                FontFamily="Segoe Fluent Icons"
                                FontSize="16"
-                               TextColor="#64748B"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                VerticalOptions="Center" />
 
                         <Entry x:Name="TxtClave"
                                Grid.Column="1"
                                Placeholder="Contraseña"
-                               PlaceholderColor="#94A3B8"
-                               TextColor="#0F172A"
+                               PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                               BackgroundColor="Transparent"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                FontSize="15"
                                IsPassword="True"
                                ReturnType="Send"
@@ -137,7 +170,7 @@
                                 Text="&#xE7B3;"
                                 FontFamily="Segoe Fluent Icons"
                                 BackgroundColor="Transparent"
-                                TextColor="#475569"
+                                TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}"
                                 FontSize="16"
                                 Padding="8,0"
                                 MinimumWidthRequest="36"
@@ -156,7 +189,7 @@
                                   Color="#2563EB" />
                         <Label Text="Recordarme"
                                FontSize="13"
-                               TextColor="#334155"
+                               TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}"
                                VerticalOptions="Center">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnToggleRecordarmeTapped" />
@@ -171,7 +204,7 @@
                                   Color="#2563EB" />
                         <Label Text="Abrir maximizado"
                                FontSize="13"
-                               TextColor="#334155"
+                               TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoSecundarioOscuro}}"
                                VerticalOptions="Center">
                             <Label.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnToggleMaximizadoTapped" />
@@ -184,7 +217,7 @@
                 <Label x:Name="LblMensaje"
                        IsVisible="False"
                        FontSize="13"
-                       TextColor="#DC2626" />
+                       TextColor="#EF4444" />
 
                 <!-- Botón Iniciar sesión con ruedita de carga integrada -->
                 <Grid HeightRequest="50">
@@ -224,11 +257,11 @@
                     <Label Text="&#xEA18;"
                            FontFamily="Segoe Fluent Icons"
                            FontSize="13"
-                           TextColor="#2563EB"
+                           TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                            VerticalOptions="Center" />
                     <Label Text="Acceso seguro · Restablecimiento vía Administrador"
                            FontSize="12"
-                           TextColor="#64748B"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>

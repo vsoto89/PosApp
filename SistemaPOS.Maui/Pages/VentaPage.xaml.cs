@@ -12,14 +12,14 @@ public partial class VentaPage : ContentPage
 
     private readonly List<CategoriaItemDemo> _categoriasDemo =
     [
-        new("General", "#7C3AED", "#FFFFFF", "#7C3AED", ["Todas"]),
-        new("Bebidas", "#E0F2FE", "#0369A1", "#BAE6FD", ["Todas", "Gaseosas", "Aguas"]),
-        new("Lácteos", "#E0E7FF", "#1D4ED8", "#C7D2FE", ["Todas", "Leche", "Quesos", "Yogurt"]),
-        new("Abarrotes", "#FEF3C7", "#B45309", "#FDE68A", ["Todas"]),
-        new("Snack", "#CCFBF1", "#0F766E", "#99F6E4", ["Todas", "Papas", "Chocolates", "Galletas"]),
-        new("Otros", "#FFE4E6", "#BE123C", "#FECDD3", ["Todas"]),
-        new("Licores", "#E0F2FE", "#0284C7", "#BAE6FD", ["Todas"]),
-        new("Aseo", "#EDE9FE", "#6D28D9", "#DDD6FE", ["Todas"])
+        new("General", "#7C3AED", "#FFFFFF", "#7C3AED", "#2E1065", "#DDD6FE", "#6D28D9", ["Todas"]),
+        new("Bebidas", "#E0F2FE", "#0369A1", "#BAE6FD", "#0C4A6E", "#7DD3FC", "#0284C7", ["Todas", "Gaseosas", "Aguas"]),
+        new("Lácteos", "#E0E7FF", "#1D4ED8", "#C7D2FE", "#1E3A8A", "#93C5FD", "#2563EB", ["Todas", "Leche", "Quesos", "Yogurt"]),
+        new("Abarrotes", "#FEF3C7", "#B45309", "#FDE68A", "#451A03", "#FCD34D", "#92400E", ["Todas"]),
+        new("Snack", "#CCFBF1", "#0F766E", "#99F6E4", "#134E4A", "#5EEAD4", "#0D9488", ["Todas", "Papas", "Chocolates", "Galletas"]),
+        new("Otros", "#FFE4E6", "#BE123C", "#FECDD3", "#4C0519", "#FDA4AF", "#9F1239", ["Todas"]),
+        new("Licores", "#E0F2FE", "#0284C7", "#BAE6FD", "#082F49", "#38BDF8", "#0369A1", ["Todas"]),
+        new("Aseo", "#EDE9FE", "#6D28D9", "#DDD6FE", "#2E1065", "#C4B5FD", "#5B21B6", ["Todas"])
     ];
 
     private readonly List<ProductoItemDemo> _productosDemo =
@@ -40,6 +40,16 @@ public partial class VentaPage : ContentPage
     {
         _usuarioActual = usuario;
         InitializeComponent();
+
+        if (Application.Current is not null)
+        {
+            Application.Current.RequestedThemeChanged += (_, _) =>
+            {
+                RenderizarCategorias();
+                RenderizarProductos();
+                ActualizarCarritoUI();
+            };
+        }
 
         CargarVendedores();
         RenderizarCategorias();
@@ -72,9 +82,6 @@ public partial class VentaPage : ContentPage
             var btn = new Button
             {
                 Text = activa ? $"⊞ {cat.Nombre}" : cat.Nombre,
-                BackgroundColor = activa ? Color.FromArgb(cat.FondoActivaHex) : Color.FromArgb(cat.FondoHex),
-                TextColor = activa ? Colors.White : Color.FromArgb(cat.TextoHex),
-                BorderColor = Color.FromArgb(cat.BordeHex),
                 BorderWidth = 1,
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 12,
@@ -83,6 +90,19 @@ public partial class VentaPage : ContentPage
                 CornerRadius = 16,
                 Margin = new Thickness(0, 0, 8, 8)
             };
+
+            if (activa)
+            {
+                btn.BackgroundColor = Color.FromArgb(cat.FondoActivaHex);
+                btn.TextColor = Colors.White;
+                btn.BorderColor = Color.FromArgb(cat.FondoActivaHex);
+            }
+            else
+            {
+                btn.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb(cat.FondoHex), Color.FromArgb(cat.FondoDarkHex));
+                btn.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb(cat.TextoHex), Color.FromArgb(cat.TextoDarkHex));
+                btn.SetAppThemeColor(Button.BorderColorProperty, Color.FromArgb(cat.BordeHex), Color.FromArgb(cat.BordeDarkHex));
+            }
 
             btn.Clicked += (_, _) =>
             {
@@ -121,8 +141,6 @@ public partial class VentaPage : ContentPage
             var btn = new Button
             {
                 Text = fam,
-                BackgroundColor = activa ? Color.FromArgb("#1E293B") : Color.FromArgb("#E2E8F0"),
-                TextColor = activa ? Colors.White : Color.FromArgb("#334155"),
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 11,
                 MinimumHeightRequest = 32,
@@ -130,6 +148,17 @@ public partial class VentaPage : ContentPage
                 CornerRadius = 14,
                 Margin = new Thickness(0, 0, 8, 6)
             };
+
+            if (activa)
+            {
+                btn.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#1E293B"), Color.FromArgb("#2563EB"));
+                btn.TextColor = Colors.White;
+            }
+            else
+            {
+                btn.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#273549"));
+                btn.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
+            }
 
             btn.Clicked += (_, _) =>
             {
@@ -148,13 +177,13 @@ public partial class VentaPage : ContentPage
         {
             WidthRequest = 168,
             MinimumHeightRequest = 232,
-            BackgroundColor = Colors.White,
-            Stroke = new SolidColorBrush(Color.FromArgb("#E2E8F0")),
             StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
             Padding = new Thickness(10, 8, 10, 10),
             Margin = new Thickness(0, 0, 12, 12)
         };
+        tarjeta.SetAppThemeColor(Border.BackgroundColorProperty, Colors.White, Color.FromArgb("#273549"));
+        tarjeta.SetAppThemeColor(Border.StrokeProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
 
         var stack = new VerticalStackLayout { Spacing = 3 };
 
@@ -172,11 +201,11 @@ public partial class VentaPage : ContentPage
             Text = prod.Nombre,
             FontSize = 12,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#0F172A"),
             HorizontalTextAlignment = TextAlignment.Center,
             LineBreakMode = LineBreakMode.TailTruncation,
             MaxLines = 1
         };
+        lblNombre.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
         string textoPrecio = prod.EsPesable
             ? $"{MonedaHelper.Formatear(prod.PrecioUnitario, conSigno: true)}/Kg"
@@ -187,9 +216,9 @@ public partial class VentaPage : ContentPage
             Text = textoPrecio,
             FontSize = 15,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#1D4ED8"),
             HorizontalTextAlignment = TextAlignment.Center
         };
+        lblPrecio.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
 
         string textoStock = prod.EsPesable
             ? $"Stock: {(prod.Stock / 1000.0):0.0} kg"
@@ -207,14 +236,14 @@ public partial class VentaPage : ContentPage
         var btnAgregar = new Button
         {
             Text = "🛒 Agregar",
-            BackgroundColor = Color.FromArgb("#EFF6FF"),
-            TextColor = Color.FromArgb("#2563EB"),
             FontAttributes = FontAttributes.Bold,
             FontSize = 12,
             HeightRequest = 34,
             CornerRadius = 9,
             Margin = new Thickness(0, 4, 0, 0)
         };
+        btnAgregar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+        btnAgregar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#93C5FD"));
 
         btnAgregar.Clicked += (_, _) => AgregarProductoAlCarrito(prod, prod.EsPesable ? 250 : 1);
 
@@ -258,8 +287,6 @@ public partial class VentaPage : ContentPage
             FlexProductos.Children.Add(CrearTarjetaProducto(prod));
         }
     }
-
-    
 
     private void AgregarProductoAlCarrito(ProductoItemDemo prod, int cantidad)
     {
@@ -312,12 +339,12 @@ public partial class VentaPage : ContentPage
 
             var fila = new Border
             {
-                BackgroundColor = Color.FromArgb("#F8FAFC"),
-                Stroke = new SolidColorBrush(Color.FromArgb("#E2E8F0")),
                 StrokeThickness = 1,
                 StrokeShape = new RoundRectangle { CornerRadius = 10 },
                 Padding = new Thickness(8, 6)
             };
+            fila.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F8FAFC"), Color.FromArgb("#273549"));
+            fila.SetAppThemeColor(Border.StrokeProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
 
             var grid = new Grid
             {
@@ -338,10 +365,10 @@ public partial class VentaPage : ContentPage
                 Text = item.Nombre,
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#0F172A"),
                 VerticalOptions = LayoutOptions.Center,
                 LineBreakMode = LineBreakMode.TailTruncation
             };
+            lblNombre.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
             var btnMenos = new Button
             {
@@ -349,10 +376,10 @@ public partial class VentaPage : ContentPage
                 WidthRequest = 26,
                 HeightRequest = 26,
                 Padding = new Thickness(0),
-                CornerRadius = 6,
-                BackgroundColor = Color.FromArgb("#E2E8F0"),
-                TextColor = Color.FromArgb("#0F172A")
+                CornerRadius = 6
             };
+            btnMenos.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
+            btnMenos.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
             btnMenos.Clicked += (_, _) =>
             {
                 item.Cantidad -= paso;
@@ -372,6 +399,7 @@ public partial class VentaPage : ContentPage
                 HorizontalTextAlignment = TextAlignment.Center,
                 MinimumWidthRequest = 26
             };
+            lblCant.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
             var btnMas = new Button
             {
@@ -379,10 +407,10 @@ public partial class VentaPage : ContentPage
                 WidthRequest = 26,
                 HeightRequest = 26,
                 Padding = new Thickness(0),
-                CornerRadius = 6,
-                BackgroundColor = Color.FromArgb("#E2E8F0"),
-                TextColor = Color.FromArgb("#0F172A")
+                CornerRadius = 6
             };
+            btnMas.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
+            btnMas.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
             btnMas.Clicked += (_, _) =>
             {
                 item.Cantidad += paso;
@@ -394,9 +422,9 @@ public partial class VentaPage : ContentPage
                 Text = MonedaHelper.Formatear(subtotalItem, conSigno: true),
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#1D4ED8"),
                 VerticalOptions = LayoutOptions.Center
             };
+            lblSub.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
 
             grid.SetColumn(lblNombre, 0);
             grid.SetColumn(btnMenos, 1);
@@ -504,6 +532,9 @@ public partial class VentaPage : ContentPage
         string FondoHex,
         string TextoHex,
         string BordeHex,
+        string FondoDarkHex,
+        string TextoDarkHex,
+        string BordeDarkHex,
         List<string> SubFamilias)
     {
         public string FondoActivaHex { get; } = "#7C3AED";

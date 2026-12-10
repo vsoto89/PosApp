@@ -29,27 +29,17 @@ public partial class ExtenderTurnoModal : ContentPage
     {
         TxtClaveAdmin.IsPassword = !TxtClaveAdmin.IsPassword;
         BtnToggleClave.Text = TxtClaveAdmin.IsPassword ? IconoOjoAbierto : IconoOjoCerrado;
-        BtnToggleClave.TextColor = TxtClaveAdmin.IsPassword
-            ? Color.FromArgb("#475569")
-            : Color.FromArgb("#2563EB");
-    }
 
-    /*private static void AbrirPicker(Picker picker)
-    {
-    #if WINDOWS
-        if (picker.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ComboBox comboBox)
+        if (TxtClaveAdmin.IsPassword)
         {
-            comboBox.IsDropDownOpen = true;
-            return;
+            BtnToggleClave.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#475569"), Color.FromArgb("#94A3B8"));
         }
-    #endif
-        picker.Focus();
+        else
+        {
+            BtnToggleClave.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#60A5FA"));
+        }
     }
 
-    private void OnAbrirHorasExtraClicked(object? sender, EventArgs e)
-    {
-        AbrirPicker(PkrHorasExtra);
-    }*/
 
     private async void OnConcederExtensionClicked(object? sender, EventArgs e)
     {

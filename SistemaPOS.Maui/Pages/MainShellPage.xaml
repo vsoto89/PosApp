@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SistemaPOS.Maui.Pages.MainShellPage"
              Title="POS SYSTEM"
-             BackgroundColor="#EEF2FF"
+             BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark={StaticResource FondoOscuro}}"
              NavigationPage.HasNavigationBar="False">
 
     <Grid>
@@ -108,6 +108,42 @@
                             Text="⚙️  Configuración"
                             Style="{StaticResource NavItemStyle}"
                             Clicked="OnNavegarSeccionClicked" />
+
+                        <!-- Sección Modo Oscuro / Tema (en el menú lateral) -->
+                        <Border Stroke="#38FFFFFF"
+                                StrokeThickness="1"
+                                BackgroundColor="#1EFFFFFF"
+                                Margin="6,14,6,8"
+                                Padding="10,8">
+                        <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                        </Border.StrokeShape>
+
+                        <VerticalStackLayout Spacing="4" HorizontalOptions="Fill">
+                                <Label Text="Modo Oscuro"
+                                FontFamily="Segoe UI"
+                                FontSize="11"
+                                FontAttributes="Bold"
+                                TextColor="#E0E7FF"
+                                HorizontalOptions="Center" />
+
+                                <HorizontalStackLayout Spacing="10" HorizontalOptions="Center" VerticalOptions="Center">
+                                <Label Text="☀️"
+                                        FontSize="14"
+                                        VerticalOptions="Center" />
+
+                                <Switch x:Name="SwModoOscuro"
+                                        OnColor="#60A5FA"
+                                        ThumbColor="White"
+                                        VerticalOptions="Center"
+                                        Toggled="OnModoOscuroToggled" />
+
+                                <Label Text="🌙"
+                                        FontSize="14"
+                                        VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                        </VerticalStackLayout>
+                        </Border>
                 </VerticalStackLayout>
             </ScrollView>
 
@@ -137,14 +173,9 @@
 
             <Border Grid.Row="0"
                     StrokeThickness="0"
-                    Padding="0,0,22,0">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#E0E7FF" Offset="0.0" />
-                        <GradientStop Color="#F5F3FF" Offset="0.55" />
-                        <GradientStop Color="#EDE9FE" Offset="1.0" />
-                    </LinearGradientBrush>
-                </Border.Background>
+                    Padding="0,0,22,0"
+                    BackgroundColor="{AppThemeBinding Light=#EDE9FE, Dark={StaticResource CardOscuro}}">
+                
 
                 <Grid ColumnDefinitions="*,Auto"
                       ColumnSpacing="12">
@@ -173,7 +204,7 @@
                                Text="Apertura y Cierre de Caja"
                                FontSize="20"
                                FontAttributes="Bold"
-                               TextColor="#0F172A"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                VerticalOptions="Center"
                                LineBreakMode="TailTruncation" />
                     </HorizontalStackLayout>
@@ -183,7 +214,7 @@
                            Text="👤 Sesión Activa: Usuario (Rol)"
                            FontSize="12"
                            FontAttributes="Bold"
-                           TextColor="#4C1D95"
+                           TextColor="{AppThemeBinding Light=#4C1D95, Dark=#C4B5FD}"
                            VerticalOptions="Center" />
                 </Grid>
             </Border>
@@ -191,7 +222,7 @@
             <ContentView x:Name="ContentArea"
                          Grid.Row="1"
                          Padding="14,10"
-                         BackgroundColor="#F4F6FF" />
+                         BackgroundColor="{AppThemeBinding Light=#F4F6FF, Dark={StaticResource FondoOscuro}}" />
         </Grid>
     </Grid>
 

@@ -5,6 +5,7 @@ namespace SistemaPOS.Maui.Pages;
 
 public partial class LoginPage : ContentPage
 {
+    private const string PrefModoOscuro = "Preferencias_ModoOscuro";
     private const string PrefUsuarioRecordado = "pos_login_usuario";
     private const string PrefRecordarme = "pos_login_recordarme";
     private const string PrefAbrirMaximizado = "pos_login_maximizado";
@@ -25,6 +26,7 @@ public partial class LoginPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+        CargarPreferenciaTema();
         CargarBanner();
         EnfocarCampoInicial();
     }
@@ -40,6 +42,32 @@ public partial class LoginPage : ContentPage
         }
 
         ChkMaximizado.IsChecked = Preferences.Default.Get(PrefAbrirMaximizado, false);
+        CargarPreferenciaTema();
+    }
+
+    private void CargarPreferenciaTema()
+    {
+        bool esModoOscuro = Preferences.Default.Get(PrefModoOscuro, false);
+
+        SwModoOscuroLogin.Toggled -= OnModoOscuroToggled;
+        SwModoOscuroLogin.IsToggled = esModoOscuro;
+        SwModoOscuroLogin.Toggled += OnModoOscuroToggled;
+
+        if (Application.Current is not null)
+        {
+            Application.Current.UserAppTheme = esModoOscuro ? AppTheme.Dark : AppTheme.Light;
+        }
+    }
+
+    private void OnModoOscuroToggled(object? sender, ToggledEventArgs e)
+    {
+        bool esModoOscuro = e.Value;
+        Preferences.Default.Set(PrefModoOscuro, esModoOscuro);
+
+        if (Application.Current is not null)
+        {
+            Application.Current.UserAppTheme = esModoOscuro ? AppTheme.Dark : AppTheme.Light;
+        }
     }
 
     private void EnfocarCampoInicial()

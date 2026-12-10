@@ -28,6 +28,10 @@ public partial class CajaPage : ContentPage
             ?? IPlatformApplication.Current?.Services;
 
         InitializeComponent();
+        if (Application.Current is not null)
+        {
+            Application.Current.RequestedThemeChanged += (_, _) => ActualizarColoresDinamicosTema();
+        }
         LblTotalCobrar.Text = MonedaHelper.Formatear(_totalCobrarActual, conSigno: true);
         LblVuelto.Text = MonedaHelper.Formatear(0, conSigno: true);
         ActualizarEstadoCajaUI();
@@ -376,6 +380,34 @@ public partial class CajaPage : ContentPage
         EstilizarBotonDoc(BtnDocFactura, !esBoleta);
     }
 
+    private static bool EsTemaOscuro =>
+        Application.Current?.UserAppTheme == AppTheme.Dark ||
+        (Application.Current?.UserAppTheme == AppTheme.Unspecified &&
+         Application.Current?.RequestedTheme == AppTheme.Dark);
+
+    private void ActualizarColoresDinamicosTema()
+    {
+        bool esBoleta = _tipoDocSeleccionado.Contains("Boleta", StringComparison.OrdinalIgnoreCase);
+        EstilizarBotonDoc(BtnDocBoleta, esBoleta);
+        EstilizarBotonDoc(BtnDocFactura, !esBoleta);
+
+        Button[] botonesPago =
+        [
+            BtnPagoEfectivo,
+            BtnPagoDebito,
+            BtnPagoCredito,
+            BtnPagoCreditoComercial,
+            BtnPagoTransferencia,
+            BtnPagoMultiple
+        ];
+
+        foreach (var item in botonesPago)
+        {
+            bool seleccionado = string.Equals(item.Text?.Trim(), _medioPagoSeleccionado.Trim(), StringComparison.OrdinalIgnoreCase);
+            EstilizarBotonPago(item, seleccionado);
+        }
+    }
+
     private static void EstilizarBotonDoc(Button btn, bool activo)
     {
         if (activo)
@@ -384,13 +416,47 @@ public partial class CajaPage : ContentPage
             btn.TextColor = Colors.White;
             btn.BorderColor = Color.FromArgb("#7C3AED");
             btn.BorderWidth = 0;
+            if (btn.ImageSource is FontImageSource iconActivo)
+            {
+                iconActivo.Color = Colors.White;
+            }
         }
         else
         {
-            btn.BackgroundColor = Colors.White;
-            btn.TextColor = Color.FromArgb("#0F172A");
-            btn.BorderColor = Color.FromArgb("#CBD5E1");
+            btn.SetAppThemeColor(Button.BackgroundColorProperty, Colors.White, Color.FromArgb("#273549"));
+            btn.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            btn.SetAppThemeColor(Button.BorderColorProperty, Color.FromArgb("#CBD5E1"), Color.FromArgb("#334155"));
             btn.BorderWidth = 1;
+            if (btn.ImageSource is FontImageSource iconInactivo)
+            {
+                iconInactivo.Color = EsTemaOscuro ? Color.FromArgb("#F1F5F9") : Color.FromArgb("#0F172A");
+            }
+        }
+    }
+
+    private static void EstilizarBotonPago(Button item, bool seleccionado)
+    {
+        if (seleccionado)
+        {
+            item.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#ECFDF5"), Color.FromArgb("#064E3B"));
+            item.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#065F46"), Color.FromArgb("#6EE7B7"));
+            item.BorderColor = Color.FromArgb("#10B981");
+            item.BorderWidth = 1.5;
+            if (item.ImageSource is FontImageSource iconSel)
+            {
+                iconSel.Color = Color.FromArgb("#10B981");
+            }
+        }
+        else
+        {
+            item.SetAppThemeColor(Button.BackgroundColorProperty, Colors.White, Color.FromArgb("#273549"));
+            item.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            item.SetAppThemeColor(Button.BorderColorProperty, Color.FromArgb("#CBD5E1"), Color.FromArgb("#334155"));
+            item.BorderWidth = 1;
+            if (item.ImageSource is FontImageSource iconNoSel)
+            {
+                iconNoSel.Color = EsTemaOscuro ? Color.FromArgb("#F1F5F9") : Color.FromArgb("#0F172A");
+            }
         }
     }
 
@@ -415,11 +481,7 @@ public partial class CajaPage : ContentPage
 
         foreach (var item in botonesPago)
         {
-            bool seleccionado = item == btn;
-            item.BackgroundColor = seleccionado ? Color.FromArgb("#ECFDF5") : Colors.White;
-            item.TextColor = seleccionado ? Color.FromArgb("#065F46") : Color.FromArgb("#0F172A");
-            item.BorderColor = seleccionado ? Color.FromArgb("#10B981") : Color.FromArgb("#CBD5E1");
-            item.BorderWidth = seleccionado ? 1.5 : 1;
+            EstilizarBotonPago(item, item == btn);
         }
 
         TxtPagaCon.IsEnabled = _medioPagoSeleccionado.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase)
@@ -438,15 +500,31 @@ public partial class CajaPage : ContentPage
         _formateandoPagaCon = true;
         try
         {
-            int pagaCon = MonedaHelper.LimpiarEntero(entry.Text);
-            string formateado = string.IsNullOrWhiteSpace(entry.Text)
+            string actual = entry.Text ?? string.Empty;
+
+            if (string.IsNullOrWhiteSpace(actual))
+            {
+                if (entry.Text != string.Empty)
+                {
+                    entry.Text = string.Empty;
+                }
+                RecalcularVuelto();
+                return;
+            }
+
+            int pagaCon = MonedaHelper.LimpiarEntero(actual);
+            string formateado = pagaCon == 0 && !actual.Any(char.IsDigit)
                 ? string.Empty
                 : MonedaHelper.Formatear(pagaCon, conSigno: false);
 
             if (entry.Text != formateado)
             {
                 entry.Text = formateado;
-                entry.CursorPosition = formateado.Length;
+                entry.Dispatcher.Dispatch(() =>
+                {
+                    entry.CursorPosition = formateado.Length;
+                    entry.SelectionLength = 0;
+                });
             }
 
             RecalcularVuelto();

@@ -80,29 +80,30 @@ public partial class CerrarCajaModal : ContentPage
                 Text = $"{etiquetaTipo} {MonedaHelper.Formatear(denom, conSigno: true)}",
                 FontSize = 11,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#334155"),
                 VerticalOptions = LayoutOptions.Center
             };
+            lblDenom.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#94A3B8"));
 
             var entryCant = new Entry
             {
                 Placeholder = "Cant.",
                 Text = string.Empty,
                 FontSize = 12,
-                Keyboard = Keyboard.Numeric,
-                BackgroundColor = Colors.White,
-                TextColor = Color.FromArgb("#0F172A")
+                Keyboard = Keyboard.Numeric
             };
+            entryCant.SetAppThemeColor(Entry.BackgroundColorProperty, Colors.White, Color.FromArgb("#1E293B"));
+            entryCant.SetAppThemeColor(Entry.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            entryCant.SetAppThemeColor(Entry.PlaceholderColorProperty, Color.FromArgb("#94A3B8"), Color.FromArgb("#64748B"));
 
             var lblSubtotal = new Label
             {
                 Text = "$ 0",
                 FontSize = 11,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#0F172A"),
                 HorizontalOptions = LayoutOptions.End,
                 VerticalOptions = LayoutOptions.Center
             };
+            lblSubtotal.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
             entryCant.TextChanged += (_, _) => RecalcularDesdeDenominaciones(lblSubtotal, denom);
             _entradasDenominacion[denom] = entryCant;
