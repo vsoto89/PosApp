@@ -2,6 +2,7 @@ using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
 using SistemaPOS.Maui.Modals;
+using SistemaPOS.Maui.Helpers;
 
 namespace SistemaPOS.Maui.Pages;
 

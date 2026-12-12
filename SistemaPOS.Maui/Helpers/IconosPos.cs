@@ -1,4 +1,4 @@
-namespace SistemaPOS.Core.Helpers;
+namespace SistemaPOS.Maui.Helpers;
 
 public static class IconosPos
 {
@@ -25,6 +25,18 @@ public static class IconosPos
     public const string Vuelto = "\uE8C7";              // Money
     public const string Check = "\uE73E";               // CheckMark
     public const string FlechaAbajo = "\uE70D";
+
+    // Glifos para Menú Lateral y Cabecera (Segoe Fluent Icons)
+    public const string Carrito = "\uE7BF";             // ShoppingCart
+    public const string Tienda = "\uE719";              // Shop
+    public const string GraficoBarras = "\uE9D2";       // BarChart / Reportes
+    public const string Folios = "\uE8FD";              // BulletedList / Folios
+    public const string Paquete = "\uE7B8";             // Package / Productos / Compras
+    public const string GrupoUsuarios = "\uE716";       // People / Clientes
+    public const string Usuario = "\uE77B";             // Contact / Usuario
+    public const string Configuracion = "\uE713";       // Settings
+    public const string Salir = "\uE7E8";               // PowerButton / Salir
+
     public const string Sol = "☀️";
     public const string Luna = "🌙";
 }

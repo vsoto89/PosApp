@@ -166,15 +166,15 @@
                                Completed="OnIniciarSesionClicked" />
 
                         <Button x:Name="BtnToggleClave"
-                                Grid.Column="2"
-                                Text="&#xE7B3;"
-                                FontFamily="Segoe Fluent Icons"
-                                BackgroundColor="Transparent"
-                                TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}"
-                                FontSize="16"
-                                Padding="8,0"
-                                MinimumWidthRequest="36"
-                                Clicked="OnToggleClaveClicked" />
+                            Grid.Column="2"
+                            Text="&#xE7B3;"
+                            FontFamily="Segoe Fluent Icons"
+                            BackgroundColor="Transparent"
+                            TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}"
+                            FontSize="16"
+                            Padding="8,0"
+                            MinimumWidthRequest="36"
+                            Clicked="OnToggleClaveClicked" />
                     </Grid>
                 </Border>
 

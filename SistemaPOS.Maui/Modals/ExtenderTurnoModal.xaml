@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:helpers="clr-namespace:SistemaPOS.Core.Helpers"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
              x:Class="SistemaPOS.Maui.Modals.ExtenderTurnoModal"
              Title="Extensión de Turno"
              BackgroundColor="#990F172A"

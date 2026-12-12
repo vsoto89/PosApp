@@ -19,7 +19,7 @@ public partial class AbrirCajaModal : ContentPage
         InitializeComponent();
 
         int horasAsignadas = _usuario?.HorasTurno > 0 ? _usuario.HorasTurno : 9;
-        LblJornadaInfo.Text = $"⏱️ Jornada configurada: {horasAsignadas} hrs de turno";
+        LblJornadaInfo.Text = $"Jornada configurada: {horasAsignadas} hrs de turno";
     }
 
     private async void OnIniciarTurnoClicked(object? sender, EventArgs e)

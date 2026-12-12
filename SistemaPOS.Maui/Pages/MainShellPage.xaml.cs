@@ -7,13 +7,13 @@ namespace SistemaPOS.Maui.Pages;
 public partial class MainShellPage : ContentPage
 {
     private readonly Usuario? _usuarioActual;
-    private Button? _botonActivo;
     private bool _menuColapsado;
 
     public MainShellPage(Usuario? usuario = null)
     {
         _usuarioActual = usuario;
         InitializeComponent();
+        _itemActivo = ItemNavCaja;
         AplicarEstadoMenuLateral();
         CargarPreferenciaTema();
 
@@ -58,31 +58,31 @@ public partial class MainShellPage : ContentPage
             ? "Administrador"
             : _usuarioActual.Rol;
 
-        LblSesionActiva.Text = $"👤 Sesión Activa: {nombre} ({rol})";
+        LblSesionActiva.Text = $"Sesión Activa: {nombre} ({rol})";
     }
 
     private void AplicarPermisosPorRol()
     {
         var vistas = SistemaPOS.Core.Services.UsuarioService.ObtenerVistasPermitidas(_usuarioActual);
 
-        BtnNavCaja.IsVisible = vistas.Contains("CAJA");
-        BtnNavVentas.IsVisible = vistas.Contains("VENTAS");
-        BtnNavLibroVentas.IsVisible = vistas.Contains("LIBRO_VENTAS");
-        BtnNavLibroCompras.IsVisible = vistas.Contains("LIBRO_COMPRAS");
-        BtnNavFolios.IsVisible = vistas.Contains("FOLIOS");
-        BtnNavCompras.IsVisible = vistas.Contains("COMPRAS");
-        BtnNavClientes.IsVisible = vistas.Contains("CLIENTES");
-        BtnNavCobrar.IsVisible = vistas.Contains("COBRAR");
-        BtnNavPedidos.IsVisible = vistas.Contains("PEDIDOS");
-        BtnNavProductos.IsVisible = vistas.Contains("PRODUCTOS");
-        BtnNavUsuarios.IsVisible = vistas.Contains("USUARIOS");
-        BtnNavReportes.IsVisible = vistas.Contains("REPORTES");
-        BtnNavConfiguracion.IsVisible = vistas.Contains("CONFIGURACION");
+        ItemNavCaja.IsVisible = vistas.Contains("CAJA");
+        ItemNavVentas.IsVisible = vistas.Contains("VENTAS");
+        ItemNavLibroVentas.IsVisible = vistas.Contains("LIBRO_VENTAS");
+        ItemNavLibroCompras.IsVisible = vistas.Contains("LIBRO_COMPRAS");
+        ItemNavFolios.IsVisible = vistas.Contains("FOLIOS");
+        ItemNavCompras.IsVisible = vistas.Contains("COMPRAS");
+        ItemNavClientes.IsVisible = vistas.Contains("CLIENTES");
+        ItemNavCobrar.IsVisible = vistas.Contains("COBRAR");
+        ItemNavPedidos.IsVisible = vistas.Contains("PEDIDOS");
+        ItemNavProductos.IsVisible = vistas.Contains("PRODUCTOS");
+        ItemNavUsuarios.IsVisible = vistas.Contains("USUARIOS");
+        ItemNavReportes.IsVisible = vistas.Contains("REPORTES");
+        ItemNavConfiguracion.IsVisible = vistas.Contains("CONFIGURACION");
     }
 
     private void OnNavegarUsuariosClicked(object? sender, EventArgs e)
     {
-        ResaltarBoton(BtnNavUsuarios);
+        ResaltarBoton(ItemNavUsuarios);
         LblTituloVista.Text = "Gestión de Usuarios y Permisos";
 
         var usuariosPage = new UsuariosPage(_usuarioActual);
@@ -118,7 +118,8 @@ public partial class MainShellPage : ContentPage
 
     private async void AbrirControlDeCaja()
     {
-        ResaltarBoton(BtnNavCaja);
+        _itemActivo = ItemNavCaja;
+        ResaltarBoton(ItemNavCaja);
         LblTituloVista.Text = "Apertura y Cierre de Caja";
 
         var cajaPage = new CajaPage(_usuarioActual);
@@ -194,7 +195,7 @@ public partial class MainShellPage : ContentPage
 
     private void AbrirPuntoDeVenta()
     {
-        ResaltarBoton(BtnNavVentas);
+        ResaltarBoton(ItemNavVentas);
         LblTituloVista.Text = "Punto de Venta DTE";
 
         var ventaPage = new VentaPage(_usuarioActual);
@@ -203,40 +204,103 @@ public partial class MainShellPage : ContentPage
 
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
     {
-        if (sender is not Button btn)
+        string titulo = "Sección";
+        if (sender is Border border && border.Content is HorizontalStackLayout stack)
         {
-            return;
+            var labels = stack.Children.OfType<Label>().ToList();
+            var iconoLabel = labels.FirstOrDefault(l => l.FontFamily == "Segoe Fluent Icons");
+            if (iconoLabel is not null && !string.IsNullOrWhiteSpace(iconoLabel.Text))
+            {
+                LblIconoVista.Text = iconoLabel.Text;
+            }
+
+            var textoLabel = labels.LastOrDefault();
+            if (textoLabel is not null && !string.IsNullOrWhiteSpace(textoLabel.Text))
+            {
+                titulo = textoLabel.Text.Trim();
+            }
         }
 
-        string titulo = (btn.Text ?? "Sección").Trim();
         await DisplayAlertAsync("En desarrollo", $"La vista '{titulo}' aún está pendiente de implementar.", "Entendido");
     }
 
-    private void ResaltarBoton(Button boton)
+    private Border? _itemActivo;
+
+    private void ResaltarBoton(Border itemActivo)
     {
-        if (Resources.TryGetValue("NavItemStyle", out var itemStyleObj) && itemStyleObj is Style itemStyle)
+        var itemStyle = Resources.TryGetValue("NavItemBorderStyle", out var itemObj) ? itemObj as Style : null;
+        var activeStyle = Resources.TryGetValue("NavActiveBorderStyle", out var activeObj) ? activeObj as Style : null;
+
+        foreach (var child in MenuStack.Children)
         {
-            foreach (var child in MenuStack.Children)
+            if (child is not Border b)
+                continue;
+
+            bool esSeleccionado = ReferenceEquals(b, itemActivo);
+
+            if (esSeleccionado && activeStyle is not null)
+                b.Style = activeStyle;
+            else if (itemStyle is not null)
+                b.Style = itemStyle;
+
+            b.BackgroundColor = esSeleccionado
+                ? Color.FromArgb("#2563EB")
+                : Colors.Transparent;
+
+            if (b.Content is HorizontalStackLayout stack)
             {
-                if (child is Button b)
+                foreach (var lbl in stack.Children.OfType<Label>())
                 {
-                    b.Style = itemStyle;
+                    lbl.TextColor = esSeleccionado
+                        ? Colors.White
+                        : Color.FromArgb("#E0E7FF");
+                }
+
+                if (esSeleccionado)
+                {
+                    var iconoLabel = stack.Children
+                        .OfType<Label>()
+                        .FirstOrDefault(l => l.FontFamily == "Segoe Fluent Icons");
+
+                    if (iconoLabel is not null && !string.IsNullOrWhiteSpace(iconoLabel.Text))
+                    {
+                        LblIconoVista.Text = iconoLabel.Text;
+                    }
                 }
             }
         }
 
-        if (Resources.TryGetValue("NavActiveStyle", out var activeStyleObj) && activeStyleObj is Style activeStyle)
-        {
-            boton.Style = activeStyle;
-        }
-
-        _botonActivo = boton;
+        _itemActivo = itemActivo;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
         AplicarMaximizadoActual();
+        LimpiarFocoModoOscuro();
+    }
+
+    private void LimpiarFocoModoOscuro()
+    {
+        Dispatcher.Dispatch(() =>
+        {
+    #if WINDOWS
+            if (SwModoOscuro.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ToggleSwitch nativeSwitch)
+            {
+                nativeSwitch.IsTabStop = false;
+            }
+
+            if (BtnToggleMenu.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.Button nativeToggleBtn)
+            {
+                nativeToggleBtn.IsTabStop = false;
+            }
+
+            if (ContentArea.Handler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement contentElement)
+            {
+                contentElement.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+            }
+    #endif
+        });
     }
 
     private void AplicarMaximizadoActual()

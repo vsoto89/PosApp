@@ -141,6 +141,7 @@ public partial class LoginPage : ContentPage
 
         TxtUsuario.IsEnabled = !cargando;
         TxtClave.IsEnabled = !cargando;
+        BtnToggleClave.IsEnabled = !cargando;
         ChkRecordarme.IsEnabled = !cargando;
         ChkMaximizado.IsEnabled = !cargando;
     }
