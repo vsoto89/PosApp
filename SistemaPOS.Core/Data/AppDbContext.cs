@@ -12,6 +12,7 @@ namespace SistemaPOS.Core.Data
 
         public DbSet<CajaTurno> CajaTurnos { get; set; } = null!;
         public DbSet<Usuario> Usuarios => Set<Usuario>();
+        public DbSet<Producto> Productos => Set<Producto>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

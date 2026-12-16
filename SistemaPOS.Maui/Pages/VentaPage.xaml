@@ -25,31 +25,39 @@
                       ColumnSpacing="8"
                       VerticalOptions="Center">
 
-                    <Entry x:Name="TxtBuscarProducto"
-                           Grid.Column="0"
-                           Placeholder="🔍 Buscar productos..."
-                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
-                           BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
-                           FontSize="13"
-                           HeightRequest="38"
-                           VerticalOptions="Center"
-                           TextChanged="OnBuscarTextChanged"
-                           Completed="OnBuscarCompleted" />
-
-                    <Button Grid.Column="1"
-                            Text="🔍"
-                            BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
-                            TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
-                            BorderColor="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
-                            BorderWidth="1"
-                            FontSize="13"
-                            WidthRequest="38"
+                    <Border Grid.Column="0"
+                            Grid.ColumnSpan="2"
                             HeightRequest="38"
-                            CornerRadius="10"
-                            Padding="0"
-                            VerticalOptions="Center"
-                            Clicked="OnBuscarCompleted" />
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="8,0,4,0"
+                            VerticalOptions="Center">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" VerticalOptions="Center">
+                            <Entry x:Name="TxtBuscarProducto"
+                                Grid.Column="0"
+                                Placeholder="Buscar productos..."
+                                PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                FontSize="13"
+                                VerticalOptions="Center"
+                                TextChanged="OnBuscarTextChanged"
+                                Completed="OnBuscarCompleted" />
+
+                            <Button Grid.Column="1"
+                                    Text="🔍"
+                                    BackgroundColor="Transparent"
+                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
+                                    FontSize="13"
+                                    WidthRequest="32"
+                                    HeightRequest="32"
+                                    Padding="0"
+                                    VerticalOptions="Center"
+                                    Clicked="OnBuscarCompleted" />
+                        </Grid>
+                    </Border>
 
                     <Label Grid.Column="2"
                            Text="👤"

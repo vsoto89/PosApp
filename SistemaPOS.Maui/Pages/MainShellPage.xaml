@@ -150,7 +150,7 @@
 
                     <Border x:Name="ItemNavProductos" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarProductosClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
                             <Label Text="{x:Static helpers:IconosPos.PagoMultiple}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />

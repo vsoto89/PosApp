@@ -24,19 +24,74 @@ public partial class AbrirCajaModal : ContentPage
 
     private async void OnIniciarTurnoClicked(object? sender, EventArgs e)
     {
-        int montoInicial = MonedaHelper.LimpiarEntero(TxtMontoInicial.Text);
-        LblErrorModal.IsVisible = false;
-        LblErrorModal.Text = string.Empty;
-
-        if (montoInicial < 0)
+        BtnIniciarTurno.IsEnabled = false;
+        try
         {
-            LblErrorModal.Text = "Ingresa un monto inicial entero válido (0 o mayor).";
-            LblErrorModal.IsVisible = true;
+            if (TxtMontoInicial.IsFocused)
+            {
+                TxtMontoInicial.Unfocus();
+            }
+    #if WINDOWS
+            if (TxtMontoInicial.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.TextBox nativeBox)
+            {
+                nativeBox.IsEnabled = false;
+                nativeBox.IsEnabled = true;
+            }
+    #endif
+
+            int montoInicial = MonedaHelper.LimpiarEntero(TxtMontoInicial.Text);
+            LblErrorModal.IsVisible = false;
+            LblErrorModal.Text = string.Empty;
+
+            if (montoInicial < 0)
+            {
+                LblErrorModal.Text = "Ingresa un monto inicial entero válido (0 o mayor).";
+                LblErrorModal.IsVisible = true;
+                return;
+            }
+
+            _resultadoTcs.TrySetResult(montoInicial);
+            await Navigation.PopModalAsync();
+        }
+        finally
+        {
+            BtnIniciarTurno.IsEnabled = true;
+        }
+    }
+
+    private readonly int? _montoSugeridoAnterior;
+
+    public AbrirCajaModal(Usuario? usuario = null, int? montoSugeridoAnterior = null)
+    {
+        _usuario = usuario;
+        _montoSugeridoAnterior = montoSugeridoAnterior;
+        InitializeComponent();
+
+        int horasAsignadas = _usuario?.HorasTurno > 0 ? _usuario.HorasTurno : 9;
+        LblJornadaInfo.Text = $"Jornada configurada: {horasAsignadas} hrs de turno";
+
+        if (_montoSugeridoAnterior.HasValue && _montoSugeridoAnterior.Value > 0)
+        {
+            LblSugerenciaEfectivo.Text =
+                $"Último cierre efectivo: {MonedaHelper.Formatear(_montoSugeridoAnterior.Value, conSigno: true)}";
+            BorderSugerenciaEfectivo.IsVisible = true;
+        }
+    }
+
+    private void OnUsarSugerenciaClicked(object? sender, EventArgs e)
+    {
+        if (!_montoSugeridoAnterior.HasValue)
+        {
             return;
         }
 
-        _resultadoTcs.TrySetResult(montoInicial);
-        await Navigation.PopModalAsync();
+        string textoFormateado = MonedaHelper.Formatear(_montoSugeridoAnterior.Value, conSigno: false);
+        TxtMontoInicial.Text = textoFormateado;
+        TxtMontoInicial.Dispatcher.Dispatch(() =>
+        {
+            TxtMontoInicial.CursorPosition = textoFormateado.Length;
+            TxtMontoInicial.SelectionLength = 0;
+        });
     }
 
     private async void OnCancelarClicked(object? sender, EventArgs e)

@@ -43,6 +43,42 @@
                    Keyboard="Numeric"
                    TextChanged="OnMontoInicialTextChanged" />
 
+              <!-- Sugerencia del último cierre en efectivo (visible solo si hay dato) -->
+              <Border x:Name="BorderSugerenciaEfectivo"
+                     IsVisible="False"
+                     Stroke="{AppThemeBinding Light=#BBF7D0, Dark=#166534}"
+                     StrokeThickness="1"
+                     BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#052E16}"
+                     Padding="10,7">
+              <Border.StrokeShape>
+                     <RoundRectangle CornerRadius="10" />
+              </Border.StrokeShape>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                     <Label x:Name="LblSugerenciaEfectivo"
+                            Grid.Column="0"
+                            Text="Último cierre efectivo: $ 0"
+                            FontFamily="Segoe UI"
+                            FontSize="12"
+                            FontAttributes="Bold"
+                            TextColor="{AppThemeBinding Light=#15803D, Dark=#86EFAC}"
+                            VerticalOptions="Center"
+                            LineBreakMode="TailTruncation" />
+                     <Button x:Name="BtnUsarSugerencia"
+                            Grid.Column="1"
+                            Text="Usar"
+                            FontFamily="Segoe UI"
+                            HeightRequest="28"
+                            MinimumHeightRequest="28"
+                            Padding="10,0"
+                            BackgroundColor="#10B981"
+                            TextColor="White"
+                            CornerRadius="7"
+                            FontSize="11"
+                            FontAttributes="Bold"
+                            Clicked="OnUsarSugerenciaClicked" />
+              </Grid>
+              </Border>
+
             <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                 <Label Text="{x:Static helpers:IconosPos.Reloj}"
                        FontFamily="Segoe Fluent Icons"
@@ -64,29 +100,23 @@
                    FontSize="12"
                    TextColor="#EF4444" />
 
-            <Grid HeightRequest="44">
-                <Button x:Name="BtnIniciarTurno"
-                        HeightRequest="44"
-                        BackgroundColor="#10B981"
-                        CornerRadius="10"
-                        Clicked="OnIniciarTurnoClicked" />
-                <HorizontalStackLayout Spacing="8"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center"
-                                       InputTransparent="True">
-                    <Label Text="{x:Static helpers:IconosPos.Check}"
-                           FontFamily="Segoe Fluent Icons"
-                           FontSize="15"
-                           TextColor="White"
-                           VerticalOptions="Center" />
-                    <Label Text="Iniciar Turno"
-                           FontFamily="Segoe UI"
-                           FontSize="14"
-                           FontAttributes="Bold"
-                           TextColor="White"
-                           VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Grid>
+            <Button x:Name="BtnIniciarTurno"
+                     Text=" Iniciar Turno"
+                     FontFamily="Segoe UI"
+                     HeightRequest="44"
+                     BackgroundColor="#10B981"
+                     TextColor="White"
+                     CornerRadius="10"
+                     FontSize="14"
+                     FontAttributes="Bold"
+                     Clicked="OnIniciarTurnoClicked">
+              <Button.ImageSource>
+                     <FontImageSource Glyph="{x:Static helpers:IconosPos.Check}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   Size="15"
+                                   Color="White" />
+              </Button.ImageSource>
+              </Button>
 
             <Button Text="Cancelar"
                     FontFamily="Segoe UI"
@@ -101,4 +131,5 @@
                     Clicked="OnCancelarClicked" />
         </VerticalStackLayout>
     </Border>
+
 </ContentPage>

@@ -1,4 +1,5 @@
 using SistemaPOS.Core.Models;
+using SistemaPOS.Core.Services;
 using SistemaPOS.Maui.Modals;
 using Microsoft.Maui.Storage;
 
@@ -13,13 +14,14 @@ public partial class MainShellPage : ContentPage
     {
         _usuarioActual = usuario;
         InitializeComponent();
+        ConfigurarVistasMenu();
         _itemActivo = ItemNavCaja;
         AplicarEstadoMenuLateral();
         CargarPreferenciaTema();
 
         ConfigurarCabeceraUsuario();
         AplicarPermisosPorRol();
-        AbrirControlDeCaja();
+        AbrirPrimeraVistaPermitida();
     }
 
     private void CargarPreferenciaTema()
@@ -118,6 +120,13 @@ public partial class MainShellPage : ContentPage
 
     private async void AbrirControlDeCaja()
     {
+        var vistasPermitidas = SistemaPOS.Core.Services.UsuarioService.ObtenerVistasPermitidas(_usuarioActual);
+        if (!vistasPermitidas.Contains("CAJA"))
+        {
+            AbrirPrimeraVistaPermitida();
+            return;
+        }
+
         _itemActivo = ItemNavCaja;
         ResaltarBoton(ItemNavCaja);
         LblTituloVista.Text = "Apertura y Cierre de Caja";
@@ -168,7 +177,6 @@ public partial class MainShellPage : ContentPage
 
     private async Task<int?> AbrirModalDeCajaAsync()
     {
-        var modal = new Modals.AbrirCajaModal(_usuarioActual);
         var nav = Navigation?.ModalStack is not null
             ? Navigation
             : Application.Current?.Windows.FirstOrDefault()?.Page?.Navigation;
@@ -179,6 +187,19 @@ public partial class MainShellPage : ContentPage
             return null;
         }
 
+        int? montoSugerido = null;
+        var services = Application.Current?.Handler?.MauiContext?.Services
+            ?? IPlatformApplication.Current?.Services;
+
+        if (services is not null)
+        {
+            using var scope = services.CreateScope();
+            var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+            var ultimoCierre = await cajaService.ObtenerUltimoCierreEfectivoAsync();
+            montoSugerido = ultimoCierre?.MontoEfectivoReal;
+        }
+
+        var modal = new Modals.AbrirCajaModal(_usuarioActual, montoSugerido);
         await nav.PushModalAsync(modal);
         return await modal.ResultadoAsync;
     }
@@ -193,6 +214,11 @@ public partial class MainShellPage : ContentPage
         AbrirPuntoDeVenta();
     }
 
+    private void OnNavegarProductosClicked(object? sender, EventArgs e)
+    {
+        AbrirProductos();
+    }
+
     private void AbrirPuntoDeVenta()
     {
         ResaltarBoton(ItemNavVentas);
@@ -200,6 +226,15 @@ public partial class MainShellPage : ContentPage
 
         var ventaPage = new VentaPage(_usuarioActual);
         ContentArea.Content = ventaPage.Content;
+    }
+    private async void AbrirProductos()
+    {
+        ResaltarBoton(ItemNavProductos);
+        LblTituloVista.Text = "Gestión de Productos";
+
+        var productosPage = new ProductosPage(_usuarioActual);
+        ContentArea.Content = productosPage.Content;
+        await productosPage.CargarDatosAsync();
     }
 
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
@@ -285,22 +320,54 @@ public partial class MainShellPage : ContentPage
         Dispatcher.Dispatch(() =>
         {
     #if WINDOWS
-            if (SwModoOscuro.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.ToggleSwitch nativeSwitch)
+            if (PanelMenuLateral.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.Panel nativePanel)
             {
-                nativeSwitch.IsTabStop = false;
-            }
-
-            if (BtnToggleMenu.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.Button nativeToggleBtn)
-            {
-                nativeToggleBtn.IsTabStop = false;
-            }
-
-            if (ContentArea.Handler?.PlatformView is Microsoft.UI.Xaml.FrameworkElement contentElement)
-            {
-                contentElement.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
+                nativePanel.IsTabStop = true;
+                nativePanel.UseSystemFocusVisuals = false;
+                nativePanel.Focus(Microsoft.UI.Xaml.FocusState.Programmatic);
             }
     #endif
         });
+    }
+
+    private record VistaMenuConfig(string Clave, Border Item, Action Abrir);
+
+    private List<VistaMenuConfig> _vistasMenu = [];
+
+    private void ConfigurarVistasMenu()
+    {
+        _vistasMenu =
+        [
+            new("CAJA", ItemNavCaja, AbrirControlDeCaja),
+            new("VENTAS", ItemNavVentas, AbrirPuntoDeVenta),
+            new("LIBRO_VENTAS", ItemNavLibroVentas, () => OnNavegarSeccionClicked(ItemNavLibroVentas, EventArgs.Empty)),
+            new("LIBRO_COMPRAS", ItemNavLibroCompras, () => OnNavegarSeccionClicked(ItemNavLibroCompras, EventArgs.Empty)),
+            new("FOLIOS", ItemNavFolios, () => OnNavegarSeccionClicked(ItemNavFolios, EventArgs.Empty)),
+            new("COMPRAS", ItemNavCompras, () => OnNavegarSeccionClicked(ItemNavCompras, EventArgs.Empty)),
+            new("CLIENTES", ItemNavClientes, () => OnNavegarSeccionClicked(ItemNavClientes, EventArgs.Empty)),
+            new("COBRAR", ItemNavCobrar, () => OnNavegarSeccionClicked(ItemNavCobrar, EventArgs.Empty)),
+            new("PEDIDOS", ItemNavPedidos, () => OnNavegarSeccionClicked(ItemNavPedidos, EventArgs.Empty)),
+            new("PRODUCTOS", ItemNavProductos, AbrirProductos),
+            new("USUARIOS", ItemNavUsuarios, () => OnNavegarUsuariosClicked(ItemNavUsuarios, EventArgs.Empty)),
+            new("REPORTES", ItemNavReportes, () => OnNavegarSeccionClicked(ItemNavReportes, EventArgs.Empty)),
+            new("CONFIGURACION", ItemNavConfiguracion, () => OnNavegarSeccionClicked(ItemNavConfiguracion, EventArgs.Empty))
+        ];
+    }
+
+    private void AbrirPrimeraVistaPermitida()
+    {
+        var vistasPermitidas = SistemaPOS.Core.Services.UsuarioService.ObtenerVistasPermitidas(_usuarioActual);
+
+        var primeraVista = _vistasMenu.FirstOrDefault(v =>
+            v.Item.IsVisible && vistasPermitidas.Contains(v.Clave));
+
+        if (primeraVista is not null)
+        {
+            primeraVista.Abrir();
+            return;
+        }
+
+        LblTituloVista.Text = "POS SYSTEM";
     }
 
     private void AplicarMaximizadoActual()

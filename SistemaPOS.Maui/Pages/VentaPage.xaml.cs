@@ -12,14 +12,14 @@ public partial class VentaPage : ContentPage
 
     private readonly List<CategoriaItemDemo> _categoriasDemo =
     [
-        new("General", "#7C3AED", "#FFFFFF", "#7C3AED", "#2E1065", "#DDD6FE", "#6D28D9", ["Todas"]),
-        new("Bebidas", "#E0F2FE", "#0369A1", "#BAE6FD", "#0C4A6E", "#7DD3FC", "#0284C7", ["Todas", "Gaseosas", "Aguas"]),
-        new("Lácteos", "#E0E7FF", "#1D4ED8", "#C7D2FE", "#1E3A8A", "#93C5FD", "#2563EB", ["Todas", "Leche", "Quesos", "Yogurt"]),
-        new("Abarrotes", "#FEF3C7", "#B45309", "#FDE68A", "#451A03", "#FCD34D", "#92400E", ["Todas"]),
-        new("Snack", "#CCFBF1", "#0F766E", "#99F6E4", "#134E4A", "#5EEAD4", "#0D9488", ["Todas", "Papas", "Chocolates", "Galletas"]),
-        new("Otros", "#FFE4E6", "#BE123C", "#FECDD3", "#4C0519", "#FDA4AF", "#9F1239", ["Todas"]),
-        new("Licores", "#E0F2FE", "#0284C7", "#BAE6FD", "#082F49", "#38BDF8", "#0369A1", ["Todas"]),
-        new("Aseo", "#EDE9FE", "#6D28D9", "#DDD6FE", "#2E1065", "#C4B5FD", "#5B21B6", ["Todas"])
+        new("General", "#EDE9FE", "#6D28D9", "#DDD6FE", "#2E1065", "#C4B5FD", "#5B21B6", "#7C3AED", ["Todas"]),
+        new("Bebidas", "#E0F2FE", "#0369A1", "#BAE6FD", "#0C4A6E", "#7DD3FC", "#0284C7", "#0284C7", ["Todas", "Gaseosas", "Aguas"]),
+        new("Lácteos", "#E0E7FF", "#1D4ED8", "#C7D2FE", "#1E3A8A", "#93C5FD", "#2563EB", "#1D4ED8", ["Todas", "Leche", "Quesos", "Yogurt"]),
+        new("Abarrotes", "#FEF3C7", "#B45309", "#FDE68A", "#451A03", "#FCD34D", "#92400E", "#B45309", ["Todas"]),
+        new("Snack", "#CCFBF1", "#0F766E", "#99F6E4", "#134E4A", "#5EEAD4", "#0D9488", "#0F766E", ["Todas", "Papas", "Chocolates", "Galletas"]),
+        new("Otros", "#FFE4E6", "#BE123C", "#FECDD3", "#4C0519", "#FDA4AF", "#9F1239", "#BE123C", ["Todas"]),
+        new("Licores", "#E0F2FE", "#0284C7", "#BAE6FD", "#082F49", "#38BDF8", "#0369A1", "#0369A1", ["Todas"]),
+        new("Aseo", "#F3E8FF", "#7E22CE", "#E9D5FF", "#3B0764", "#D8B4FE", "#6B21A8", "#7E22CE", ["Todas"])
     ];
 
     private readonly List<ProductoItemDemo> _productosDemo =
@@ -81,7 +81,7 @@ public partial class VentaPage : ContentPage
 
             var btn = new Button
             {
-                Text = activa ? $"⊞ {cat.Nombre}" : cat.Nombre,
+                Text = cat.Nombre,
                 BorderWidth = 1,
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 12,
@@ -93,9 +93,9 @@ public partial class VentaPage : ContentPage
 
             if (activa)
             {
-                btn.BackgroundColor = Color.FromArgb(cat.FondoActivaHex);
+                btn.BackgroundColor = Color.FromArgb(cat.ColorActivoHex);
                 btn.TextColor = Colors.White;
-                btn.BorderColor = Color.FromArgb(cat.FondoActivaHex);
+                btn.BorderColor = Color.FromArgb(cat.ColorActivoHex);
             }
             else
             {
@@ -535,6 +535,7 @@ public partial class VentaPage : ContentPage
         string FondoDarkHex,
         string TextoDarkHex,
         string BordeDarkHex,
+        string ColorActivoHex,
         List<string> SubFamilias)
     {
         public string FondoActivaHex { get; } = "#7C3AED";

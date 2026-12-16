@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
             
         services.AddScoped<CajaService>();
         services.AddScoped<UsuarioService>();
+        services.AddScoped<ProductoService>();
         
         return services;
     }

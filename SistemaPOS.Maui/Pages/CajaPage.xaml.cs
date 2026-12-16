@@ -136,8 +136,11 @@ public partial class CajaPage : ContentPage
     {
         bool abierta = EstaTurnoAbierto;
         bool expirado = EstaTurnoExpirado;
+        bool bloqueada = !abierta || expirado;
 
-        OverlayCajaCerrada.IsVisible = !abierta || expirado;
+        OverlayCajaCerrada.IsVisible = bloqueada;
+        GridZonaOperativa.IsEnabled = !bloqueada;
+        ActualizarColoresDinamicosTema();
         BtnAbrirCaja.ImageSource = _iconoBtnCaja;
 
         if (abierta && _turnoActual is not null)

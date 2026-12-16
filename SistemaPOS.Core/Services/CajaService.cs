@@ -169,4 +169,27 @@ public class CajaService
         await _db.SaveChangesAsync();
         return true;
     }
+
+    public sealed record SugerenciaEfectivoCierre(int MontoEfectivoReal, int CajaTurnoId, DateTime? FechaCierre, string Usuario);
+
+    public async Task<SugerenciaEfectivoCierre?> ObtenerUltimoCierreEfectivoAsync()
+    {
+        var ultimoCerrado = await _db.CajaTurnos
+            .AsNoTracking()
+            .Where(t => t.Estado == "Cerrada" && t.MontoEfectivoReal.HasValue)
+            .OrderByDescending(t => t.FechaCierre ?? t.FechaApertura)
+            .ThenByDescending(t => t.CajaTurnoID)
+            .FirstOrDefaultAsync();
+
+        if (ultimoCerrado?.MontoEfectivoReal is null)
+        {
+            return null;
+        }
+
+        return new SugerenciaEfectivoCierre(
+            MontoEfectivoReal: ultimoCerrado.MontoEfectivoReal.Value,
+            CajaTurnoId: ultimoCerrado.CajaTurnoID,
+            FechaCierre: ultimoCerrado.FechaCierre,
+            Usuario: ultimoCerrado.Usuario);
+    }
 }

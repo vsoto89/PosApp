@@ -169,7 +169,8 @@
         <!-- Área de Trabajo Responsiva + Capa de Caja Cerrada -->
         <Grid Grid.Row="1">
 
-            <Grid ColumnDefinitions="1.15*,1*"
+            <Grid x:Name="GridZonaOperativa"
+                  ColumnDefinitions="1.15*,1*"
                   ColumnSpacing="12">
 
                 <!-- Columna Izquierda: Búsqueda, Tickets Pendientes y Detalle -->
