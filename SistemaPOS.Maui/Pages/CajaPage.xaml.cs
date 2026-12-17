@@ -208,11 +208,33 @@ public partial class CajaPage : ContentPage
             return;
         }
 
-        bool extendido = await ExtenderTurnoSolicitada.Invoke(_turnoActual);
-        if (extendido)
+        BtnSolicitarExtensionOverlay.IsEnabled = false;
+        try
         {
+            bool extendido = await ExtenderTurnoSolicitada.Invoke(_turnoActual);
+            if (!extendido)
+            {
+                return;
+            }
+
+            // Pequeña espera para asegurar que el modal terminó de desmontarse en WinUI 3
+            await Task.Delay(50);
+
+            // Si _cargandoEstado quedó activo por algún motivo, reintenta una vez
             await CargarEstadoCajaDesdeDbAsync();
-            await MostrarAlertaAsync("Turno Extendido", "La vigencia del turno fue actualizada en la base de datos.", "Aceptar");
+            ActualizarEstadoCajaUI();
+
+            if (!EstaTurnoExpirado)
+            {
+                await MostrarAlertaAsync(
+                    "Turno Extendido",
+                    $"Nuevo límite: {_turnoActual?.FechaLimite:dd/MM/yyyy HH:mm}.",
+                    "Aceptar");
+            }
+        }
+        finally
+        {
+            BtnSolicitarExtensionOverlay.IsEnabled = true;
         }
     }
 

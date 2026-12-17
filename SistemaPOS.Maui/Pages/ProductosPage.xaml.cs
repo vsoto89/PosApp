@@ -1,11 +1,53 @@
 using System.Globalization;
-using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Extensions.DependencyInjection;
 using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
+using SistemaPOS.Maui.Helpers;
 
 namespace SistemaPOS.Maui.Pages;
+
+public sealed class ProductoFilaVm
+{
+    public required Producto Origen { get; init; }
+    public int ProductoID => Origen.ProductoID;
+    public string Nombre => Origen.Nombre;
+    public string SubtituloInfo => $"{Origen.CodigoBarra}  •  {Origen.Categoria} / {Origen.Familia}";
+
+    public string TextoStock => Origen.EsPesable
+        ? (Origen.Stock >= 1000 ? $"{(Origen.Stock / 1000.0):0.0} Kg" : $"{Origen.Stock} g")
+        : $"{Origen.Stock} un.";
+
+    public Color ColorStock => Origen.Stock > 0
+        ? Color.FromArgb("#10B981")
+        : Color.FromArgb("#EF4444");
+
+    public string CostoFormateado
+    {
+        get
+        {
+            decimal visible = Origen.EsPesable ? Origen.PrecioCosto * 1000m : Origen.PrecioCosto;
+            string sufijo = Origen.EsPesable ? "/Kg" : string.Empty;
+            return $"{MonedaHelper.Formatear(visible, conSigno: true)}{sufijo}";
+        }
+    }
+
+    public string VentaFormateada
+    {
+        get
+        {
+            decimal visible = Origen.EsPesable ? Origen.PrecioVenta * 1000m : Origen.PrecioVenta;
+            string sufijo = Origen.EsPesable ? "/Kg" : string.Empty;
+            return $"{MonedaHelper.Formatear(visible, conSigno: true)}{sufijo}";
+        }
+    }
+
+    public string MargenFormateado => $"{Origen.PorcentajeMargen:0.0}%";
+
+    public Color ColorMargen => Origen.PorcentajeMargen >= 0m
+        ? Color.FromArgb("#059669")
+        : Color.FromArgb("#DC2626");
+}
 
 public partial class ProductosPage : ContentPage
 {
@@ -13,13 +55,18 @@ public partial class ProductosPage : ContentPage
 
     private readonly Usuario? _usuarioActual;
     private List<Producto> _productosCache = [];
-    private int _productoEditandoId;
+    private ProductoFilaVm? _seleccionado;
+
+    private bool _modoEdicion;
+    private bool _modoCreacion;
+    private bool _enModoFormulario => _modoEdicion || _modoCreacion;
 
     public ProductosPage(Usuario? usuario = null)
     {
         _usuarioActual = usuario;
         InitializeComponent();
-        LimpiarFormulario();
+        ConfigurarModoFormulario(activar: false, esCreacion: false);
+        MostrarDetalle(null);
     }
 
     public async Task CargarDatosAsync()
@@ -93,182 +140,68 @@ public partial class ProductosPage : ContentPage
                 p.CodigoBarra.Contains(texto, StringComparison.OrdinalIgnoreCase));
         }
 
-        var filtrados = query.ToList();
+        var filtrados = query
+            .Select(p => new ProductoFilaVm { Origen = p })
+            .ToList();
+
         LblResumenCatalogo.Text = $"{filtrados.Count} de {_productosCache.Count} producto(s) activo(s)";
+        LblContadorCatalogo.Text = $"Mostrando {filtrados.Count} producto(s)";
 
-        StackProductos.Children.Clear();
+        CvProductos.ItemsSource = filtrados;
 
-        if (filtrados.Count == 0)
+        if (_seleccionado is not null)
         {
-            StackProductos.Children.Add(new Label
-            {
-                Text = "No hay productos que coincidan con el filtro.",
-                FontSize = 13,
-                Margin = new Thickness(8, 12),
-                TextColor = Color.FromArgb("#64748B")
-            });
+            var actualizado = filtrados.FirstOrDefault(x => x.ProductoID == _seleccionado.ProductoID);
+            _seleccionado = actualizado;
+            CvProductos.SelectedItem = actualizado;
+            if (!_enModoFormulario)
+                MostrarDetalle(actualizado);
+        }
+        else if (!_enModoFormulario)
+        {
+            MostrarDetalle(null);
+        }
+    }
+
+    private void OnProductoSeleccionadoChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_enModoFormulario)
+        {
+            CvProductos.SelectedItem = _seleccionado;
             return;
         }
 
-        foreach (var prod in filtrados)
-        {
-            StackProductos.Children.Add(CrearFilaProducto(prod));
-        }
+        _seleccionado = e.CurrentSelection.FirstOrDefault() as ProductoFilaVm;
+        MostrarDetalle(_seleccionado);
     }
 
-    private Border CrearFilaProducto(Producto prod)
+    private void MostrarDetalle(ProductoFilaVm? vm)
     {
-        var fila = new Border
-        {
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = 10 },
-            Padding = new Thickness(12, 10)
-        };
-        fila.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F8FAFC"), Color.FromArgb("#273549"));
-        fila.SetAppThemeColor(Border.StrokeProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
-
-        var grid = new Grid
-        {
-            ColumnDefinitions =
-            [
-                new ColumnDefinition(new GridLength(2.2, GridUnitType.Star)),
-                new ColumnDefinition(new GridLength(1.1, GridUnitType.Star)),
-                new ColumnDefinition(new GridLength(1.0, GridUnitType.Star)),
-                new ColumnDefinition(new GridLength(1.0, GridUnitType.Star)),
-                new ColumnDefinition(new GridLength(1.0, GridUnitType.Star)),
-                new ColumnDefinition(GridLength.Auto)
-            ],
-            ColumnSpacing = 10,
-            VerticalOptions = LayoutOptions.Center
-        };
-
-        // 1. Nombre y código de barra
-        var infoStack = new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center };
-        var lblNombre = new Label
-        {
-            Text = prod.Nombre,
-            FontSize = 13,
-            FontAttributes = FontAttributes.Bold,
-            LineBreakMode = LineBreakMode.TailTruncation
-        };
-        lblNombre.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
-
-        var lblCodigo = new Label
-        {
-            Text = $"{prod.CodigoBarra}  •  {prod.Categoria} / {prod.Familia}",
-            FontSize = 11,
-            LineBreakMode = LineBreakMode.TailTruncation
-        };
-        lblCodigo.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#64748B"), Color.FromArgb("#94A3B8"));
-
-        infoStack.Children.Add(lblNombre);
-        infoStack.Children.Add(lblCodigo);
-
-        // 2. Stock
-        string textoStock = prod.EsPesable
-            ? (prod.Stock >= 1000 ? $"{(prod.Stock / 1000.0):0.0} Kg" : $"{prod.Stock} g")
-            : $"{prod.Stock} un.";
-
-        var lblStock = new Label
-        {
-            Text = $"Stock: {textoStock}",
-            FontSize = 12,
-            FontAttributes = FontAttributes.Bold,
-            VerticalOptions = LayoutOptions.Center,
-            TextColor = prod.Stock > 0 ? Color.FromArgb("#10B981") : Color.FromArgb("#EF4444")
-        };
-
-        // 3. Costo neto
-        decimal costoVisible = prod.EsPesable ? prod.PrecioCosto * 1000m : prod.PrecioCosto;
-        string sufijoUnidad = prod.EsPesable ? "/Kg" : string.Empty;
-
-        var lblCosto = new Label
-        {
-            Text = $"Costo: {MonedaHelper.Formatear(costoVisible, conSigno: true)}{sufijoUnidad}",
-            FontSize = 12,
-            VerticalOptions = LayoutOptions.Center
-        };
-        lblCosto.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#CBD5E1"));
-
-        // 4. Precio venta c/IVA
-        decimal ventaVisible = prod.EsPesable ? prod.PrecioVenta * 1000m : prod.PrecioVenta;
-
-        var lblVenta = new Label
-        {
-            Text = $"Venta: {MonedaHelper.Formatear(ventaVisible, conSigno: true)}{sufijoUnidad}",
-            FontSize = 12,
-            FontAttributes = FontAttributes.Bold,
-            VerticalOptions = LayoutOptions.Center
-        };
-        lblVenta.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
-
-        // 5. Margen calculado
-        decimal margen = prod.PorcentajeMargen;
-        var lblMargen = new Label
-        {
-            Text = $"Margen: {margen:0.0}%",
-            FontSize = 12,
-            FontAttributes = FontAttributes.Bold,
-            VerticalOptions = LayoutOptions.Center,
-            TextColor = margen >= 0m ? Color.FromArgb("#059669") : Color.FromArgb("#DC2626")
-        };
-
-        // 6. Acciones Editar / Eliminar
-        var accionesStack = new HorizontalStackLayout { Spacing = 6, VerticalOptions = LayoutOptions.Center };
-
-        var btnEditar = new Button
-        {
-            Text = "Editar",
-            FontSize = 11,
-            FontAttributes = FontAttributes.Bold,
-            HeightRequest = 30,
-            Padding = new Thickness(10, 0),
-            CornerRadius = 7,
-            BackgroundColor = Color.FromArgb("#2563EB"),
-            TextColor = Colors.White
-        };
-        btnEditar.Clicked += (_, _) => CargarProductoEnFormulario(prod);
-
-        var btnEliminar = new Button
-        {
-            Text = "Eliminar",
-            FontSize = 11,
-            FontAttributes = FontAttributes.Bold,
-            HeightRequest = 30,
-            Padding = new Thickness(10, 0),
-            CornerRadius = 7,
-            BackgroundColor = Color.FromArgb("#FEE2E2"),
-            TextColor = Color.FromArgb("#B91C1C")
-        };
-        btnEliminar.Clicked += async (_, _) => await EliminarProductoAsync(prod);
-
-        accionesStack.Children.Add(btnEditar);
-        accionesStack.Children.Add(btnEliminar);
-
-        grid.SetColumn(infoStack, 0);
-        grid.SetColumn(lblStock, 1);
-        grid.SetColumn(lblCosto, 2);
-        grid.SetColumn(lblVenta, 3);
-        grid.SetColumn(lblMargen, 4);
-        grid.SetColumn(accionesStack, 5);
-
-        grid.Children.Add(infoStack);
-        grid.Children.Add(lblStock);
-        grid.Children.Add(lblCosto);
-        grid.Children.Add(lblVenta);
-        grid.Children.Add(lblMargen);
-        grid.Children.Add(accionesStack);
-
-        fila.Content = grid;
-        return fila;
-    }
-
-    private void CargarProductoEnFormulario(Producto prod)
-    {
-        _productoEditandoId = prod.ProductoID;
-        LblTituloFormulario.Text = $"Editar Producto #{prod.ProductoID}";
         LblErrorForm.IsVisible = false;
 
+        if (vm is null)
+        {
+            LblSubtituloFormulario.Text = "Selecciona un producto para ver o editar";
+            TxtCodigoBarra.Text = string.Empty;
+            TxtNombre.Text = string.Empty;
+            TxtCategoria.Text = string.Empty;
+            TxtFamilia.Text = string.Empty;
+            SwEsPesable.IsToggled = false;
+            ActualizarEtiquetasPesable(false);
+            TxtPrecioCosto.Text = "0";
+            TxtPrecioVenta.Text = "0";
+            TxtStock.Text = "0";
+            RecalcularMargenPreview();
+
+            BtnEditarGuardar.IsEnabled = false;
+            BtnEditarGuardar.Opacity = 0.45;
+            BtnCancelarEliminar.IsEnabled = false;
+            BtnCancelarEliminar.Opacity = 0.45;
+            return;
+        }
+
+        var prod = vm.Origen;
+        LblSubtituloFormulario.Text = $"ID #{prod.ProductoID} — {prod.CodigoBarra}";
         TxtCodigoBarra.Text = prod.CodigoBarra;
         TxtNombre.Text = prod.Nombre;
         TxtCategoria.Text = prod.Categoria;
@@ -283,20 +216,99 @@ public partial class ProductosPage : ContentPage
         TxtPrecioCosto.Text = costoInput > 0m ? costoInput.ToString("0.##", CultureInfo.CurrentCulture) : "0";
         TxtPrecioVenta.Text = ventaInput > 0m ? ventaInput.ToString("0.##", CultureInfo.CurrentCulture) : "0";
         TxtStock.Text = prod.Stock.ToString(CultureInfo.CurrentCulture);
-
         RecalcularMargenPreview();
+
+        BtnEditarGuardar.IsEnabled = true;
+        BtnEditarGuardar.Opacity = 1;
+        BtnCancelarEliminar.IsEnabled = true;
+        BtnCancelarEliminar.Opacity = 1;
     }
 
-    private void OnLimpiarFormularioClicked(object? sender, EventArgs e)
+    private void ConfigurarModoFormulario(bool activar, bool esCreacion)
     {
-        LimpiarFormulario();
+        _modoEdicion = activar && !esCreacion;
+        _modoCreacion = activar && esCreacion;
+
+        OverlayGrillaBloqueada.IsVisible = activar;
+        BtnNuevoProducto.IsEnabled = !activar;
+
+        LblTituloFormulario.Text = _modoCreacion
+            ? "Registrar producto"
+            : _modoEdicion && _seleccionado is not null
+                ? $"Editar Producto #{_seleccionado.ProductoID}"
+                : "Detalles del producto";
+
+        if (_modoCreacion)
+            LblSubtituloFormulario.Text = "Completa los datos del nuevo producto";
+
+        TxtCodigoBarra.IsReadOnly = !activar;
+        TxtNombre.IsReadOnly = !activar;
+        TxtCategoria.IsReadOnly = !activar;
+        TxtFamilia.IsReadOnly = !activar;
+        BtnDesplegarCategorias.IsVisible = activar;
+        BtnDesplegarFamilias.IsVisible = activar;
+
+        SwEsPesable.IsEnabled = activar;
+        TxtPrecioCosto.IsReadOnly = !activar;
+        TxtPrecioVenta.IsReadOnly = !activar;
+        TxtStock.IsReadOnly = !activar;
+
+        if (activar)
+        {
+            LblIconoEditarGuardar.Text = IconosPos.Guardar;
+            LblTextoEditarGuardar.Text = "Guardar";
+            LblIconoEditarGuardar.TextColor = Colors.White;
+            LblTextoEditarGuardar.TextColor = Colors.White;
+            BtnEditarGuardar.BackgroundColor = Color.FromArgb("#10B981");
+            BtnEditarGuardar.IsEnabled = true;
+            BtnEditarGuardar.Opacity = 1;
+
+            LblIconoCancelarEliminar.Text = IconosPos.Cancelar;
+            LblTextoCancelarEliminar.Text = "Cancelar";
+            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
+            BtnCancelarEliminar.IsEnabled = true;
+            BtnCancelarEliminar.Opacity = 1;
+        }
+        else
+        {
+            LblIconoEditarGuardar.Text = IconosPos.Editar;
+            LblTextoEditarGuardar.Text = "Editar";
+            LblIconoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            LblTextoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            BtnEditarGuardar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+            BtnEditarGuardar.IsEnabled = _seleccionado is not null;
+            BtnEditarGuardar.Opacity = _seleccionado is not null ? 1 : 0.45;
+
+            LblIconoCancelarEliminar.Text = IconosPos.Eliminar;
+            LblTextoCancelarEliminar.Text = "Eliminar";
+            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
+            BtnCancelarEliminar.IsEnabled = _seleccionado is not null;
+            BtnCancelarEliminar.Opacity = _seleccionado is not null ? 1 : 0.45;
+        }
+    }
+    private static FontImageSource CrearIconoBoton(string glyph, Color lightColor, Color darkColor)
+    {
+        bool esOscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+        return new FontImageSource
+        {
+            Glyph = glyph,
+            FontFamily = "Segoe Fluent Icons",
+            Size = 14,
+            Color = esOscuro ? darkColor : lightColor
+        };
     }
 
-    private void LimpiarFormulario()
+    private void OnNuevoProductoClicked(object? sender, EventArgs e)
     {
-        _productoEditandoId = 0;
-        LblTituloFormulario.Text = "Nuevo Producto";
-        LblErrorForm.IsVisible = false;
+        if (_enModoFormulario)
+            return;
+
+        CvProductos.SelectedItem = null;
+        _seleccionado = null;
 
         TxtCodigoBarra.Text = string.Empty;
         TxtNombre.Text = string.Empty;
@@ -304,19 +316,125 @@ public partial class ProductosPage : ContentPage
         TxtFamilia.Text = "General";
         SwEsPesable.IsToggled = false;
         ActualizarEtiquetasPesable(false);
-
         TxtPrecioCosto.Text = "0";
         TxtPrecioVenta.Text = "0";
         TxtStock.Text = "0";
-
         RecalcularMargenPreview();
+
+        ConfigurarModoFormulario(activar: true, esCreacion: true);
+        TxtCodigoBarra.Focus();
+    }
+
+    private async void OnEditarGuardarClicked(object? sender, TappedEventArgs e)
+    {
+        if (!_modoCreacion && _seleccionado is null)
+            return;
+
+        if (!_enModoFormulario)
+        {
+            ConfigurarModoFormulario(activar: true, esCreacion: false);
+            TxtNombre.Focus();
+            return;
+        }
+
+        LblErrorForm.IsVisible = false;
+
+        try
+        {
+            var productoService = ObtenerProductoService();
+            if (productoService is null)
+            {
+                MostrarErrorForm("No se encontró ProductoService.");
+                return;
+            }
+
+            bool esPesable = SwEsPesable.IsToggled;
+            decimal costoIngresado = LeerDecimal(TxtPrecioCosto.Text);
+            decimal ventaIngresada = LeerDecimal(TxtPrecioVenta.Text);
+
+            if (!int.TryParse((TxtStock.Text ?? "0").Trim(), out int stock) || stock < 0)
+            {
+                MostrarErrorForm("El stock debe ser un número entero mayor o igual a 0.");
+                return;
+            }
+
+            var producto = new Producto
+            {
+                ProductoID = _modoCreacion ? 0 : _seleccionado!.ProductoID,
+                CodigoBarra = TxtCodigoBarra.Text ?? string.Empty,
+                Nombre = TxtNombre.Text ?? string.Empty,
+                Categoria = TxtCategoria.Text ?? "General",
+                Familia = TxtFamilia.Text ?? "General",
+                EsPesable = esPesable,
+                PrecioCosto = esPesable ? costoIngresado / 1000m : costoIngresado,
+                PrecioVenta = esPesable ? ventaIngresada / 1000m : ventaIngresada,
+                Stock = stock,
+                Estado = true
+            };
+
+            bool eraCreacion = _modoCreacion;
+            await productoService.GuardarProductoAsync(producto);
+
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
+            await CargarDatosAsync();
+
+            await DisplayAlertAsync(
+                eraCreacion ? "Producto creado" : "Guardado",
+                eraCreacion
+                    ? $"Se registró '{producto.Nombre}' correctamente."
+                    : "Producto actualizado correctamente.",
+                "Aceptar");
+        }
+        catch (Exception ex)
+        {
+            MostrarErrorForm(ex.Message);
+        }
+    }
+
+    private async void OnCancelarEliminarClicked(object? sender, TappedEventArgs e)
+    {
+        if (_enModoFormulario)
+        {
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
+            MostrarDetalle(_seleccionado);
+            return;
+        }
+
+        if (_seleccionado is null)
+            return;
+
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        bool confirmar = await paginaActiva.DisplayAlertAsync(
+            "Eliminar Producto",
+            $"¿Deseas dar de baja '{_seleccionado.Nombre}'?",
+            "Sí, eliminar",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        try
+        {
+            var productoService = ObtenerProductoService();
+            if (productoService is null)
+                return;
+
+            await productoService.EliminarProductoAsync(_seleccionado.ProductoID);
+            _seleccionado = null;
+            await CargarDatosAsync();
+            await paginaActiva.DisplayAlertAsync("Eliminado", "El producto fue dado de baja correctamente.", "Aceptar");
+        }
+        catch (Exception ex)
+        {
+            await paginaActiva.DisplayAlertAsync("Error al eliminar", ex.Message, "Aceptar");
+        }
     }
 
     private void ActualizarEtiquetasPesable(bool esPesable)
     {
         LblCosto.Text = esPesable ? "Costo Neto / Kg ($)" : "Costo Neto ($)";
         LblPrecioVenta.Text = esPesable ? "Precio Venta / Kg c/IVA ($)" : "Precio Venta c/IVA ($)";
-        LblStockInput.Text = esPesable ? "Stock Inicial (gramos)" : "Stock Inicial (unidades)";
+        LblStockInput.Text = esPesable ? "Stock (gramos)" : "Stock (unidades)";
     }
 
     private void OnEsPesableToggled(object? sender, ToggledEventArgs e)
@@ -354,97 +472,41 @@ public partial class ProductosPage : ContentPage
             : Color.FromArgb("#EF4444");
     }
 
-    private async void OnGuardarProductoClicked(object? sender, EventArgs e)
-    {
-        LblErrorForm.IsVisible = false;
-
-        try
-        {
-            var productoService = ObtenerProductoService();
-            if (productoService is null)
-            {
-                MostrarErrorForm("No se encontró ProductoService.");
-                return;
-            }
-
-            bool esPesable = SwEsPesable.IsToggled;
-            decimal costoIngresado = LeerDecimal(TxtPrecioCosto.Text);
-            decimal ventaIngresada = LeerDecimal(TxtPrecioVenta.Text);
-
-            if (!int.TryParse((TxtStock.Text ?? "0").Trim(), out int stock) || stock < 0)
-            {
-                MostrarErrorForm("El stock debe ser un número entero mayor o igual a 0.");
-                return;
-            }
-
-            var producto = new Producto
-            {
-                ProductoID = _productoEditandoId,
-                CodigoBarra = TxtCodigoBarra.Text ?? string.Empty,
-                Nombre = TxtNombre.Text ?? string.Empty,
-                Categoria = TxtCategoria.Text ?? "General",
-                Familia = TxtFamilia.Text ?? "General",
-                EsPesable = esPesable,
-                PrecioCosto = esPesable ? costoIngresado / 1000m : costoIngresado,
-                PrecioVenta = esPesable ? ventaIngresada / 1000m : ventaIngresada,
-                Stock = stock,
-                Estado = true
-            };
-
-            await productoService.GuardarProductoAsync(producto);
-            LimpiarFormulario();
-            await CargarDatosAsync();
-        }
-        catch (Exception ex)
-        {
-            MostrarErrorForm(ex.Message);
-        }
-    }
-
-    private async Task EliminarProductoAsync(Producto prod)
-    {
-        bool confirmar = await DisplayAlertAsync(
-            "Eliminar Producto",
-            $"¿Deseas dar de baja '{prod.Nombre}'?",
-            "Sí, eliminar",
-            "Cancelar");
-
-        if (!confirmar)
-            return;
-
-        try
-        {
-            var productoService = ObtenerProductoService();
-            if (productoService is null)
-                return;
-
-            await productoService.EliminarProductoAsync(prod.ProductoID);
-            if (_productoEditandoId == prod.ProductoID)
-            {
-                LimpiarFormulario();
-            }
-            await CargarDatosAsync();
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlertAsync("Error al eliminar", ex.Message, "Aceptar");
-        }
-    }
-
-    private void OnNuevoProductoClicked(object? sender, EventArgs e)
-    {
-        LimpiarFormulario();
-        TxtCodigoBarra.Focus();
-    }
-
     private void OnFiltroChanged(object? sender, EventArgs e)
     {
+        if (_enModoFormulario)
+            return;
+
         AplicarFiltrosYRenderizar();
     }
 
     private async void OnRecargarClicked(object? sender, EventArgs e)
     {
-        await CargarDatosAsync();
+        if (_enModoFormulario)
+            return;
+
+        if (sender is Button btn)
+            btn.IsEnabled = false;
+
+        try
+        {
+            TxtBuscarProducto.TextChanged -= OnFiltroChanged;
+            PkrCategoriaFiltro.SelectedIndexChanged -= OnFiltroChanged;
+
+            TxtBuscarProducto.Text = string.Empty;
+            if (PkrCategoriaFiltro.ItemsSource is not null)
+                PkrCategoriaFiltro.SelectedIndex = 0;
+
+            TxtBuscarProducto.TextChanged += OnFiltroChanged;
+            PkrCategoriaFiltro.SelectedIndexChanged += OnFiltroChanged;
+
+            await CargarDatosAsync();
+        }
+        finally
+        {
+            if (sender is Button btnFin)
+                btnFin.IsEnabled = true;
+        }
     }
 
     private void MostrarErrorForm(string mensaje)
@@ -467,5 +529,95 @@ public partial class ProductosPage : ContentPage
         return decimal.TryParse(sinMiles, NumberStyles.Any, CultureInfo.InvariantCulture, out val)
             ? val
             : 0m;
+    }
+
+    private async void OnDesplegarCategoriasClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+            return;
+
+        var categorias = _productosCache
+            .Select(p => p.Categoria)
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c)
+            .ToList();
+
+        if (categorias.Count == 0)
+            categorias.Add("General");
+
+#if WINDOWS
+        if (BtnDesplegarCategorias.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.Button nativeBtn)
+        {
+            var flyout = new Microsoft.UI.Xaml.Controls.MenuFlyout();
+            foreach (var cat in categorias)
+            {
+                var item = new Microsoft.UI.Xaml.Controls.MenuFlyoutItem { Text = cat };
+                item.Click += (_, _) => TxtCategoria.Text = cat;
+                flyout.Items.Add(item);
+            }
+            flyout.ShowAt(nativeBtn);
+            return;
+        }
+#endif
+
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        string? seleccionada = await paginaActiva.DisplayActionSheetAsync(
+            "Seleccionar Categoría", "Cancelar", null, categorias.ToArray());
+
+        if (!string.IsNullOrWhiteSpace(seleccionada) && seleccionada != "Cancelar")
+            TxtCategoria.Text = seleccionada;
+    }
+
+    private async void OnDesplegarFamiliasClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+            return;
+
+        string catActual = (TxtCategoria.Text ?? string.Empty).Trim();
+
+        var familias = _productosCache
+            .Where(p => string.IsNullOrWhiteSpace(catActual) ||
+                        string.Equals(p.Categoria, catActual, StringComparison.OrdinalIgnoreCase))
+            .Select(p => p.Familia)
+            .Where(f => !string.IsNullOrWhiteSpace(f))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(f => f)
+            .ToList();
+
+        if (familias.Count == 0)
+        {
+            familias = _productosCache
+                .Select(p => p.Familia)
+                .Where(f => !string.IsNullOrWhiteSpace(f))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(f => f)
+                .ToList();
+        }
+
+        if (familias.Count == 0)
+            familias.Add("General");
+
+#if WINDOWS
+        if (BtnDesplegarFamilias.Handler?.PlatformView is Microsoft.UI.Xaml.Controls.Button nativeBtn)
+        {
+            var flyout = new Microsoft.UI.Xaml.Controls.MenuFlyout();
+            foreach (var fam in familias)
+            {
+                var item = new Microsoft.UI.Xaml.Controls.MenuFlyoutItem { Text = fam };
+                item.Click += (_, _) => TxtFamilia.Text = fam;
+                flyout.Items.Add(item);
+            }
+            flyout.ShowAt(nativeBtn);
+            return;
+        }
+#endif
+
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        string? seleccionada = await paginaActiva.DisplayActionSheetAsync(
+            "Seleccionar Familia", "Cancelar", null, familias.ToArray());
+
+        if (!string.IsNullOrWhiteSpace(seleccionada) && seleccionada != "Cancelar")
+            TxtFamilia.Text = seleccionada;
     }
 }

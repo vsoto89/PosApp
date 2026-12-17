@@ -26,6 +26,14 @@ public static class IconosPos
     public const string Check = "\uE73E";               // CheckMark
     public const string FlechaAbajo = "\uE70D";
 
+    // Acciones CRUD y Pestañas (Segoe Fluent Icons)
+    public const string Editar = "\uE70F";              // Edit / Pencil
+    public const string Eliminar = "\uE74D";            // Delete / Trash
+    public const string Guardar = "\uE74E";             // Save
+    public const string Cancelar = "\uE711";            // Cancel / Close
+    public const string Informacion = "\uE946";         // Info
+    public const string Permisos = "\uE8D7";            // Permissions / Shield
+
     // Glifos para Menú Lateral y Cabecera (Segoe Fluent Icons)
     public const string Carrito = "\uE7BF";             // ShoppingCart
     public const string Tienda = "\uE719";              // Shop

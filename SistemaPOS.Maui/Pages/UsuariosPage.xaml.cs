@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
+using SistemaPOS.Maui.Helpers;
 
 namespace SistemaPOS.Maui.Pages;
 
@@ -57,9 +58,18 @@ public partial class UsuariosPage : ContentPage
                 VerticalOptions = LayoutOptions.Center
             };
 
+            var lblGlifo = new Label
+            {
+                Text = ObtenerGlifoVista(vista.Clave),
+                FontFamily = "Segoe Fluent Icons",
+                FontSize = 13,
+                VerticalOptions = LayoutOptions.Center
+            };
+            lblGlifo.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#60A5FA"));
+
             var lbl = new Label
             {
-                Text = $"{vista.Icono} {vista.Etiqueta}",
+                Text = vista.Etiqueta,
                 FontSize = 12,
                 VerticalOptions = LayoutOptions.Center
             };
@@ -68,13 +78,31 @@ public partial class UsuariosPage : ContentPage
             var fila = new HorizontalStackLayout
             {
                 Spacing = 6,
-                Children = { chk, lbl }
+                Children = { chk, lblGlifo, lbl }
             };
 
             _checksVistas[vista.Clave] = chk;
             StackPermisosVistas.Children.Add(fila);
         }
     }
+
+    private static string ObtenerGlifoVista(string clave) => clave.Trim().ToUpperInvariant() switch
+    {
+        "CAJA" => IconosPos.Dinero,
+        "VENTAS" => IconosPos.Carrito,
+        "LIBRO_VENTAS" => IconosPos.Boleta,
+        "LIBRO_COMPRAS" => IconosPos.Factura,
+        "FOLIOS" => IconosPos.Folios,
+        "COMPRAS" => IconosPos.Paquete,
+        "CLIENTES" => IconosPos.GrupoUsuarios,
+        "COBRAR" => IconosPos.Ticket,
+        "PEDIDOS" => IconosPos.APlazo,
+        "PRODUCTOS" => IconosPos.PagoMultiple,
+        "USUARIOS" => IconosPos.Usuario,
+        "REPORTES" => IconosPos.GraficoBarras,
+        "CONFIGURACION" => IconosPos.Configuracion,
+        _ => IconosPos.VistaPrevia
+    };
 
     private void InicializarFiltros()
     {
@@ -197,7 +225,9 @@ public partial class UsuariosPage : ContentPage
             AplicarBadgeEstado(null);
 
             BtnEditarGuardar.IsEnabled = false;
+            BtnEditarGuardar.Opacity = 0.45;
             BtnCancelarEliminar.IsEnabled = false;
+            BtnCancelarEliminar.Opacity = 0.45;
             EstablecerPermisosEnUI(new HashSet<string>(), esAdmin: false);
             return;
         }
@@ -212,9 +242,12 @@ public partial class UsuariosPage : ContentPage
         AplicarBadgeEstado(u);
 
         BtnEditarGuardar.IsEnabled = true;
+        BtnEditarGuardar.Opacity = 1;
 
         bool protegerAdmin = EsUltimoAdminActivo(u) || EsSesionActual(u);
-        BtnCancelarEliminar.IsEnabled = _modoEdicion || !protegerAdmin;
+        bool puedeCancelarEliminar = _modoEdicion || !protegerAdmin;
+        BtnCancelarEliminar.IsEnabled = puedeCancelarEliminar;
+        BtnCancelarEliminar.Opacity = puedeCancelarEliminar ? 1 : 0.45;
 
         bool esAdmin = u.Rol.Equals("Administrador", StringComparison.OrdinalIgnoreCase);
         var vistas = UsuarioService.ObtenerVistasPermitidas(new Usuario
@@ -265,27 +298,42 @@ public partial class UsuariosPage : ContentPage
 
         if (activar)
         {
-            BtnEditarGuardar.Text = "💾 Guardar";
+            LblIconoEditarGuardar.Text = IconosPos.Guardar;
+            LblTextoEditarGuardar.Text = "Guardar";
+            LblIconoEditarGuardar.TextColor = Colors.White;
+            LblTextoEditarGuardar.TextColor = Colors.White;
             BtnEditarGuardar.BackgroundColor = Color.FromArgb("#10B981");
-            BtnEditarGuardar.TextColor = Colors.White;
             BtnEditarGuardar.IsEnabled = true;
+            BtnEditarGuardar.Opacity = 1;
 
-            BtnCancelarEliminar.Text = "✖ Cancelar";
-            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
-            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            LblIconoCancelarEliminar.Text = IconosPos.Cancelar;
+            LblTextoCancelarEliminar.Text = "Cancelar";
+            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
             BtnCancelarEliminar.IsEnabled = true;
+            BtnCancelarEliminar.Opacity = 1;
         }
         else
         {
-            BtnEditarGuardar.Text = "✏️ Editar";
-            BtnEditarGuardar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
-            BtnEditarGuardar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
-            BtnEditarGuardar.IsEnabled = _seleccionado is not null;
+            bool tieneSeleccion = _seleccionado is not null;
+            bool puedeEliminar = tieneSeleccion && !protegerAdmin;
 
-            BtnCancelarEliminar.Text = "🗑️ Eliminar";
-            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
-            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
-            BtnCancelarEliminar.IsEnabled = _seleccionado is not null && !protegerAdmin;
+            LblIconoEditarGuardar.Text = IconosPos.Editar;
+            LblTextoEditarGuardar.Text = "Editar";
+            LblIconoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            LblTextoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            BtnEditarGuardar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+            BtnEditarGuardar.IsEnabled = tieneSeleccion;
+            BtnEditarGuardar.Opacity = tieneSeleccion ? 1 : 0.45;
+
+            LblIconoCancelarEliminar.Text = IconosPos.Eliminar;
+            LblTextoCancelarEliminar.Text = "Eliminar";
+            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
+            BtnCancelarEliminar.IsEnabled = puedeEliminar;
+            BtnCancelarEliminar.Opacity = puedeEliminar ? 1 : 0.45;
         }
 
         bool esAdmin = (TxtDetalleRol.Text ?? string.Empty).Trim().Equals("Administrador", StringComparison.OrdinalIgnoreCase);
@@ -399,9 +447,9 @@ public partial class UsuariosPage : ContentPage
         MostrarDetalle(_seleccionado);
     }
 
-    private async void OnEditarGuardarClicked(object? sender, EventArgs e)
+    private async void OnEditarGuardarClicked(object? sender, TappedEventArgs e)
     {
-        if (!_modoCreacion && _seleccionado is null)
+        if (!_modoCreacion && (_seleccionado is null || !BtnEditarGuardar.IsEnabled))
         {
             return;
         }
@@ -476,8 +524,13 @@ public partial class UsuariosPage : ContentPage
         }
     }
 
-    private async void OnCancelarEliminarClicked(object? sender, EventArgs e)
+    private async void OnCancelarEliminarClicked(object? sender, TappedEventArgs e)
     {
+        if (!_enModoFormulario && (_seleccionado is null || !BtnCancelarEliminar.IsEnabled))
+        {
+            return;
+        }
+
         if (_modoCreacion)
         {
             ConfigurarModoFormulario(activar: false, esCreacion: false);
@@ -548,24 +601,37 @@ public partial class UsuariosPage : ContentPage
         await BtnLimpiarPermisos.ScaleToAsync(1.0, 70);
     }
 
-    private void OnTabInformacionClicked(object? sender, EventArgs e)
+    private void ActivarPestanaInformacion()
     {
         PanelTabInformacion.IsVisible = true;
         PanelTabPermisos.IsVisible = false;
+
         BtnTabInformacion.BackgroundColor = Color.FromArgb("#2563EB");
-        BtnTabInformacion.TextColor = Colors.White;
-        BtnTabPermisos.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
-        BtnTabPermisos.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
+        LblIconoTabInformacion.TextColor = Colors.White;
+        LblTextoTabInformacion.TextColor = Colors.White;
+
+        BtnTabPermisos.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
+        LblIconoTabPermisos.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
+        LblTextoTabPermisos.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
     }
 
-    private void OnTabPermisosClicked(object? sender, EventArgs e)
+    private void OnTabInformacionClicked(object? sender, TappedEventArgs e)
+    {
+        ActivarPestanaInformacion();
+    }
+
+    private void OnTabPermisosClicked(object? sender, TappedEventArgs e)
     {
         PanelTabInformacion.IsVisible = false;
         PanelTabPermisos.IsVisible = true;
+
         BtnTabPermisos.BackgroundColor = Color.FromArgb("#2563EB");
-        BtnTabPermisos.TextColor = Colors.White;
-        BtnTabInformacion.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
-        BtnTabInformacion.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
+        LblIconoTabPermisos.TextColor = Colors.White;
+        LblTextoTabPermisos.TextColor = Colors.White;
+
+        BtnTabInformacion.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#273549"));
+        LblIconoTabInformacion.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
+        LblTextoTabInformacion.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
     }
 
     private void OnNuevoUsuarioClicked(object? sender, EventArgs e)
@@ -585,7 +651,7 @@ public partial class UsuariosPage : ContentPage
         TxtDetalleClave.Text = string.Empty;
         SwtDetalleEstado.IsToggled = true;
 
-        OnTabInformacionClicked(sender, e);
+        ActivarPestanaInformacion();
         ConfigurarModoFormulario(activar: true, esCreacion: true);
         EstablecerPermisosEnUI(VistasSistema.ClavesPorDefectoSegunRol(string.Empty), esAdmin: false);
     }
