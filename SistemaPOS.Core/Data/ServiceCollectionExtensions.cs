@@ -17,6 +17,20 @@ public static class ServiceCollectionExtensions
         services.AddScoped<CajaService>();
         services.AddScoped<UsuarioService>();
         services.AddScoped<ProductoService>();
+
+        services.AddHttpClient<JumboScraperService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+        {
+            AutomaticDecompression = System.Net.DecompressionMethods.GZip | System.Net.DecompressionMethods.Deflate
+        });
+
+        services.AddHttpClient<BingImageSearchService>(client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+        });
         
         return services;
     }

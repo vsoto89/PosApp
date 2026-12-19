@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="SistemaPOS.Maui.Modals.BuscarImagenModal"
+             BackgroundColor="{AppThemeBinding Light=#EEF3FB, Dark={StaticResource FondoOscuro}}">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto"
+          RowSpacing="10"
+          Padding="16">
+
+        <!-- 1. BARRA DE BÚSQUEDA -->
+        <Border Grid.Row="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="14,12">
+            <VerticalStackLayout Spacing="6">
+                <Label Text="Buscar producto o marca en el catálogo"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
+                    <Entry x:Name="TxtBusqueda"
+                           Grid.Column="0"
+                           Placeholder="Ej: Cloro Tradicional 1L"
+                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}"
+                           FontSize="13"
+                           HeightRequest="38"
+                           Completed="OnBuscarClicked" />
+
+                    <Button x:Name="BtnBuscar"
+                            Grid.Column="1"
+                            Text="Buscar"
+                            BackgroundColor="#2563EB"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            FontSize="13"
+                            HeightRequest="38"
+                            CornerRadius="9"
+                            Clicked="OnBuscarClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- 2. ESTADO -->
+        <Label x:Name="LblEstado"
+               Grid.Row="1"
+               Text="Listo para buscar."
+               FontSize="12"
+               FontAttributes="Italic"
+               HorizontalTextAlignment="Center"
+               TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+        <!-- 3. GRILLA RESPONSIVA CON SCROLL VERTICAL -->
+        <Border Grid.Row="2"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="14">
+            <ScrollView Orientation="Vertical" VerticalScrollBarVisibility="Default">
+                <FlexLayout x:Name="FlexResultados"
+                            Wrap="Wrap"
+                            Direction="Row"
+                            JustifyContent="Start"
+                            AlignItems="Start" />
+            </ScrollView>
+        </Border>
+
+        <!-- 4. PIE: RESUMEN Y CANCELAR -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,2,0,8">
+            <Label x:Name="LblResumen"
+                   Grid.Column="0"
+                   Text=""
+                   FontSize="12"
+                   FontAttributes="Bold"
+                   VerticalOptions="Center"
+                   TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+            <Button Grid.Column="1"
+                    Text="Cancelar"
+                    MinimumHeightRequest="42"
+                    HeightRequest="42"
+                    Padding="24,0"
+                    CornerRadius="9"
+                    FontSize="13"
+                    FontAttributes="Bold"
+                    VerticalOptions="Center"
+                    BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}"
+                    TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}"
+                    Clicked="OnCancelarClicked" />
+        </Grid>
+    </Grid>
+</ContentPage>

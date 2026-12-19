@@ -31,4 +31,42 @@ public static class ImagenProductoHelper
         string cleanNombre = Regex.Replace(nombreProducto, @"[\\/:*?""<>|]", "").Trim().Replace(' ', '_');
         return $"{cleanNombre}_{DateTime.UtcNow.Ticks % 10000}.jpg";
     }
+
+    public static async Task<string?> DescargarYGuardarDesdeUrlAsync(
+        HttpClient httpClient,
+        string urlImagen,
+        string? codigoBarra,
+        string nombreProducto,
+        CancellationToken cancellationToken = default)
+    {
+        byte[] data = await httpClient.GetByteArrayAsync(urlImagen, cancellationToken);
+        if (data.Length < 400)
+            return null;
+
+        string nombreDestino = ConstruirNombreArchivo(codigoBarra, nombreProducto);
+        string carpeta = ObtenerCarpetaImagenes();
+        string rutaDestino = Path.Combine(carpeta, nombreDestino);
+        string rutaTemporal = Path.Combine(carpeta, $"{nombreDestino}.{Guid.NewGuid():N}.tmp");
+
+        await using (var fs = new FileStream(rutaTemporal, FileMode.Create, FileAccess.Write, FileShare.None))
+        {
+            await fs.WriteAsync(data, cancellationToken);
+        }
+
+        const int maxIntentos = 3;
+        for (int intento = 1; intento <= maxIntentos; intento++)
+        {
+            try
+            {
+                File.Move(rutaTemporal, rutaDestino, overwrite: true);
+                return nombreDestino;
+            }
+            catch (IOException) when (intento < maxIntentos)
+            {
+                await Task.Delay(80, cancellationToken);
+            }
+        }
+
+        return null;
+    }
 }

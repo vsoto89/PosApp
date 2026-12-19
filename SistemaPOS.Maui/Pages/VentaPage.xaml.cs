@@ -217,16 +217,43 @@ public partial class VentaPage : ContentPage
 
         var stack = new VerticalStackLayout { Spacing = 3 };
 
-        var iconLabel = new Label
+        var rutaImagen = ImagenProductoHelper.ResolverRutaLocal(prod.ImagenArchivo);
+
+        View vistaVisualProducto;
+        if (rutaImagen is not null)
         {
-            Text = prod.EsPesable ? IconosPos.Balanza : IconosPos.Paquete,
-            FontFamily = "Segoe Fluent Icons",
-            FontSize = 30,
-            HorizontalOptions = LayoutOptions.Center,
-            HeightRequest = 56,
-            VerticalTextAlignment = TextAlignment.Center
-        };
-        iconLabel.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#60A5FA"));
+            byte[] bytes = File.ReadAllBytes(rutaImagen);
+            vistaVisualProducto = new Border
+            {
+                HeightRequest = 72,
+                StrokeThickness = 0,
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                BackgroundColor = Colors.White,
+                Padding = new Thickness(4),
+                HorizontalOptions = LayoutOptions.Fill,
+                Content = new Image
+                {
+                    Source = ImageSource.FromStream(() => new MemoryStream(bytes)),
+                    Aspect = Aspect.AspectFit,
+                    HorizontalOptions = LayoutOptions.Center,
+                    VerticalOptions = LayoutOptions.Center
+                }
+            };
+        }
+        else
+        {
+            var iconLabel = new Label
+            {
+                Text = prod.EsPesable ? IconosPos.Balanza : IconosPos.Paquete,
+                FontFamily = "Segoe Fluent Icons",
+                FontSize = 30,
+                HorizontalOptions = LayoutOptions.Center,
+                HeightRequest = 72,
+                VerticalTextAlignment = TextAlignment.Center
+            };
+            iconLabel.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#60A5FA"));
+            vistaVisualProducto = iconLabel;
+        }
 
         var lblNombre = new Label
         {
@@ -281,7 +308,7 @@ public partial class VentaPage : ContentPage
 
         btnAgregar.Clicked += (_, _) => AgregarProductoAlCarrito(prod, prod.EsPesable ? 250 : 1);
 
-        stack.Children.Add(iconLabel);
+        stack.Children.Add(vistaVisualProducto);
         stack.Children.Add(lblNombre);
         stack.Children.Add(lblPrecio);
         stack.Children.Add(lblStock);

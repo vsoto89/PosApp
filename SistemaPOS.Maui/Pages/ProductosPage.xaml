@@ -495,7 +495,7 @@
                                                 Clicked="OnSeleccionarImagenArchivoClicked" />
                                         <Button x:Name="BtnImagenJumbo"
                                                 Grid.Column="1"
-                                                Text="Jumbo"
+                                                Text="Catálogo"
                                                 FontSize="11"
                                                 HeightRequest="32"
                                                 Padding="0"

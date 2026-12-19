@@ -4,6 +4,9 @@ using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
 using SistemaPOS.Maui.Helpers;
+using SistemaPOS.Maui.Modals;
+
+
 
 namespace SistemaPOS.Maui.Pages;
 
@@ -535,21 +538,42 @@ public partial class ProductosPage : ContentPage
         }
     }
 
-    private async void OnBuscarImagenJumboClicked(object? sender, EventArgs e)
+    private async void AbrirBuscadorImagenesAsync(OrigenBusquedaImagen origen)
     {
         if (!_enModoFormulario)
             return;
 
-        await DisplayAlertAsync("Jumbo", "Conecta aquí el modal de búsqueda en Jumbo para devolver el nombre de archivo guardado.", "Entendido");
-    }
-
-    private async void OnBuscarImagenWebClicked(object? sender, EventArgs e)
-    {
-        if (!_enModoFormulario)
+        var services = Application.Current?.Handler?.MauiContext?.Services
+            ?? IPlatformApplication.Current?.Services;
+        if (services is null)
             return;
 
-        await DisplayAlertAsync("Buscar Imagen", "Conecta aquí el modal de búsqueda web para devolver el nombre de archivo guardado.", "Entendido");
+        IServicioBusquedaImagenesProducto scraper = origen == OrigenBusquedaImagen.Jumbo
+            ? services.GetRequiredService<JumboScraperService>()
+            : services.GetRequiredService<BingImageSearchService>();
+
+        string termino = string.IsNullOrWhiteSpace(TxtNombre.Text)
+            ? (TxtCodigoBarra.Text ?? string.Empty)
+            : TxtNombre.Text.Trim();
+
+        var modal = new BuscarImagenModal(scraper, termino, TxtCodigoBarra.Text);
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        await paginaActiva.Navigation.PushModalAsync(modal);
+
+        string? nombreGuardado = await modal.EsperarResultadoAsync();
+        if (!string.IsNullOrWhiteSpace(nombreGuardado))
+        {
+            _imagenArchivoPendiente = nombreGuardado;
+            _quitarImagenPendiente = false;
+            ActualizarPreviewImagen(nombreGuardado);
+        }
     }
+
+    private async void OnBuscarImagenJumboClicked(object? sender, EventArgs e) =>
+        AbrirBuscadorImagenesAsync(OrigenBusquedaImagen.Jumbo);
+
+    private async void OnBuscarImagenWebClicked(object? sender, EventArgs e) =>
+        AbrirBuscadorImagenesAsync(OrigenBusquedaImagen.WebBing);
 
     private void OnQuitarImagenClicked(object? sender, EventArgs e)
     {
