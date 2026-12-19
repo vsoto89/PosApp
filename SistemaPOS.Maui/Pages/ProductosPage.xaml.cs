@@ -13,6 +13,8 @@ public sealed class ProductoFilaVm
     public int ProductoID => Origen.ProductoID;
     public string Nombre => Origen.Nombre;
     public string SubtituloInfo => $"{Origen.CodigoBarra}  •  {Origen.Categoria} / {Origen.Familia}";
+    public string? RutaImagen => ImagenProductoHelper.ResolverRutaLocal(Origen.ImagenArchivo);
+    public bool TieneImagen => RutaImagen is not null;
 
     public string TextoStock => Origen.EsPesable
         ? (Origen.Stock >= 1000 ? $"{(Origen.Stock / 1000.0):0.0} Kg" : $"{Origen.Stock} g")
@@ -56,6 +58,8 @@ public partial class ProductosPage : ContentPage
     private readonly Usuario? _usuarioActual;
     private List<Producto> _productosCache = [];
     private ProductoFilaVm? _seleccionado;
+    private string? _imagenArchivoPendiente;
+    private bool _quitarImagenPendiente;
 
     private bool _modoEdicion;
     private bool _modoCreacion;
@@ -178,6 +182,8 @@ public partial class ProductosPage : ContentPage
     private void MostrarDetalle(ProductoFilaVm? vm)
     {
         LblErrorForm.IsVisible = false;
+        _imagenArchivoPendiente = null;
+        _quitarImagenPendiente = false;
 
         if (vm is null)
         {
@@ -192,6 +198,7 @@ public partial class ProductosPage : ContentPage
             TxtPrecioVenta.Text = "0";
             TxtStock.Text = "0";
             RecalcularMargenPreview();
+            ActualizarPreviewImagen(null);
 
             BtnEditarGuardar.IsEnabled = false;
             BtnEditarGuardar.Opacity = 0.45;
@@ -217,11 +224,40 @@ public partial class ProductosPage : ContentPage
         TxtPrecioVenta.Text = ventaInput > 0m ? ventaInput.ToString("0.##", CultureInfo.CurrentCulture) : "0";
         TxtStock.Text = prod.Stock.ToString(CultureInfo.CurrentCulture);
         RecalcularMargenPreview();
+        ActualizarPreviewImagen(prod.ImagenArchivo);
 
         BtnEditarGuardar.IsEnabled = true;
         BtnEditarGuardar.Opacity = 1;
         BtnCancelarEliminar.IsEnabled = true;
         BtnCancelarEliminar.Opacity = 1;
+    }
+
+    private void ActualizarPreviewImagen(string? nombreArchivo)
+    {
+        string? ruta = ImagenProductoHelper.ResolverRutaLocal(nombreArchivo);
+        if (ruta is null)
+        {
+            Dispatcher.Dispatch(() =>
+            {
+                ImgPreviewProducto.Source = null;
+                ImgPreviewProducto.IsVisible = false;
+                LblNombreArchivoImagen.Text = "Sin imagen asignada";
+                BtnQuitarImagen.IsEnabled = false;
+            });
+            return;
+        }
+
+        byte[] bytes = File.ReadAllBytes(ruta);
+        string nombre = Path.GetFileName(ruta);
+
+        Dispatcher.Dispatch(() =>
+        {
+            ImgPreviewProducto.Source = null;
+            ImgPreviewProducto.IsVisible = true;
+            ImgPreviewProducto.Source = ImageSource.FromStream(() => new MemoryStream(bytes));
+            LblNombreArchivoImagen.Text = nombre;
+            BtnQuitarImagen.IsEnabled = _enModoFormulario;
+        });
     }
 
     private void ConfigurarModoFormulario(bool activar, bool esCreacion)
@@ -252,6 +288,16 @@ public partial class ProductosPage : ContentPage
         TxtPrecioCosto.IsReadOnly = !activar;
         TxtPrecioVenta.IsReadOnly = !activar;
         TxtStock.IsReadOnly = !activar;
+
+        BtnImagenArchivo.IsEnabled = activar;
+        BtnImagenJumbo.IsEnabled = activar;
+        BtnImagenWeb.IsEnabled = activar;
+
+        string? archivoVisible = _quitarImagenPendiente
+            ? null
+            : _imagenArchivoPendiente ?? (_modoCreacion ? null : _seleccionado?.Origen.ImagenArchivo);
+
+        BtnQuitarImagen.IsEnabled = activar && ImagenProductoHelper.ResolverRutaLocal(archivoVisible) is not null;
 
         if (activar)
         {
@@ -309,6 +355,8 @@ public partial class ProductosPage : ContentPage
 
         CvProductos.SelectedItem = null;
         _seleccionado = null;
+        _imagenArchivoPendiente = null;
+        _quitarImagenPendiente = false;
 
         TxtCodigoBarra.Text = string.Empty;
         TxtNombre.Text = string.Empty;
@@ -320,6 +368,7 @@ public partial class ProductosPage : ContentPage
         TxtPrecioVenta.Text = "0";
         TxtStock.Text = "0";
         RecalcularMargenPreview();
+        ActualizarPreviewImagen(null);
 
         ConfigurarModoFormulario(activar: true, esCreacion: true);
         TxtCodigoBarra.Focus();
@@ -358,6 +407,10 @@ public partial class ProductosPage : ContentPage
                 return;
             }
 
+            string? imagenFinal = _quitarImagenPendiente
+                ? null
+                : _imagenArchivoPendiente ?? (_modoCreacion ? null : _seleccionado!.Origen.ImagenArchivo);
+
             var producto = new Producto
             {
                 ProductoID = _modoCreacion ? 0 : _seleccionado!.ProductoID,
@@ -369,11 +422,15 @@ public partial class ProductosPage : ContentPage
                 PrecioCosto = esPesable ? costoIngresado / 1000m : costoIngresado,
                 PrecioVenta = esPesable ? ventaIngresada / 1000m : ventaIngresada,
                 Stock = stock,
+                ImagenArchivo = imagenFinal,
                 Estado = true
             };
 
             bool eraCreacion = _modoCreacion;
             await productoService.GuardarProductoAsync(producto);
+
+            _imagenArchivoPendiente = null;
+            _quitarImagenPendiente = false;
 
             ConfigurarModoFormulario(activar: false, esCreacion: false);
             await CargarDatosAsync();
@@ -395,6 +452,8 @@ public partial class ProductosPage : ContentPage
     {
         if (_enModoFormulario)
         {
+            _imagenArchivoPendiente = null;
+            _quitarImagenPendiente = false;
             ConfigurarModoFormulario(activar: false, esCreacion: false);
             MostrarDetalle(_seleccionado);
             return;
@@ -428,6 +487,78 @@ public partial class ProductosPage : ContentPage
         {
             await paginaActiva.DisplayAlertAsync("Error al eliminar", ex.Message, "Aceptar");
         }
+    }
+
+    private async void OnSeleccionarImagenArchivoClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+            return;
+
+        try
+        {
+            var resultado = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Seleccionar imagen del producto",
+                FileTypes = FilePickerFileType.Images
+            });
+
+            if (resultado is null)
+                return;
+
+            string nombreDestino = ImagenProductoHelper.ConstruirNombreArchivo(
+                TxtCodigoBarra.Text,
+                TxtNombre.Text ?? "producto");
+
+            string carpeta = ImagenProductoHelper.ObtenerCarpetaImagenes();
+            string rutaDestino = Path.Combine(carpeta, nombreDestino);
+            string rutaTemporal = Path.Combine(carpeta, $"{nombreDestino}.{Guid.NewGuid():N}.tmp");
+
+            await using (var origenStream = await resultado.OpenReadAsync())
+            await using (var tempStream = new FileStream(
+                rutaTemporal,
+                FileMode.Create,
+                FileAccess.Write,
+                FileShare.None))
+            {
+                await origenStream.CopyToAsync(tempStream);
+            }
+
+            File.Move(rutaTemporal, rutaDestino, overwrite: true);
+
+            _imagenArchivoPendiente = nombreDestino;
+            _quitarImagenPendiente = false;
+            ActualizarPreviewImagen(nombreDestino);
+        }
+        catch (Exception ex)
+        {
+            MostrarErrorForm($"No se pudo cargar la imagen: {ex.Message}");
+        }
+    }
+
+    private async void OnBuscarImagenJumboClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+            return;
+
+        await DisplayAlertAsync("Jumbo", "Conecta aquí el modal de búsqueda en Jumbo para devolver el nombre de archivo guardado.", "Entendido");
+    }
+
+    private async void OnBuscarImagenWebClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+            return;
+
+        await DisplayAlertAsync("Buscar Imagen", "Conecta aquí el modal de búsqueda web para devolver el nombre de archivo guardado.", "Entendido");
+    }
+
+    private void OnQuitarImagenClicked(object? sender, EventArgs e)
+    {
+        if (!_enModoFormulario)
+            return;
+
+        _imagenArchivoPendiente = null;
+        _quitarImagenPendiente = true;
+        ActualizarPreviewImagen(null);
     }
 
     private void ActualizarEtiquetasPesable(bool esPesable)

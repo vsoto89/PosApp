@@ -1,44 +1,31 @@
 using Microsoft.Maui.Controls.Shapes;
 using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
+using SistemaPOS.Core.Services;
+using SistemaPOS.Maui.Helpers;
 
 namespace SistemaPOS.Maui.Pages;
 
 public partial class VentaPage : ContentPage
 {
     private readonly Usuario? _usuarioActual;
+    private readonly IServiceProvider? _services;
+
     private string _categoriaActiva = "General";
     private string _subFamiliaActiva = "Todas";
+    private bool _cargandoCatalogo;
 
-    private readonly List<CategoriaItemDemo> _categoriasDemo =
-    [
-        new("General", "#EDE9FE", "#6D28D9", "#DDD6FE", "#2E1065", "#C4B5FD", "#5B21B6", "#7C3AED", ["Todas"]),
-        new("Bebidas", "#E0F2FE", "#0369A1", "#BAE6FD", "#0C4A6E", "#7DD3FC", "#0284C7", "#0284C7", ["Todas", "Gaseosas", "Aguas"]),
-        new("Lácteos", "#E0E7FF", "#1D4ED8", "#C7D2FE", "#1E3A8A", "#93C5FD", "#2563EB", "#1D4ED8", ["Todas", "Leche", "Quesos", "Yogurt"]),
-        new("Abarrotes", "#FEF3C7", "#B45309", "#FDE68A", "#451A03", "#FCD34D", "#92400E", "#B45309", ["Todas"]),
-        new("Snack", "#CCFBF1", "#0F766E", "#99F6E4", "#134E4A", "#5EEAD4", "#0D9488", "#0F766E", ["Todas", "Papas", "Chocolates", "Galletas"]),
-        new("Otros", "#FFE4E6", "#BE123C", "#FECDD3", "#4C0519", "#FDA4AF", "#9F1239", "#BE123C", ["Todas"]),
-        new("Licores", "#E0F2FE", "#0284C7", "#BAE6FD", "#082F49", "#38BDF8", "#0369A1", "#0369A1", ["Todas"]),
-        new("Aseo", "#F3E8FF", "#7E22CE", "#E9D5FF", "#3B0764", "#D8B4FE", "#6B21A8", "#7E22CE", ["Todas"])
-    ];
-
-    private readonly List<ProductoItemDemo> _productosDemo =
-    [
-        new(1, "Coca Cola 350ml", "Bebidas", "Gaseosas", 1200, 48, "780162000101", false, "🥤"),
-        new(2, "Papas Lay's 40g", "Snack", "Papas", 1000, 60, "780220000202", false, "🥔"),
-        new(3, "Agua Mineral 1.5L", "Bebidas", "Aguas", 1200, 36, "780162000303", false, "💧"),
-        new(4, "Chocolate 100g", "Snack", "Chocolates", 1200, 28, "780220000404", false, "🍫"),
-        new(5, "Galletas Oreo", "Snack", "Galletas", 1800, 32, "780220000505", false, "🍪"),
-        new(6, "Leche Entera 1L", "Lácteos", "Leche", 1520, 74, "780123456781", false, "🥛"),
-        new(7, "Queso Gauda 250g", "Lácteos", "Quesos", 3070, 81, "780123456782", false, "🧀"),
-        new(8, "Queso a granel", "Lácteos", "Quesos", 9520, 16300, "GEN-660461", true, "⚖️")
-    ];
-
-    private readonly List<CarritoItemDemo> _carrito = [];
+    private List<string> _categorias = ["General"];
+    private List<string> _subFamilias = ["Todas"];
+    private List<Producto> _productos = [];
+    private readonly List<CarritoItem> _carrito = [];
 
     public VentaPage(Usuario? usuario = null)
     {
         _usuarioActual = usuario;
+        _services = Application.Current?.Handler?.MauiContext?.Services
+            ?? IPlatformApplication.Current?.Services;
+
         InitializeComponent();
 
         if (Application.Current is not null)
@@ -46,6 +33,7 @@ public partial class VentaPage : ContentPage
             Application.Current.RequestedThemeChanged += (_, _) =>
             {
                 RenderizarCategorias();
+                RenderizarSubFamilias();
                 RenderizarProductos();
                 ActualizarCarritoUI();
             };
@@ -57,15 +45,67 @@ public partial class VentaPage : ContentPage
         ActualizarCarritoUI();
     }
 
+    public async Task CargarCatalogoAsync()
+    {
+        if (_cargandoCatalogo)
+            return;
+
+        if (_services is null)
+        {
+            await DisplayAlertAsync("Error", "No se pudo resolver el contenedor de servicios.", "Aceptar");
+            return;
+        }
+
+        _cargandoCatalogo = true;
+        try
+        {
+            using var scope = _services.CreateScope();
+            var productoService = scope.ServiceProvider.GetRequiredService<ProductoService>();
+
+            var categoriasDb = await productoService.ObtenerCategoriasAsync();
+            _categorias = ["General", .. categoriasDb.Where(c => !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase))];
+
+            if (!_categorias.Contains(_categoriaActiva, StringComparer.OrdinalIgnoreCase))
+                _categoriaActiva = "General";
+
+            var familiasDb = await productoService.ObtenerFamiliasPorCategoriaAsync(
+                string.Equals(_categoriaActiva, "General", StringComparison.OrdinalIgnoreCase) ? null : _categoriaActiva);
+            _subFamilias = ["Todas", .. familiasDb.Where(f => !string.Equals(f, "Todas", StringComparison.OrdinalIgnoreCase))];
+
+            if (!_subFamilias.Contains(_subFamiliaActiva, StringComparer.OrdinalIgnoreCase))
+                _subFamiliaActiva = "Todas";
+
+            string filtro = (TxtBuscarProducto.Text ?? string.Empty).Trim();
+            _productos = await productoService.ObtenerProductosActivosAsync(
+                filtro: string.IsNullOrWhiteSpace(filtro) ? null : filtro,
+                categoria: _categoriaActiva,
+                familia: _subFamiliaActiva);
+
+            RenderizarCategorias();
+            RenderizarSubFamilias();
+            RenderizarProductos();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error de Base de Datos", $"No se pudieron cargar los productos:\n{ex.Message}", "Aceptar");
+        }
+        finally
+        {
+            _cargandoCatalogo = false;
+        }
+    }
+
     private void CargarVendedores()
     {
         var vendedores = new List<string>();
         if (!string.IsNullOrWhiteSpace(_usuarioActual?.NombreCompleto))
-        {
             vendedores.Add(_usuarioActual.NombreCompleto);
-        }
-        vendedores.Add("Juan Perez");
-        vendedores.Add("Bárbara Canales");
+
+        if (vendedores.Count == 0 && !string.IsNullOrWhiteSpace(_usuarioActual?.NombreUsuario))
+            vendedores.Add(_usuarioActual.NombreUsuario);
+
+        if (vendedores.Count == 0)
+            vendedores.Add("Caja");
 
         PkrVendedor.ItemsSource = vendedores;
         PkrVendedor.SelectedIndex = 0;
@@ -75,13 +115,13 @@ public partial class VentaPage : ContentPage
     {
         FlexCategorias.Children.Clear();
 
-        foreach (var cat in _categoriasDemo)
+        foreach (var cat in _categorias)
         {
-            bool activa = string.Equals(cat.Nombre, _categoriaActiva, StringComparison.OrdinalIgnoreCase);
+            bool activa = string.Equals(cat, _categoriaActiva, StringComparison.OrdinalIgnoreCase);
 
             var btn = new Button
             {
-                Text = cat.Nombre,
+                Text = cat,
                 BorderWidth = 1,
                 FontAttributes = FontAttributes.Bold,
                 FontSize = 12,
@@ -93,49 +133,40 @@ public partial class VentaPage : ContentPage
 
             if (activa)
             {
-                btn.BackgroundColor = Color.FromArgb(cat.ColorActivoHex);
+                btn.BackgroundColor = Color.FromArgb("#7C3AED");
                 btn.TextColor = Colors.White;
-                btn.BorderColor = Color.FromArgb(cat.ColorActivoHex);
+                btn.BorderColor = Color.FromArgb("#7C3AED");
             }
             else
             {
-                btn.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb(cat.FondoHex), Color.FromArgb(cat.FondoDarkHex));
-                btn.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb(cat.TextoHex), Color.FromArgb(cat.TextoDarkHex));
-                btn.SetAppThemeColor(Button.BorderColorProperty, Color.FromArgb(cat.BordeHex), Color.FromArgb(cat.BordeDarkHex));
+                btn.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EDE9FE"), Color.FromArgb("#2E1065"));
+                btn.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#5B21B6"), Color.FromArgb("#C4B5FD"));
+                btn.SetAppThemeColor(Button.BorderColorProperty, Color.FromArgb("#DDD6FE"), Color.FromArgb("#5B21B6"));
             }
 
-            btn.Clicked += (_, _) =>
+            btn.Clicked += async (_, _) =>
             {
-                _categoriaActiva = cat.Nombre;
+                _categoriaActiva = cat;
                 _subFamiliaActiva = "Todas";
-                RenderizarCategorias();
-                RenderizarSubFamilias(cat);
-                RenderizarProductos();
+                await CargarCatalogoAsync();
             };
 
             FlexCategorias.Children.Add(btn);
         }
-
-        var catActual = _categoriasDemo.FirstOrDefault(c =>
-            string.Equals(c.Nombre, _categoriaActiva, StringComparison.OrdinalIgnoreCase));
-        if (catActual is not null)
-        {
-            RenderizarSubFamilias(catActual);
-        }
     }
 
-    private void RenderizarSubFamilias(CategoriaItemDemo cat)
+    private void RenderizarSubFamilias()
     {
         FlexSubFamilias.Children.Clear();
 
-        if (cat.SubFamilias.Count <= 1)
+        if (_subFamilias.Count <= 1)
         {
             FlexSubFamilias.IsVisible = false;
             return;
         }
 
         FlexSubFamilias.IsVisible = true;
-        foreach (var fam in cat.SubFamilias)
+        foreach (var fam in _subFamilias)
         {
             bool activa = string.Equals(fam, _subFamiliaActiva, StringComparison.OrdinalIgnoreCase);
             var btn = new Button
@@ -160,18 +191,17 @@ public partial class VentaPage : ContentPage
                 btn.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#F1F5F9"));
             }
 
-            btn.Clicked += (_, _) =>
+            btn.Clicked += async (_, _) =>
             {
                 _subFamiliaActiva = fam;
-                RenderizarSubFamilias(cat);
-                RenderizarProductos();
+                await CargarCatalogoAsync();
             };
 
             FlexSubFamilias.Children.Add(btn);
         }
     }
 
-    private Border CrearTarjetaProducto(ProductoItemDemo prod)
+    private Border CrearTarjetaProducto(Producto prod)
     {
         var tarjeta = new Border
         {
@@ -189,12 +219,14 @@ public partial class VentaPage : ContentPage
 
         var iconLabel = new Label
         {
-            Text = prod.Emoji,
-            FontSize = 34,
+            Text = prod.EsPesable ? IconosPos.Balanza : IconosPos.Paquete,
+            FontFamily = "Segoe Fluent Icons",
+            FontSize = 30,
             HorizontalOptions = LayoutOptions.Center,
             HeightRequest = 56,
             VerticalTextAlignment = TextAlignment.Center
         };
+        iconLabel.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#60A5FA"));
 
         var lblNombre = new Label
         {
@@ -207,9 +239,10 @@ public partial class VentaPage : ContentPage
         };
         lblNombre.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
+        int precioUnitario = (int)Math.Round(prod.PrecioVenta, MidpointRounding.AwayFromZero);
         string textoPrecio = prod.EsPesable
-            ? $"{MonedaHelper.Formatear(prod.PrecioUnitario, conSigno: true)}/Kg"
-            : MonedaHelper.Formatear(prod.PrecioUnitario, conSigno: true);
+            ? $"{MonedaHelper.Formatear(precioUnitario, conSigno: true)}/Kg"
+            : MonedaHelper.Formatear(precioUnitario, conSigno: true);
 
         var lblPrecio = new Label
         {
@@ -235,12 +268,13 @@ public partial class VentaPage : ContentPage
 
         var btnAgregar = new Button
         {
-            Text = "🛒 Agregar",
+            Text = "Agregar",
             FontAttributes = FontAttributes.Bold,
             FontSize = 12,
             HeightRequest = 34,
             CornerRadius = 9,
-            Margin = new Thickness(0, 4, 0, 0)
+            Margin = new Thickness(0, 4, 0, 0),
+            IsEnabled = prod.Stock > 0
         };
         btnAgregar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
         btnAgregar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#93C5FD"));
@@ -261,53 +295,31 @@ public partial class VentaPage : ContentPage
     {
         FlexProductos.Children.Clear();
 
-        string filtro = (TxtBuscarProducto.Text ?? string.Empty).Trim();
-
-        var query = _productosDemo.AsEnumerable();
-
-        if (!string.Equals(_categoriaActiva, "General", StringComparison.OrdinalIgnoreCase))
-        {
-            query = query.Where(p => string.Equals(p.Categoria, _categoriaActiva, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (!string.Equals(_subFamiliaActiva, "Todas", StringComparison.OrdinalIgnoreCase))
-        {
-            query = query.Where(p => string.Equals(p.SubFamilia, _subFamiliaActiva, StringComparison.OrdinalIgnoreCase));
-        }
-
-        if (!string.IsNullOrWhiteSpace(filtro))
-        {
-            query = query.Where(p =>
-                p.Nombre.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
-                p.CodigoBarra.Contains(filtro, StringComparison.OrdinalIgnoreCase));
-        }
-
-        foreach (var prod in query)
+        foreach (var prod in _productos)
         {
             FlexProductos.Children.Add(CrearTarjetaProducto(prod));
         }
     }
 
-    private void AgregarProductoAlCarrito(ProductoItemDemo prod, int cantidad)
+    private void AgregarProductoAlCarrito(Producto prod, int cantidad)
     {
-        if (cantidad <= 0)
-        {
+        if (cantidad <= 0 || prod.Stock <= 0)
             return;
-        }
 
-        var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.Id);
+        int precioUnitario = (int)Math.Round(prod.PrecioVenta, MidpointRounding.AwayFromZero);
+        var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
         if (existente is not null)
         {
-            existente.Cantidad += cantidad;
+            existente.Cantidad = Math.Min(prod.Stock, existente.Cantidad + cantidad);
         }
         else
         {
-            _carrito.Add(new CarritoItemDemo
+            _carrito.Add(new CarritoItem
             {
-                ProductoId = prod.Id,
+                ProductoId = prod.ProductoID,
                 Nombre = prod.Nombre,
-                PrecioUnitario = prod.PrecioUnitario,
-                Cantidad = cantidad,
+                PrecioUnitario = precioUnitario,
+                Cantidad = Math.Min(prod.Stock, cantidad),
                 EsPesable = prod.EsPesable
             });
         }
@@ -384,9 +396,7 @@ public partial class VentaPage : ContentPage
             {
                 item.Cantidad -= paso;
                 if (item.Cantidad <= 0)
-                {
                     _carrito.Remove(item);
-                }
                 ActualizarCarritoUI();
             };
 
@@ -413,7 +423,9 @@ public partial class VentaPage : ContentPage
             btnMas.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
             btnMas.Clicked += (_, _) =>
             {
-                item.Cantidad += paso;
+                var prodDb = _productos.FirstOrDefault(p => p.ProductoID == item.ProductoId);
+                int maxStock = prodDb?.Stock ?? int.MaxValue;
+                item.Cantidad = Math.Min(maxStock, item.Cantidad + paso);
                 ActualizarCarritoUI();
             };
 
@@ -450,22 +462,24 @@ public partial class VentaPage : ContentPage
         LblTotal.Text = MonedaHelper.Formatear(total, conSigno: true);
     }
 
-    private void OnBuscarTextChanged(object? sender, TextChangedEventArgs e)
+    private async void OnBuscarTextChanged(object? sender, TextChangedEventArgs e)
     {
-        RenderizarProductos();
+        await CargarCatalogoAsync();
     }
 
-    private void OnBuscarCompleted(object? sender, EventArgs e)
+    private async void OnBuscarCompleted(object? sender, EventArgs e)
     {
         string codigo = (TxtBuscarProducto.Text ?? string.Empty).Trim();
-        if (string.IsNullOrWhiteSpace(codigo))
-        {
+        if (string.IsNullOrWhiteSpace(codigo) || _services is null)
             return;
-        }
 
-        var match = _productosDemo.FirstOrDefault(p =>
-            p.CodigoBarra.Equals(codigo, StringComparison.OrdinalIgnoreCase) ||
-            p.Nombre.Contains(codigo, StringComparison.OrdinalIgnoreCase));
+        using var scope = _services.CreateScope();
+        var productoService = scope.ServiceProvider.GetRequiredService<ProductoService>();
+        var resultados = await productoService.ObtenerProductosActivosAsync(filtro: codigo);
+
+        var match = resultados.FirstOrDefault(p =>
+            p.CodigoBarra.Equals(codigo, StringComparison.OrdinalIgnoreCase))
+            ?? resultados.FirstOrDefault();
 
         if (match is not null)
         {
@@ -474,25 +488,16 @@ public partial class VentaPage : ContentPage
         }
     }
 
-    private void OnVendedorChanged(object? sender, EventArgs e)
-    {
-        // Preparado para cambiar carrito/cliente por vendedor cuando conectemos el servicio real
-    }
+    private void OnVendedorChanged(object? sender, EventArgs e) { }
 
-    private async void OnTicketsClicked(object? sender, EventArgs e)
-    {
+    private async void OnTicketsClicked(object? sender, EventArgs e) =>
         await DisplayAlertAsync("Tickets", "Historial de tickets del vendedor pendiente de conectar.", "Entendido");
-    }
 
-    private async void OnVentasEnEsperaClicked(object? sender, EventArgs e)
-    {
+    private async void OnVentasEnEsperaClicked(object? sender, EventArgs e) =>
         await DisplayAlertAsync("Ventas en Espera", "Pausa y recuperación de ventas en espera pendiente de conectar.", "Entendido");
-    }
 
-    private void OnEnfocarCarritoClicked(object? sender, EventArgs e)
-    {
+    private void OnEnfocarCarritoClicked(object? sender, EventArgs e) =>
         ScrollCarritoItems.ScrollToAsync(0, 0, true);
-    }
 
     private void OnLimpiarCarritoClicked(object? sender, EventArgs e)
     {
@@ -511,10 +516,8 @@ public partial class VentaPage : ContentPage
         await DisplayAlertAsync("Generar Ticket", $"Ticket listo con {_carrito.Count} ítem(s) en total {LblTotal.Text}.", "Aceptar");
     }
 
-    private async void OnVistaPreviaClicked(object? sender, EventArgs e)
-    {
+    private async void OnVistaPreviaClicked(object? sender, EventArgs e) =>
         await DisplayAlertAsync("Vista Previa", "Vista previa / impresión de ticket pendiente de conectar.", "Entendido");
-    }
 
     private async void OnReservarPedidoClicked(object? sender, EventArgs e)
     {
@@ -527,32 +530,7 @@ public partial class VentaPage : ContentPage
         await DisplayAlertAsync("Reservar / Encargo", "Flujo de reserva o pedido por encargo pendiente de conectar.", "Entendido");
     }
 
-    private sealed record CategoriaItemDemo(
-        string Nombre,
-        string FondoHex,
-        string TextoHex,
-        string BordeHex,
-        string FondoDarkHex,
-        string TextoDarkHex,
-        string BordeDarkHex,
-        string ColorActivoHex,
-        List<string> SubFamilias)
-    {
-        public string FondoActivaHex { get; } = "#7C3AED";
-    }
-
-    private sealed record ProductoItemDemo(
-        int Id,
-        string Nombre,
-        string Categoria,
-        string SubFamilia,
-        int PrecioUnitario,
-        int Stock,
-        string CodigoBarra,
-        bool EsPesable,
-        string Emoji);
-
-    private sealed class CarritoItemDemo
+    private sealed class CarritoItem
     {
         public int ProductoId { get; set; }
         public string Nombre { get; set; } = string.Empty;

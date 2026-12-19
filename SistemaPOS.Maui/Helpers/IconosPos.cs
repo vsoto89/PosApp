@@ -25,6 +25,7 @@ public static class IconosPos
     public const string Vuelto = "\uE8C7";              // Money
     public const string Check = "\uE73E";               // CheckMark
     public const string FlechaAbajo = "\uE70D";
+    public const string Balanza = "\uE912";
 
     // Acciones CRUD y Pestañas (Segoe Fluent Icons)
     public const string Editar = "\uE70F";              // Edit / Pencil

@@ -219,13 +219,14 @@ public partial class MainShellPage : ContentPage
         AbrirProductos();
     }
 
-    private void AbrirPuntoDeVenta()
+    private async void AbrirPuntoDeVenta()
     {
         ResaltarBoton(ItemNavVentas);
         LblTituloVista.Text = "Punto de Venta DTE";
 
         var ventaPage = new VentaPage(_usuarioActual);
         ContentArea.Content = ventaPage.Content;
+        await ventaPage.CargarCatalogoAsync();
     }
     private async void AbrirProductos()
     {

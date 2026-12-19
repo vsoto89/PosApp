@@ -217,12 +217,26 @@ public partial class CajaPage : ContentPage
                 return;
             }
 
-            // Pequeña espera para asegurar que el modal terminó de desmontarse en WinUI 3
             await Task.Delay(50);
 
-            // Si _cargandoEstado quedó activo por algún motivo, reintenta una vez
-            await CargarEstadoCajaDesdeDbAsync();
-            ActualizarEstadoCajaUI();
+            if (_services is not null)
+            {
+                using var scope = _services.CreateScope();
+                var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+                var turnoRefrescado = await cajaService.ObtenerTurnoAbiertoAsync(ObtenerUsuarioActual());
+
+                if (turnoRefrescado is not null)
+                {
+                    _turnoActual = turnoRefrescado;
+                }
+            }
+            else
+            {
+                await CargarEstadoCajaDesdeDbAsync();
+            }
+
+            LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
+            await Dispatcher.DispatchAsync(ActualizarEstadoCajaUI);
 
             if (!EstaTurnoExpirado)
             {

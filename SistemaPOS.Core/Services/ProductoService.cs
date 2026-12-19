@@ -118,6 +118,9 @@ public class ProductoService
             producto.Nombre = nombreLimpio;
             producto.Categoria = categoriaLimpia;
             producto.Familia = familiaLimpia;
+            producto.ImagenArchivo = string.IsNullOrWhiteSpace(producto.ImagenArchivo)
+                ? null
+                : producto.ImagenArchivo.Trim();
             producto.Estado = true;
 
             _db.Productos.Add(producto);
@@ -136,6 +139,9 @@ public class ProductoService
         existente.PrecioCosto = producto.PrecioCosto;
         existente.PrecioVenta = producto.PrecioVenta;
         existente.Stock = producto.Stock;
+        existente.ImagenArchivo = string.IsNullOrWhiteSpace(producto.ImagenArchivo)
+            ? null
+            : producto.ImagenArchivo.Trim();
         existente.Estado = producto.Estado;
 
         await _db.SaveChangesAsync();

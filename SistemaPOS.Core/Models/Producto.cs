@@ -48,6 +48,9 @@ public class Producto
     public int Stock { get; set; } = 0;
 
     public bool Estado { get; set; } = true;
+    
+    [MaxLength(260)]
+    public string? ImagenArchivo { get; set; }
 
     // =========================================================================
     // PROPIEDADES CALCULADAS EN VIVO (NO SE GUARDAN COMO COLUMNA EN MYSQL)

@@ -16,11 +16,11 @@ public class CajaService
 
     public async Task<CajaTurno?> ObtenerTurnoAbiertoAsync(string usuario)
     {
-        string usuarioNormalizado = usuario.Trim();
+        string usuarioNormalizado = usuario.Trim().ToLowerInvariant();
 
         return await _db.CajaTurnos
             .AsNoTracking()
-            .FirstOrDefaultAsync(t => t.Usuario == usuarioNormalizado && t.Estado == "Abierta");
+            .FirstOrDefaultAsync(t => t.Usuario.ToLower() == usuarioNormalizado && t.Estado == "Abierta");
     }
 
     public async Task<List<CajaTurno>> ObtenerTurnosExpiradosDeOtrosAsync(string usuarioActual)
@@ -81,7 +81,7 @@ public class CajaService
             return false;
 
         var turno = await _db.CajaTurnos.FindAsync(turnoId);
-        if (turno == null || turno.Estado != "Abierta")
+        if (turno == null || !turno.Estado.Equals("Abierta", StringComparison.OrdinalIgnoreCase))
             return false;
 
         DateTime baseCalculo = turno.FechaLimite.HasValue && turno.FechaLimite.Value > DateTime.Now
