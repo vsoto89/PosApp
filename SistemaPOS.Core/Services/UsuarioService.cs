@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SistemaPOS.Core.Data;
+using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 
 namespace SistemaPOS.Core.Services;
@@ -114,15 +115,6 @@ public class UsuarioService
     {
         var query = _db.Usuarios.AsNoTracking().AsQueryable();
 
-        if (!string.IsNullOrWhiteSpace(filtro))
-        {
-            string q = filtro.Trim().ToLower();
-            query = query.Where(u =>
-                u.NombreUsuario.ToLower().Contains(q) ||
-                u.NombreCompleto.ToLower().Contains(q) ||
-                u.Rol.ToLower().Contains(q));
-        }
-
         if (!string.IsNullOrWhiteSpace(rol) && !rol.Equals("Todos", StringComparison.OrdinalIgnoreCase))
         {
             query = query.Where(u => u.Rol == rol);
@@ -137,7 +129,20 @@ public class UsuarioService
             query = query.Where(u => !u.Estado);
         }
 
-        return query.OrderBy(u => u.NombreUsuario).ToList();
+        var lista = query.OrderBy(u => u.NombreUsuario).ToList();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+        {
+            lista = lista
+                .Where(u => BuscadorHelper.CoincidePorInicioDePalabra(
+                    filtro,
+                    u.NombreUsuario,
+                    u.NombreCompleto,
+                    u.Rol))
+                .ToList();
+        }
+
+        return lista;
     }
 
     public List<string> ObtenerRolesDisponibles()

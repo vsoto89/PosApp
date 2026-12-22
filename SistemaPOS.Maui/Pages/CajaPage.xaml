@@ -205,7 +205,7 @@
                             </HorizontalStackLayout>
 
                             <Grid Grid.Row="1"
-                                  ColumnDefinitions="*,94,106,94"
+                                  ColumnDefinitions="*,106,94"
                                   ColumnSpacing="6">
                                 <Entry x:Name="TxtBuscarTicket"
                                        Grid.Column="0"
@@ -219,27 +219,6 @@
                                        HorizontalOptions="Fill" />
 
                                 <Button Grid.Column="1"
-                                        Text=" Buscar"
-                                        FontFamily="Segoe UI"
-                                        HeightRequest="38"
-                                        Padding="6,2"
-                                        BackgroundColor="#2563EB"
-                                        TextColor="White"
-                                        CornerRadius="8"
-                                        FontSize="11"
-                                        FontAttributes="Bold"
-                                        LineBreakMode="NoWrap"
-                                        VerticalOptions="Center"
-                                        HorizontalOptions="Fill">
-                                    <Button.ImageSource>
-                                        <FontImageSource Glyph="{x:Static helpers:IconosPos.Buscar}"
-                                                         FontFamily="Segoe Fluent Icons"
-                                                         Size="13"
-                                                         Color="White" />
-                                    </Button.ImageSource>
-                                </Button>
-
-                                <Button Grid.Column="2"
                                         Text=" Recargar"
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"
@@ -262,7 +241,7 @@
                                     </Button.ImageSource>
                                 </Button>
 
-                                <Button Grid.Column="3"
+                                <Button Grid.Column="2"
                                         Text=" Limpiar"
                                         FontFamily="Segoe UI"
                                         HeightRequest="38"

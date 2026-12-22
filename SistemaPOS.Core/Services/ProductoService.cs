@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SistemaPOS.Core.Data;
+using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 
 namespace SistemaPOS.Core.Services;
@@ -37,17 +38,18 @@ public class ProductoService
             query = query.Where(p => p.Familia == famLimpia);
         }
 
-        if (!string.IsNullOrWhiteSpace(filtro))
-        {
-            string q = filtro.Trim();
-            query = query.Where(p =>
-                p.Nombre.Contains(q) ||
-                p.CodigoBarra.Contains(q));
-        }
-
-        return await query
+        var lista = await query
             .OrderBy(p => p.Nombre)
             .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+        {
+            lista = lista
+                .Where(p => BuscadorHelper.CoincidePorInicioDePalabra(filtro, p.Nombre, p.CodigoBarra))
+                .ToList();
+        }
+
+        return lista;
     }
 
     public async Task<List<string>> ObtenerCategoriasAsync()

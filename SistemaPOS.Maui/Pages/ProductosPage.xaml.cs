@@ -18,6 +18,7 @@ public sealed class ProductoFilaVm
     public string SubtituloInfo => $"{Origen.CodigoBarra}  •  {Origen.Categoria} / {Origen.Familia}";
     public string? RutaImagen => ImagenProductoHelper.ResolverRutaLocal(Origen.ImagenArchivo);
     public bool TieneImagen => RutaImagen is not null;
+    public ImageSource? ImagenThumbnail => ImagenProductoHelper.CrearImageSource(Origen.ImagenArchivo, maxDimensionPx: 76);
 
     public string TextoStock => Origen.EsPesable
         ? (Origen.Stock >= 1000 ? $"{(Origen.Stock / 1000.0):0.0} Kg" : $"{Origen.Stock} g")
@@ -143,8 +144,7 @@ public partial class ProductosPage : ContentPage
         if (!string.IsNullOrWhiteSpace(texto))
         {
             query = query.Where(p =>
-                p.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase) ||
-                p.CodigoBarra.Contains(texto, StringComparison.OrdinalIgnoreCase));
+                BuscadorHelper.CoincidePorInicioDePalabra(texto, p.Nombre, p.CodigoBarra));
         }
 
         var filtrados = query
@@ -250,14 +250,14 @@ public partial class ProductosPage : ContentPage
             return;
         }
 
-        byte[] bytes = File.ReadAllBytes(ruta);
+        ImageSource? previewSource = ImagenProductoHelper.CrearImageSource(nombreArchivo, maxDimensionPx: 128);
         string nombre = Path.GetFileName(ruta);
 
         Dispatcher.Dispatch(() =>
         {
             ImgPreviewProducto.Source = null;
             ImgPreviewProducto.IsVisible = true;
-            ImgPreviewProducto.Source = ImageSource.FromStream(() => new MemoryStream(bytes));
+            ImgPreviewProducto.Source = previewSource;
             LblNombreArchivoImagen.Text = nombre;
             BtnQuitarImagen.IsEnabled = _enModoFormulario;
         });

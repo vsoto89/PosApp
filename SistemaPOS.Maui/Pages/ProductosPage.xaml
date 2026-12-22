@@ -142,9 +142,10 @@
                                             <Border Grid.Column="0"
                                                     WidthRequest="38"
                                                     HeightRequest="38"
+                                                    Padding="2"
                                                     StrokeThickness="1"
                                                     StrokeShape="RoundRectangle 8"
-                                                    BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#1E293B}"
+                                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
                                                     Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#334155}"
                                                     VerticalOptions="Center">
                                                 <Grid>
@@ -160,8 +161,8 @@
                                                             </DataTrigger>
                                                         </Label.Triggers>
                                                     </Label>
-                                                    <Image Source="{Binding RutaImagen}"
-                                                           Aspect="AspectFill"
+                                                    <Image Source="{Binding ImagenThumbnail}"
+                                                           Aspect="AspectFit"
                                                            IsVisible="{Binding TieneImagen}" />
                                                 </Grid>
                                             </Border>

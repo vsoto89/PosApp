@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
              x:Class="SistemaPOS.Maui.Pages.VentaPage"
              BackgroundColor="{AppThemeBinding Light=#EEF3FB, Dark={StaticResource FondoOscuro}}">
 
@@ -25,43 +26,24 @@
                       ColumnSpacing="8"
                       VerticalOptions="Center">
 
-                    <Border Grid.Column="0"
-                            Grid.ColumnSpan="2"
-                            HeightRequest="38"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
-                            StrokeThickness="1"
-                            StrokeShape="RoundRectangle 10"
-                            Padding="8,0,4,0"
-                            VerticalOptions="Center">
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" VerticalOptions="Center">
-                            <Entry x:Name="TxtBuscarProducto"
-                                Grid.Column="0"
-                                Placeholder="Buscar productos..."
-                                PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
-                                BackgroundColor="Transparent"
-                                TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
-                                FontSize="13"
-                                VerticalOptions="Center"
-                                TextChanged="OnBuscarTextChanged"
-                                Completed="OnBuscarCompleted" />
-
-                            <Button Grid.Column="1"
-                                    Text="🔍"
-                                    BackgroundColor="Transparent"
-                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
-                                    FontSize="13"
-                                    WidthRequest="32"
-                                    HeightRequest="32"
-                                    Padding="0"
-                                    VerticalOptions="Center"
-                                    Clicked="OnBuscarCompleted" />
-                        </Grid>
-                    </Border>
+                    <Entry x:Name="TxtBuscarProducto"
+                           Grid.Column="0"
+                           Grid.ColumnSpan="2"
+                           Placeholder="Buscar productos..."
+                           PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                           BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                           FontSize="13"
+                           HeightRequest="38"
+                           VerticalOptions="Center"
+                           TextChanged="OnBuscarTextChanged"
+                           Completed="OnBuscarCompleted" />
 
                     <Label Grid.Column="2"
-                           Text="👤"
+                           Text="{x:Static helpers:IconosPos.Usuario}"
+                           FontFamily="Segoe Fluent Icons"
                            FontSize="14"
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                            Margin="4,0,0,0"
                            VerticalOptions="Center" />
 
@@ -77,7 +59,7 @@
 
                     <Button x:Name="BtnTickets"
                             Grid.Column="4"
-                            Text="📋 Tickets"
+                            Text="Tickets"
                             BackgroundColor="#2563EB"
                             TextColor="White"
                             FontAttributes="Bold"
@@ -86,11 +68,18 @@
                             Padding="14,0"
                             CornerRadius="10"
                             VerticalOptions="Center"
-                            Clicked="OnTicketsClicked" />
+                            Clicked="OnTicketsClicked">
+                        <Button.ImageSource>
+                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Ticket}"
+                                             FontFamily="Segoe Fluent Icons"
+                                             Size="14"
+                                             Color="White" />
+                        </Button.ImageSource>
+                    </Button>
 
                     <Button x:Name="BtnVentasEnEspera"
                             Grid.Column="5"
-                            Text="⏸ Ventas en Espera"
+                            Text="Ventas en Espera"
                             BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
                             TextColor="{AppThemeBinding Light=#B45309, Dark=#FCD34D}"
                             BorderColor="{AppThemeBinding Light=#FDE68A, Dark=#92400E}"
@@ -101,11 +90,18 @@
                             Padding="14,0"
                             CornerRadius="10"
                             VerticalOptions="Center"
-                            Clicked="OnVentasEnEsperaClicked" />
+                            Clicked="OnVentasEnEsperaClicked">
+                        <Button.ImageSource>
+                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Pausa}"
+                                             FontFamily="Segoe Fluent Icons"
+                                             Size="14"
+                                             Color="{AppThemeBinding Light=#B45309, Dark=#FCD34D}" />
+                        </Button.ImageSource>
+                    </Button>
 
                     <Button x:Name="BtnVentaActualTop"
                             Grid.Column="6"
-                            Text="📄 Venta Actual"
+                            Text="Venta Actual"
                             BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                             TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                             BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
@@ -116,15 +112,30 @@
                             Padding="14,0"
                             CornerRadius="10"
                             VerticalOptions="Center"
-                            Clicked="OnEnfocarCarritoClicked" />
+                            Clicked="OnEnfocarCarritoClicked">
+                        <Button.ImageSource>
+                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
+                                             FontFamily="Segoe Fluent Icons"
+                                             Size="14"
+                                             Color="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
+                        </Button.ImageSource>
+                    </Button>
                 </Grid>
 
                 <!-- 2. CATEGORÍAS Y SUBFAMILIAS -->
                 <VerticalStackLayout Grid.Row="1" Spacing="6">
-                    <Label Text="⊞ CATEGORÍAS:"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                        <Label Text="{x:Static helpers:IconosPos.Categorias}"
+                               FontFamily="Segoe Fluent Icons"
+                               FontSize="12"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label Text="CATEGORÍAS:"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </HorizontalStackLayout>
 
                     <FlexLayout x:Name="FlexCategorias"
                                 Wrap="Wrap"
@@ -148,20 +159,29 @@
                         StrokeShape="RoundRectangle 16"
                         Padding="14">
                     <Grid RowDefinitions="Auto,*" RowSpacing="10">
-                        <Label Grid.Row="0"
-                               Text="📦 PRODUCTOS"
-                               FontSize="12"
-                               FontAttributes="Bold"
-                               TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoOscuro}}" />
+                        <HorizontalStackLayout Grid.Row="0" Spacing="6" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:IconosPos.Paquete}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="13"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoOscuro}}" />
+                            <Label Text="PRODUCTOS"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoOscuro}}" />
+                        </HorizontalStackLayout>
 
                         <ScrollView Grid.Row="1"
                                     Orientation="Vertical"
+                                    Padding="4,2,0,0"
                                     VerticalScrollBarVisibility="Default">
                             <FlexLayout x:Name="FlexProductos"
                                         Wrap="Wrap"
                                         Direction="Row"
                                         JustifyContent="Start"
-                                        AlignItems="Start" />
+                                        AlignItems="Start"
+                                        Padding="2,2,2,16" />
                         </ScrollView>
                     </Grid>
                 </Border>
@@ -179,7 +199,11 @@
                     <!-- CABECERA DEL CARRITO -->
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                         <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
-                            <Label Text="🛒" FontSize="16" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Carrito}"
+                                   FontFamily="Segoe Fluent Icons"
+                                   FontSize="16"
+                                   TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
+                                   VerticalOptions="Center" />
                             <Label Text="VENTA ACTUAL"
                                    FontSize="14"
                                    FontAttributes="Bold"
@@ -201,7 +225,7 @@
                         </Border>
 
                         <Button Grid.Column="2"
-                                Text="🗑 Limpiar"
+                                Text="Limpiar"
                                 BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}"
                                 TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}"
                                 FontSize="11"
@@ -209,7 +233,14 @@
                                 HeightRequest="30"
                                 Padding="10,0"
                                 CornerRadius="8"
-                                Clicked="OnLimpiarCarritoClicked" />
+                                Clicked="OnLimpiarCarritoClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.Eliminar}"
+                                                 FontFamily="Segoe Fluent Icons"
+                                                 Size="12"
+                                                 Color="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
+                            </Button.ImageSource>
+                        </Button>
                     </Grid>
 
                     <!-- CUERPO DEL CARRITO: ESTADO VACÍO O LISTA DE ÍTEMS -->
@@ -218,7 +249,8 @@
                                              VerticalOptions="Center"
                                              HorizontalOptions="Center"
                                              Spacing="8">
-                            <Label Text="🛒"
+                            <Label Text="{x:Static helpers:IconosPos.Carrito}"
+                                   FontFamily="Segoe Fluent Icons"
                                    FontSize="44"
                                    TextColor="{AppThemeBinding Light=#93C5FD, Dark=#60A5FA}"
                                    HorizontalOptions="Center" />
@@ -289,17 +321,24 @@
                         </Border>
 
                         <Button x:Name="BtnGenerarTicket"
-                                Text="💳 F4 GENERAR TICKET"
+                                Text="F4 GENERAR TICKET"
                                 BackgroundColor="#10B981"
                                 TextColor="White"
                                 FontAttributes="Bold"
                                 FontSize="13"
                                 HeightRequest="42"
                                 CornerRadius="10"
-                                Clicked="OnGenerarTicketClicked" />
+                                Clicked="OnGenerarTicketClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.Dinero}"
+                                                 FontFamily="Segoe Fluent Icons"
+                                                 Size="15"
+                                                 Color="White" />
+                            </Button.ImageSource>
+                        </Button>
 
                         <Button x:Name="BtnVistaPrevia"
-                                Text="🖨 F9 IMPRIMIR / VISTA PREVIA"
+                                Text="F9 IMPRIMIR / VISTA PREVIA"
                                 BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource SubCardOscuro}}"
                                 TextColor="{AppThemeBinding Light=#1E293B, Dark={StaticResource TextoOscuro}}"
                                 BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
@@ -308,17 +347,31 @@
                                 FontSize="12"
                                 HeightRequest="38"
                                 CornerRadius="10"
-                                Clicked="OnVistaPreviaClicked" />
+                                Clicked="OnVistaPreviaClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.Imprimir}"
+                                                 FontFamily="Segoe Fluent Icons"
+                                                 Size="14"
+                                                 Color="{AppThemeBinding Light=#1E293B, Dark={StaticResource TextoOscuro}}" />
+                            </Button.ImageSource>
+                        </Button>
 
                         <Button x:Name="BtnReservarPedido"
-                                Text="🧾 F8 RESERVAR / PEDIDO POR ENCARGO"
+                                Text="F8 RESERVAR / PEDIDO POR ENCARGO"
                                 BackgroundColor="#7C3AED"
                                 TextColor="White"
                                 FontAttributes="Bold"
                                 FontSize="12"
                                 HeightRequest="38"
                                 CornerRadius="10"
-                                Clicked="OnReservarPedidoClicked" />
+                                Clicked="OnReservarPedidoClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
+                                                 FontFamily="Segoe Fluent Icons"
+                                                 Size="14"
+                                                 Color="White" />
+                            </Button.ImageSource>
+                        </Button>
                     </VerticalStackLayout>
                 </Grid>
             </Border>
@@ -331,15 +384,30 @@
                 StrokeThickness="1"
                 Padding="16,0">
             <HorizontalStackLayout Spacing="18" VerticalOptions="Center">
-                <Label Text="⚙ F4 Agregar" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                <Label Text="|" FontSize="11" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <Label Text="🔍 F2 Buscar" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                <Label Text="|" FontSize="11" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <Label Text="🗑 F3 Eliminar" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                <Label Text="|" FontSize="11" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <Label Text="🏷 F5 Precio" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                <Label Text="|" FontSize="11" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <Label Text="🔄 F6 Limpiar" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="F4 Agregar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </HorizontalStackLayout>
+                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label Text="{x:Static helpers:IconosPos.Buscar}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="F2 Buscar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </HorizontalStackLayout>
+                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label Text="{x:Static helpers:IconosPos.Eliminar}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="F3 Eliminar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </HorizontalStackLayout>
+                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label Text="{x:Static helpers:IconosPos.Etiqueta}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="F5 Precio" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </HorizontalStackLayout>
+                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
+                    <Label Text="{x:Static helpers:IconosPos.Actualizar}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="F6 Limpiar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </HorizontalStackLayout>
             </HorizontalStackLayout>
         </Border>
     </Grid>

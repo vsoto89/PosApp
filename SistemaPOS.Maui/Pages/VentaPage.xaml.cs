@@ -209,7 +209,7 @@ public partial class VentaPage : ContentPage
             MinimumHeightRequest = 232,
             StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Padding = new Thickness(10, 8, 10, 10),
+            Padding = new Thickness(10, 10, 10, 12),
             Margin = new Thickness(0, 0, 12, 12)
         };
         tarjeta.SetAppThemeColor(Border.BackgroundColorProperty, Colors.White, Color.FromArgb("#273549"));
@@ -217,26 +217,25 @@ public partial class VentaPage : ContentPage
 
         var stack = new VerticalStackLayout { Spacing = 3 };
 
-        var rutaImagen = ImagenProductoHelper.ResolverRutaLocal(prod.ImagenArchivo);
+        var imagenSource = ImagenProductoHelper.CrearImageSource(prod.ImagenArchivo, maxDimensionPx: 200);
 
         View vistaVisualProducto;
-        if (rutaImagen is not null)
+        if (imagenSource is not null)
         {
-            byte[] bytes = File.ReadAllBytes(rutaImagen);
             vistaVisualProducto = new Border
             {
-                HeightRequest = 72,
+                HeightRequest = 100,
                 StrokeThickness = 0,
                 StrokeShape = new RoundRectangle { CornerRadius = 10 },
                 BackgroundColor = Colors.White,
-                Padding = new Thickness(4),
+                Padding = new Thickness(6),
                 HorizontalOptions = LayoutOptions.Fill,
                 Content = new Image
                 {
-                    Source = ImageSource.FromStream(() => new MemoryStream(bytes)),
+                    Source = imagenSource,
                     Aspect = Aspect.AspectFit,
-                    HorizontalOptions = LayoutOptions.Center,
-                    VerticalOptions = LayoutOptions.Center
+                    HorizontalOptions = LayoutOptions.Fill,
+                    VerticalOptions = LayoutOptions.Fill
                 }
             };
         }
@@ -246,9 +245,9 @@ public partial class VentaPage : ContentPage
             {
                 Text = prod.EsPesable ? IconosPos.Balanza : IconosPos.Paquete,
                 FontFamily = "Segoe Fluent Icons",
-                FontSize = 30,
+                FontSize = 36,
                 HorizontalOptions = LayoutOptions.Center,
-                HeightRequest = 72,
+                HeightRequest = 100,
                 VerticalTextAlignment = TextAlignment.Center
             };
             iconLabel.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#60A5FA"));
@@ -262,7 +261,8 @@ public partial class VentaPage : ContentPage
             FontAttributes = FontAttributes.Bold,
             HorizontalTextAlignment = TextAlignment.Center,
             LineBreakMode = LineBreakMode.TailTruncation,
-            MaxLines = 1
+            MaxLines = 1,
+            Margin = new Thickness(0, 4, 0, 0)
         };
         lblNombre.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 

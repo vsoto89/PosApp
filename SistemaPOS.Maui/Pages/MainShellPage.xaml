@@ -280,10 +280,9 @@
                                 Margin="-10,0,0,0"
                                 FontSize="14"
                                 FontAttributes="Bold"
-                                BackgroundColor="#1E3A8A"
+                                BackgroundColor="#1B357F"
                                 TextColor="White"
-                                BorderColor="#312E81"
-                                BorderWidth="1"
+                                BorderWidth="0"
                                 CornerRadius="10"
                                 VerticalOptions="Center"
                                 Clicked="OnToggleMenuClicked" />

@@ -114,7 +114,7 @@ public partial class MainShellPage : ContentPage
             BtnToggleMenu.Text = _menuColapsado ? "☰" : "◀";
             BtnToggleMenu.BackgroundColor = _menuColapsado
                 ? Color.FromArgb("#1D4ED8")
-                : Color.FromArgb("#1E3A8A");
+                : Color.FromArgb("#1B357F");
         }
     }
 

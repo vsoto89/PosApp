@@ -45,6 +45,10 @@ public static class IconosPos
     public const string Usuario = "\uE77B";             // Contact / Usuario
     public const string Configuracion = "\uE713";       // Settings
     public const string Salir = "\uE7E8";               // PowerButton / Salir
+    public const string Pausa = "\uE769";               // Pause / En Espera
+    public const string Categorias = "\uE8A9";          // ViewAll / Categorías
+    public const string Imprimir = "\uE749";            // Print / Imprimir
+    public const string Etiqueta = "\uE8EC";            // Tag / Precio
 
     public const string Sol = "☀️";
     public const string Luna = "🌙";
