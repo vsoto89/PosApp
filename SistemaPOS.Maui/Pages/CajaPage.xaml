@@ -39,7 +39,7 @@
                     Clicked="OnAbrirCajaClicked">
                 <Button.ImageSource>
                     <FontImageSource Glyph="{x:Static helpers:IconosPos.CandadoAbierto}"
-                                     FontFamily="Segoe Fluent Icons"
+                                     FontFamily="MaterialIcons"
                                      Size="15"
                                      Color="#7C3AED" />
                 </Button.ImageSource>
@@ -60,7 +60,7 @@
                         <HorizontalStackLayout Spacing="4">
                             <Label x:Name="LblEstadoIcono"
                                    Text="{x:Static helpers:IconosPos.CandadoCerrado}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="11"
                                    TextColor="#EF4444"
                                    VerticalOptions="Center" />
@@ -91,7 +91,7 @@
                     <VerticalStackLayout Spacing="1">
                         <HorizontalStackLayout Spacing="4">
                             <Label Text="{x:Static helpers:IconosPos.Reloj}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="11"
                                    TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                                    VerticalOptions="Center" />
@@ -121,7 +121,7 @@
                     <VerticalStackLayout Spacing="1">
                         <HorizontalStackLayout Spacing="4">
                             <Label Text="{x:Static helpers:IconosPos.Dinero}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="11"
                                    TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                    VerticalOptions="Center" />
@@ -159,7 +159,7 @@
                     Clicked="OnVerResumenClicked">
                 <Button.ImageSource>
                     <FontImageSource Glyph="{x:Static helpers:IconosPos.ResumenTurno}"
-                                     FontFamily="Segoe Fluent Icons"
+                                     FontFamily="MaterialIcons"
                                      Size="15"
                                      Color="#2563EB" />
                 </Button.ImageSource>
@@ -192,7 +192,7 @@
                               RowSpacing="6">
                             <HorizontalStackLayout Grid.Row="0" Spacing="5">
                                 <Label Text="{x:Static helpers:IconosPos.Ticket}"
-                                       FontFamily="Segoe Fluent Icons"
+                                       FontFamily="MaterialIcons"
                                        FontSize="12"
                                        TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
@@ -235,7 +235,7 @@
                                         HorizontalOptions="Fill">
                                     <Button.ImageSource>
                                         <FontImageSource Glyph="{x:Static helpers:IconosPos.Actualizar}"
-                                                         FontFamily="Segoe Fluent Icons"
+                                                         FontFamily="MaterialIcons"
                                                          Size="13"
                                                          Color="#3B82F6" />
                                     </Button.ImageSource>
@@ -258,7 +258,7 @@
                                         HorizontalOptions="Fill">
                                     <Button.ImageSource>
                                         <FontImageSource Glyph="{x:Static helpers:IconosPos.Limpiar}"
-                                                         FontFamily="Segoe Fluent Icons"
+                                                         FontFamily="MaterialIcons"
                                                          Size="13"
                                                          Color="#EF4444" />
                                     </Button.ImageSource>
@@ -281,7 +281,7 @@
                               RowSpacing="6">
                             <HorizontalStackLayout Grid.Row="0" Spacing="5">
                                 <Label Text="{x:Static helpers:IconosPos.Boleta}"
-                                       FontFamily="Segoe Fluent Icons"
+                                       FontFamily="MaterialIcons"
                                        FontSize="12"
                                        TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
@@ -310,7 +310,7 @@
                                                 <RoundRectangle CornerRadius="34" />
                                             </Border.StrokeShape>
                                             <Label Text="{x:Static helpers:IconosPos.Boleta}"
-                                                   FontFamily="Segoe Fluent Icons"
+                                                   FontFamily="MaterialIcons"
                                                    FontSize="28"
                                                    TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                                                    HorizontalOptions="Center"
@@ -330,7 +330,7 @@
                                   ColumnDefinitions="*,Auto">
                                 <HorizontalStackLayout Grid.Column="0" Spacing="4">
                                     <Label Text="{x:Static helpers:IconosPos.Check}"
-                                           FontFamily="Segoe Fluent Icons"
+                                           FontFamily="MaterialIcons"
                                            FontSize="12"
                                            TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                            VerticalOptions="Center" />
@@ -345,7 +345,7 @@
 
                                 <HorizontalStackLayout Grid.Column="1" Spacing="4">
                                     <Label Text="{x:Static helpers:IconosPos.Reloj}"
-                                           FontFamily="Segoe Fluent Icons"
+                                           FontFamily="MaterialIcons"
                                            FontSize="12"
                                            TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                            VerticalOptions="Center" />
@@ -374,7 +374,7 @@
                               RowSpacing="6">
                             <HorizontalStackLayout Grid.Row="0" Spacing="5">
                                 <Label Text="{x:Static helpers:IconosPos.Buscar}"
-                                       FontFamily="Segoe Fluent Icons"
+                                       FontFamily="MaterialIcons"
                                        FontSize="12"
                                        TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
                                        VerticalOptions="Center" />
@@ -402,7 +402,7 @@
                                                 <RoundRectangle CornerRadius="34" />
                                             </Border.StrokeShape>
                                             <Label Text="{x:Static helpers:IconosPos.Buscar}"
-                                                   FontFamily="Segoe Fluent Icons"
+                                                   FontFamily="MaterialIcons"
                                                    FontSize="28"
                                                    TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
                                                    HorizontalOptions="Center"
@@ -483,7 +483,7 @@
                                             Clicked="OnSeleccionarDocClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="14"
                                                              Color="White" />
                                         </Button.ImageSource>
@@ -506,7 +506,7 @@
                                             Clicked="OnSeleccionarDocClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Factura}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="14"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
@@ -577,7 +577,7 @@
                                             Clicked="OnSeleccionarPagoClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Efectivo}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="#10B981" />
                                         </Button.ImageSource>
@@ -601,7 +601,7 @@
                                             Clicked="OnSeleccionarPagoClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Debito}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
@@ -625,7 +625,7 @@
                                             Clicked="OnSeleccionarPagoClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Credito}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
@@ -649,7 +649,7 @@
                                             Clicked="OnSeleccionarPagoClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.APlazo}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
@@ -673,7 +673,7 @@
                                             Clicked="OnSeleccionarPagoClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Transferencia}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
@@ -697,7 +697,7 @@
                                             Clicked="OnSeleccionarPagoClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.PagoMultiple}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
@@ -790,7 +790,7 @@
                                                              VerticalOptions="Center">
                                             <HorizontalStackLayout Spacing="4">
                                                 <Label Text="{x:Static helpers:IconosPos.Vuelto}"
-                                                       FontFamily="Segoe Fluent Icons"
+                                                       FontFamily="MaterialIcons"
                                                        FontSize="11"
                                                        TextColor="{AppThemeBinding Light=#166534, Dark=#6EE7B7}"
                                                        VerticalOptions="Center" />
@@ -902,7 +902,7 @@
                                         IsEnabled="False">
                                     <Button.ImageSource>
                                         <FontImageSource Glyph="{x:Static helpers:IconosPos.CobrarDte}"
-                                                         FontFamily="Segoe Fluent Icons"
+                                                         FontFamily="MaterialIcons"
                                                          Size="15"
                                                          Color="White" />
                                     </Button.ImageSource>
@@ -925,7 +925,7 @@
                                             LineBreakMode="NoWrap">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.VistaPrevia}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="#3B82F6" />
                                         </Button.ImageSource>
@@ -948,7 +948,7 @@
                                             IsEnabled="False">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Anular}"
-                                                             FontFamily="Segoe Fluent Icons"
+                                                             FontFamily="MaterialIcons"
                                                              Size="13"
                                                              Color="#EF4444" />
                                         </Button.ImageSource>
@@ -979,7 +979,7 @@
                         <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
                             <Label x:Name="LblOverlayIcono"
                                    Text="{x:Static helpers:IconosPos.CandadoCerrado}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="18"
                                    TextColor="#D97706"
                                    VerticalOptions="Center" />
@@ -1015,7 +1015,7 @@
                                 Clicked="OnSolicitarExtensionOverlayClicked">
                             <Button.ImageSource>
                                 <FontImageSource Glyph="{x:Static helpers:IconosPos.CandadoAbierto}"
-                                                 FontFamily="Segoe Fluent Icons"
+                                                 FontFamily="MaterialIcons"
                                                  Size="14"
                                                  Color="White" />
                             </Button.ImageSource>

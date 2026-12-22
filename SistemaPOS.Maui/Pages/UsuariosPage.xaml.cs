@@ -61,7 +61,7 @@ public partial class UsuariosPage : ContentPage
             var lblGlifo = new Label
             {
                 Text = ObtenerGlifoVista(vista.Clave),
-                FontFamily = "Segoe Fluent Icons",
+                FontFamily = "MaterialIcons",
                 FontSize = 13,
                 VerticalOptions = LayoutOptions.Center
             };

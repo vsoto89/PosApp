@@ -345,7 +345,7 @@ public partial class ProductosPage : ContentPage
         return new FontImageSource
         {
             Glyph = glyph,
-            FontFamily = "Segoe Fluent Icons",
+            FontFamily = "MaterialIcons",
             Size = 14,
             Color = esOscuro ? darkColor : lightColor
         };

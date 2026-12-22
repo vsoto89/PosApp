@@ -35,7 +35,7 @@
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center">
                     <Label Text="{x:Static helpers:IconosPos.Carrito}"
-                           FontFamily="Segoe Fluent Icons"
+                           FontFamily="MaterialIcons"
                            FontSize="26"
                            TextColor="White"
                            VerticalOptions="Center" />
@@ -63,7 +63,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarCajaClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Dinero}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="White" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Dinero}" FontFamily="MaterialIcons" FontSize="15" TextColor="White" VerticalOptions="Center" />
                             <Label Text="Control de Caja" FontSize="12.5" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -73,7 +73,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarVentasClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Carrito}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Carrito}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Punto de Venta" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -83,7 +83,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Boleta}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Boleta}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Libro Ventas LVE" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -93,7 +93,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Factura}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Factura}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Libro de Compras" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -103,7 +103,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Folios}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Folios}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Control de Folios" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -113,7 +113,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Recepción Compras" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -123,7 +123,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.GrupoUsuarios}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.GrupoUsuarios}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Clientes" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -133,7 +133,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Ticket}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Ticket}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Cuentas por Cobrar" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -143,7 +143,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.APlazo}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.APlazo}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Pedidos / Reservas" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -153,7 +153,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarProductosClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.PagoMultiple}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.PagoMultiple}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Productos" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -163,7 +163,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarUsuariosClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Usuario}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Usuario}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Usuarios" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -173,7 +173,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.GraficoBarras}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.GraficoBarras}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Reportes" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -183,7 +183,7 @@
                             <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                            <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                             <Label Text="Configuración" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                         </HorizontalStackLayout>
                     </Border>
@@ -241,7 +241,7 @@
                         <TapGestureRecognizer Tapped="OnCerrarSesionClicked" />
                     </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                        <Label Text="{x:Static helpers:IconosPos.CandadoCerrado}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
+                        <Label Text="{x:Static helpers:IconosPos.CandadoCerrado}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
                         <Label Text="Cerrar Sesión" FontSize="12.5" FontAttributes="Bold" TextColor="#E0E7FF" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </Border>
@@ -251,7 +251,7 @@
                         <TapGestureRecognizer Tapped="OnSalirClicked" />
                     </Border.GestureRecognizers>
                     <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
-                        <Label Text="{x:Static helpers:IconosPos.Salir}" FontFamily="Segoe Fluent Icons" FontSize="15" TextColor="#FCA5A5" VerticalOptions="Center" />
+                        <Label Text="{x:Static helpers:IconosPos.Salir}" FontFamily="MaterialIcons" FontSize="15" TextColor="#FCA5A5" VerticalOptions="Center" />
                         <Label Text="Salir" FontSize="12.5" FontAttributes="Bold" TextColor="#FCA5A5" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                 </Border>
@@ -288,7 +288,7 @@
                                 Clicked="OnToggleMenuClicked" />
                         <Label x:Name="LblIconoVista"
                                 Text="{x:Static helpers:IconosPos.Dinero}"
-                                FontFamily="Segoe Fluent Icons"
+                                FontFamily="MaterialIcons"
                                 FontSize="19"
                                 TextColor="{AppThemeBinding Light=#4C1D95, Dark=#C4B5FD}"
                                 VerticalOptions="Center" />
@@ -305,7 +305,7 @@
                                            Spacing="6"
                                            VerticalOptions="Center">
                         <Label Text="{x:Static helpers:IconosPos.Usuario}"
-                               FontFamily="Segoe Fluent Icons"
+                               FontFamily="MaterialIcons"
                                FontSize="14"
                                TextColor="{AppThemeBinding Light=#4C1D95, Dark=#C4B5FD}"
                                VerticalOptions="Center" />

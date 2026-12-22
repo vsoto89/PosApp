@@ -48,8 +48,8 @@
                       ColumnSpacing="10"
                       VerticalOptions="Center">
                     <Label Grid.Column="0"
-                           Text="&#xE77B;"
-                           FontFamily="Segoe Fluent Icons"
+                           Text="{x:Static helpers:IconosPos.Usuario}"
+                           FontFamily="MaterialIcons"
                            FontSize="15"
                            TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                            VerticalOptions="Center" />
@@ -82,8 +82,8 @@
                       ColumnSpacing="10"
                       VerticalOptions="Center">
                     <Label Grid.Column="0"
-                           Text="&#xE72E;"
-                           FontFamily="Segoe Fluent Icons"
+                           Text="{x:Static helpers:IconosPos.CandadoCerrado}"
+                           FontFamily="MaterialIcons"
                            FontSize="15"
                            TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                            VerticalOptions="Center" />
@@ -101,8 +101,8 @@
 
                     <Button x:Name="BtnToggleClave"
                             Grid.Column="2"
-                            Text="&#xE7B3;"
-                            FontFamily="Segoe Fluent Icons"
+                            Text="{x:Static helpers:IconosPos.OjoAbierto}"
+                            FontFamily="MaterialIcons"
                             BackgroundColor="Transparent"
                             TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}"
                             FontSize="15"
@@ -124,7 +124,7 @@
                   VerticalOptions="Center">
                 <Label Grid.Column="0"
                        Text="{x:Static helpers:IconosPos.Reloj}"
-                       FontFamily="Segoe Fluent Icons"
+                       FontFamily="MaterialIcons"
                        FontSize="16"
                        TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                        VerticalOptions="Center" />

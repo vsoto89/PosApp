@@ -1,18 +1,24 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
              x:Class="SistemaPOS.Maui.Pages.LoginPage"
              Title="Iniciar sesión"
              BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource FondoOscuro}}"
              NavigationPage.HasNavigationBar="False">
 
     <!-- Grid principal de borde a borde sin márgenes externos -->
-    <Grid ColumnDefinitions="*,1.15*"
+    <Grid x:Name="GridPrincipal"
+          ColumnDefinitions="*,1.15*"
+          RowDefinitions="*"
           HorizontalOptions="Fill"
-          VerticalOptions="Fill">
+          VerticalOptions="Fill"
+          SizeChanged="OnLoginSizeChanged">
 
-        <!-- Panel izquierdo completo: Identidad visual / Banner configurable -->
-        <Grid Grid.Column="0">
+        <!-- Panel izquierdo / superior: Identidad visual / Banner configurable -->
+        <Grid x:Name="PanelBanner"
+              Grid.Column="0"
+              Grid.Row="0">
             <Grid.Background>
                 <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                     <GradientStop Color="#0F172A" Offset="0.0" />
@@ -25,70 +31,81 @@
                    Aspect="AspectFill"
                    Opacity="0.35" />
 
-            <VerticalStackLayout Padding="48"
+            <VerticalStackLayout x:Name="StackBannerContenido"
+                                 Padding="48"
                                  Spacing="16"
                                  VerticalOptions="Center"
                                  HorizontalOptions="Center">
-                <Label Text="POS SYSTEM"
+                <Label x:Name="LblBannerTitulo"
+                       Text="POS SYSTEM"
                        FontSize="36"
                        FontAttributes="Bold"
                        TextColor="White"
                        HorizontalTextAlignment="Center" />
 
-                <BoxView HeightRequest="4"
+                <BoxView x:Name="LineaBanner"
+                         HeightRequest="4"
                          WidthRequest="160"
                          Color="#38BDF8"
                          HorizontalOptions="Center" />
 
-                <Label Text="Tu tienda, más simple y eficiente"
+                <Label x:Name="LblBannerSubtitulo"
+                       Text="Tu tienda, más simple y eficiente"
                        FontSize="17"
                        TextColor="#E2E8F0"
                        HorizontalTextAlignment="Center" />
             </VerticalStackLayout>
         </Grid>
 
-        <!-- Panel derecho completo: Selector de tema arriba + Formulario centrado -->
-        <Grid Grid.Column="1"
-              BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource FondoOscuro}}"
-              Padding="48,28,48,48">
+        <!-- Panel derecho / inferior: Selector de tema arriba + Formulario centrado -->
+        <ScrollView x:Name="ScrollFormulario"
+                    Grid.Column="1"
+                    Grid.Row="0"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource FondoOscuro}}">
+            <Grid x:Name="PanelFormulario"
+                  BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource FondoOscuro}}"
+                  Padding="48,28,48,48"
+                  MinimumHeightRequest="520">
 
-            <!-- Selector Modo Claro / Oscuro en esquina superior derecha -->
-            <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
-                    StrokeThickness="1"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
-                    Padding="12,5"
-                    HorizontalOptions="End"
-                    VerticalOptions="Start">
-                <Border.StrokeShape>
-                    <RoundRectangle CornerRadius="20" />
-                </Border.StrokeShape>
+                <!-- Selector Modo Claro / Oscuro en esquina superior derecha -->
+                <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                        StrokeThickness="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
+                        Padding="12,5"
+                        HorizontalOptions="End"
+                        VerticalOptions="Start">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="20" />
+                    </Border.StrokeShape>
 
-                <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                    <Label Text="☀️"
-                           FontSize="14"
-                           VerticalOptions="Center" />
+                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
+                        <Label Text="☀️"
+                               FontSize="14"
+                               VerticalOptions="Center" />
 
-                    <Switch x:Name="SwModoOscuroLogin"
-                            OnColor="#3B82F6"
-                            ThumbColor="White"
-                            VerticalOptions="Center"
-                            Toggled="OnModoOscuroToggled" />
+                        <Switch x:Name="SwModoOscuroLogin"
+                                OnColor="#3B82F6"
+                                ThumbColor="White"
+                                VerticalOptions="Center"
+                                Toggled="OnModoOscuroToggled" />
 
-                    <Label Text="🌙"
-                           FontSize="14"
-                           VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Border>
+                        <Label Text="🌙"
+                               FontSize="14"
+                               VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
 
-            <!-- Formulario centrado -->
-            <VerticalStackLayout MaximumWidthRequest="440"
-                                 HorizontalOptions="Fill"
-                                 VerticalOptions="Center"
-                                 Spacing="18">
+                <!-- Formulario centrado -->
+                <VerticalStackLayout MaximumWidthRequest="440"
+                                     HorizontalOptions="Fill"
+                                     VerticalOptions="Center"
+                                     Margin="0,48,0,0"
+                                     Spacing="18">
 
-                <VerticalStackLayout Spacing="6">
-                    <Label FontSize="34"
-                           FontAttributes="Bold">
+                    <VerticalStackLayout Spacing="6">
+                        <Label x:Name="LblTituloBienvenida"
+                               FontSize="34"
+                               FontAttributes="Bold">
                         <Label.FormattedText>
                             <FormattedString>
                                 <Span Text="Bienvenido de "
@@ -117,8 +134,8 @@
                           ColumnSpacing="10"
                           VerticalOptions="Center">
                         <Label Grid.Column="0"
-                               Text="&#xE77B;"
-                               FontFamily="Segoe Fluent Icons"
+                               Text="{x:Static helpers:IconosPos.Usuario}"
+                               FontFamily="MaterialIcons"
                                FontSize="16"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                VerticalOptions="Center" />
@@ -148,8 +165,8 @@
                           ColumnSpacing="10"
                           VerticalOptions="Center">
                         <Label Grid.Column="0"
-                               Text="&#xE72E;"
-                               FontFamily="Segoe Fluent Icons"
+                               Text="{x:Static helpers:IconosPos.CandadoCerrado}"
+                               FontFamily="MaterialIcons"
                                FontSize="16"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                                VerticalOptions="Center" />
@@ -167,8 +184,8 @@
 
                         <Button x:Name="BtnToggleClave"
                             Grid.Column="2"
-                            Text="&#xE7B3;"
-                            FontFamily="Segoe Fluent Icons"
+                            Text="{x:Static helpers:IconosPos.OjoAbierto}"
+                            FontFamily="MaterialIcons"
                             BackgroundColor="Transparent"
                             TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}"
                             FontSize="16"
@@ -199,7 +216,8 @@
 
                     <HorizontalStackLayout Grid.Column="1"
                                            Spacing="6"
-                                           VerticalOptions="Center">
+                                           VerticalOptions="Center"
+                                           IsVisible="{OnPlatform WinUI=True, MacCatalyst=True, Default=False}">
                         <CheckBox x:Name="ChkMaximizado"
                                   Color="#2563EB" />
                         <Label Text="Abrir maximizado"
@@ -254,17 +272,20 @@
                 <HorizontalStackLayout Spacing="6"
                                        HorizontalOptions="Center"
                                        Margin="0,8,0,0">
-                    <Label Text="&#xEA18;"
-                           FontFamily="Segoe Fluent Icons"
+                    <Label Text="{x:Static helpers:IconosPos.Permisos}"
+                           FontFamily="MaterialIcons"
                            FontSize="13"
                            TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                            VerticalOptions="Center" />
                     <Label Text="Acceso seguro · Restablecimiento vía Administrador"
                            FontSize="12"
+                           LineBreakMode="WordWrap"
+                           HorizontalTextAlignment="Center"
                            TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}"
                            VerticalOptions="Center" />
                 </HorizontalStackLayout>
             </VerticalStackLayout>
         </Grid>
+        </ScrollView>
     </Grid>
 </ContentPage>

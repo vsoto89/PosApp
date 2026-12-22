@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using SistemaPOS.Core.Data;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
+using SistemaPOS.Maui.Helpers;
 
 namespace SistemaPOS.Maui.Modals;
 
@@ -10,8 +11,8 @@ public partial class ExtenderTurnoModal : ContentPage
     private readonly CajaTurno _turno;
     private readonly IServiceProvider? _services;
     private readonly TaskCompletionSource<bool> _resultadoTcs = new();
-    private const string IconoOjoAbierto = "\uE7B3";
-    private const string IconoOjoCerrado = "\uED1A";
+    private const string IconoOjoAbierto = IconosPos.OjoAbierto;
+    private const string IconoOjoCerrado = IconosPos.OjoCerrado;
 
     public Task<bool> ResultadoAsync => _resultadoTcs.Task;
 

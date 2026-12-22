@@ -113,7 +113,7 @@ public partial class CajaPage : ContentPage
 
     private readonly FontImageSource _iconoBtnCaja = new()
     {
-        FontFamily = "Segoe Fluent Icons",
+        FontFamily = "MaterialIcons",
         Size = 15
     };
 

@@ -2,53 +2,57 @@ namespace SistemaPOS.Maui.Helpers;
 
 public static class IconosPos
 {
-    public const string CandadoCerrado = "\uE72E";      // Lock
-    public const string CandadoAbierto = "\uE785";      // Unlock
-    public const string Reloj = "\uE823";               // Clock
-    public const string Dinero = "\uE8C7";              // Money
-    public const string ResumenTurno = "\uE9D9";        // Report / Analytics
-    public const string Buscar = "\uE721";              // Search
-    public const string Actualizar = "\uE72C";          // Refresh
-    public const string Limpiar = "\uE75C";             // Clear / Erase
-    public const string Ticket = "\uE8A1";              // Page / Document
-    public const string Boleta = "\uE8A5";              // Receipt / Document
-    public const string Factura = "\uE7C3";             // PageSolid / Invoice
-    public const string Efectivo = "\uE8C7";            // Money
-    public const string Debito = "\uE8C7";              // Payment card / Money
-    public const string Credito = "\uE8C7";             // Payment card / Money
-    public const string APlazo = "\uE787";              // Calendar
-    public const string Transferencia = "\uE8AB";       // Switch / Exchange
-    public const string PagoMultiple = "\uE71D";        // BulletedList / Multiple
-    public const string CobrarDte = "\uE8FB";           // Accept / Checkmark
-    public const string VistaPrevia = "\uE890";         // View / Preview
-    public const string Anular = "\uE711";              // Cancel / X
-    public const string Vuelto = "\uE8C7";              // Money
-    public const string Check = "\uE73E";               // CheckMark
-    public const string FlechaAbajo = "\uE70D";
-    public const string Balanza = "\uE912";
+    public const string FontFamily = "MaterialIcons";
 
-    // Acciones CRUD y Pestañas (Segoe Fluent Icons)
-    public const string Editar = "\uE70F";              // Edit / Pencil
-    public const string Eliminar = "\uE74D";            // Delete / Trash
-    public const string Guardar = "\uE74E";             // Save
-    public const string Cancelar = "\uE711";            // Cancel / Close
-    public const string Informacion = "\uE946";         // Info
-    public const string Permisos = "\uE8D7";            // Permissions / Shield
+    public const string CandadoCerrado = "\uE897";      // lock
+    public const string CandadoAbierto = "\uE898";      // lock_open
+    public const string Reloj = "\uE8B5";               // schedule
+    public const string Dinero = "\uEF63";              // payments
+    public const string ResumenTurno = "\uEF3E";        // analytics
+    public const string Buscar = "\uE8B6";              // search
+    public const string Actualizar = "\uE5D5";          // refresh
+    public const string Limpiar = "\uF0FF";             // cleaning_services
+    public const string Ticket = "\uE638";              // confirmation_number
+    public const string Boleta = "\uE8B0";              // receipt
+    public const string Factura = "\uE873";             // description
+    public const string Efectivo = "\uEF63";            // payments
+    public const string Debito = "\uE870";              // credit_card
+    public const string Credito = "\uE870";             // credit_card
+    public const string APlazo = "\uE878";              // event
+    public const string Transferencia = "\uE8D4";       // swap_horiz
+    public const string PagoMultiple = "\uE0EE";        // list_alt
+    public const string CobrarDte = "\uE86C";           // check_circle
+    public const string VistaPrevia = "\uE8F4";         // visibility
+    public const string Anular = "\uE5CD";              // close
+    public const string Vuelto = "\uEF63";              // payments
+    public const string Check = "\uE5CA";               // check
+    public const string FlechaAbajo = "\uE5CF";         // expand_more
+    public const string Balanza = "\uEB5F";             // scale
 
-    // Glifos para Menú Lateral y Cabecera (Segoe Fluent Icons)
-    public const string Carrito = "\uE7BF";             // ShoppingCart
-    public const string Tienda = "\uE719";              // Shop
-    public const string GraficoBarras = "\uE9D2";       // BarChart / Reportes
-    public const string Folios = "\uE8FD";              // BulletedList / Folios
-    public const string Paquete = "\uE7B8";             // Package / Productos / Compras
-    public const string GrupoUsuarios = "\uE716";       // People / Clientes
-    public const string Usuario = "\uE77B";             // Contact / Usuario
-    public const string Configuracion = "\uE713";       // Settings
-    public const string Salir = "\uE7E8";               // PowerButton / Salir
-    public const string Pausa = "\uE769";               // Pause / En Espera
-    public const string Categorias = "\uE8A9";          // ViewAll / Categorías
-    public const string Imprimir = "\uE749";            // Print / Imprimir
-    public const string Etiqueta = "\uE8EC";            // Tag / Precio
+    // Acciones CRUD y Pestañas (Material Icons)
+    public const string Editar = "\uE3C9";              // edit
+    public const string Eliminar = "\uE872";            // delete
+    public const string Guardar = "\uE161";             // save
+    public const string Cancelar = "\uE5CD";            // close
+    public const string Informacion = "\uE88E";         // info
+    public const string Permisos = "\uE9E0";            // shield
+    public const string OjoAbierto = "\uE8F4";          // visibility
+    public const string OjoCerrado = "\uE8F5";          // visibility_off
+
+    // Glifos para Menú Lateral y Cabecera (Material Icons)
+    public const string Carrito = "\uE8CC";             // shopping_cart
+    public const string Tienda = "\uE8D1";              // store
+    public const string GraficoBarras = "\uE26B";       // bar_chart
+    public const string Folios = "\uE0EE";              // list_alt
+    public const string Paquete = "\uE1A1";             // inventory_2
+    public const string GrupoUsuarios = "\uE7EF";       // group
+    public const string Usuario = "\uE7FD";             // person
+    public const string Configuracion = "\uE8B8";       // settings
+    public const string Salir = "\uE8AC";               // power_settings_new
+    public const string Pausa = "\uE036";               // pause_circle_outline
+    public const string Categorias = "\uE9B0";          // grid_view
+    public const string Imprimir = "\uE8AD";            // print
+    public const string Etiqueta = "\uF05B";            // sell
 
     public const string Sol = "☀️";
     public const string Luna = "🌙";

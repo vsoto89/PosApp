@@ -244,7 +244,7 @@ public partial class MainShellPage : ContentPage
         if (sender is Border border && border.Content is HorizontalStackLayout stack)
         {
             var labels = stack.Children.OfType<Label>().ToList();
-            var iconoLabel = labels.FirstOrDefault(l => l.FontFamily == "Segoe Fluent Icons");
+            var iconoLabel = labels.FirstOrDefault(l => l.FontFamily == "MaterialIcons");
             if (iconoLabel is not null && !string.IsNullOrWhiteSpace(iconoLabel.Text))
             {
                 LblIconoVista.Text = iconoLabel.Text;
@@ -296,7 +296,7 @@ public partial class MainShellPage : ContentPage
                 {
                     var iconoLabel = stack.Children
                         .OfType<Label>()
-                        .FirstOrDefault(l => l.FontFamily == "Segoe Fluent Icons");
+                        .FirstOrDefault(l => l.FontFamily == "MaterialIcons");
 
                     if (iconoLabel is not null && !string.IsNullOrWhiteSpace(iconoLabel.Text))
                     {

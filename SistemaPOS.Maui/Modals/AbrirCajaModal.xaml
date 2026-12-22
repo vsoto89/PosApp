@@ -81,7 +81,7 @@
 
             <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                 <Label Text="{x:Static helpers:IconosPos.Reloj}"
-                       FontFamily="Segoe Fluent Icons"
+                       FontFamily="MaterialIcons"
                        FontSize="14"
                        TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
                        VerticalOptions="Center" />
@@ -112,7 +112,7 @@
                      Clicked="OnIniciarTurnoClicked">
               <Button.ImageSource>
                      <FontImageSource Glyph="{x:Static helpers:IconosPos.Check}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    Size="15"
                                    Color="White" />
               </Button.ImageSource>

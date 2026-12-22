@@ -244,7 +244,7 @@ public partial class VentaPage : ContentPage
             var iconLabel = new Label
             {
                 Text = prod.EsPesable ? IconosPos.Balanza : IconosPos.Paquete,
-                FontFamily = "Segoe Fluent Icons",
+                FontFamily = "MaterialIcons",
                 FontSize = 36,
                 HorizontalOptions = LayoutOptions.Center,
                 HeightRequest = 100,

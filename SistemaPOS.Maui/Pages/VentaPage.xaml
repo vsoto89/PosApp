@@ -41,7 +41,7 @@
 
                     <Label Grid.Column="2"
                            Text="{x:Static helpers:IconosPos.Usuario}"
-                           FontFamily="Segoe Fluent Icons"
+                           FontFamily="MaterialIcons"
                            FontSize="14"
                            TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
                            Margin="4,0,0,0"
@@ -71,7 +71,7 @@
                             Clicked="OnTicketsClicked">
                         <Button.ImageSource>
                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Ticket}"
-                                             FontFamily="Segoe Fluent Icons"
+                                             FontFamily="MaterialIcons"
                                              Size="14"
                                              Color="White" />
                         </Button.ImageSource>
@@ -93,7 +93,7 @@
                             Clicked="OnVentasEnEsperaClicked">
                         <Button.ImageSource>
                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Pausa}"
-                                             FontFamily="Segoe Fluent Icons"
+                                             FontFamily="MaterialIcons"
                                              Size="14"
                                              Color="{AppThemeBinding Light=#B45309, Dark=#FCD34D}" />
                         </Button.ImageSource>
@@ -115,7 +115,7 @@
                             Clicked="OnEnfocarCarritoClicked">
                         <Button.ImageSource>
                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
-                                             FontFamily="Segoe Fluent Icons"
+                                             FontFamily="MaterialIcons"
                                              Size="14"
                                              Color="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
                         </Button.ImageSource>
@@ -126,7 +126,7 @@
                 <VerticalStackLayout Grid.Row="1" Spacing="6">
                     <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                         <Label Text="{x:Static helpers:IconosPos.Categorias}"
-                               FontFamily="Segoe Fluent Icons"
+                               FontFamily="MaterialIcons"
                                FontSize="12"
                                VerticalOptions="Center"
                                TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
@@ -161,7 +161,7 @@
                     <Grid RowDefinitions="Auto,*" RowSpacing="10">
                         <HorizontalStackLayout Grid.Row="0" Spacing="6" VerticalOptions="Center">
                             <Label Text="{x:Static helpers:IconosPos.Paquete}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="13"
                                    VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoOscuro}}" />
@@ -200,7 +200,7 @@
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                         <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
                             <Label Text="{x:Static helpers:IconosPos.Carrito}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="16"
                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
                                    VerticalOptions="Center" />
@@ -236,7 +236,7 @@
                                 Clicked="OnLimpiarCarritoClicked">
                             <Button.ImageSource>
                                 <FontImageSource Glyph="{x:Static helpers:IconosPos.Eliminar}"
-                                                 FontFamily="Segoe Fluent Icons"
+                                                 FontFamily="MaterialIcons"
                                                  Size="12"
                                                  Color="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}" />
                             </Button.ImageSource>
@@ -250,7 +250,7 @@
                                              HorizontalOptions="Center"
                                              Spacing="8">
                             <Label Text="{x:Static helpers:IconosPos.Carrito}"
-                                   FontFamily="Segoe Fluent Icons"
+                                   FontFamily="MaterialIcons"
                                    FontSize="44"
                                    TextColor="{AppThemeBinding Light=#93C5FD, Dark=#60A5FA}"
                                    HorizontalOptions="Center" />
@@ -331,7 +331,7 @@
                                 Clicked="OnGenerarTicketClicked">
                             <Button.ImageSource>
                                 <FontImageSource Glyph="{x:Static helpers:IconosPos.Dinero}"
-                                                 FontFamily="Segoe Fluent Icons"
+                                                 FontFamily="MaterialIcons"
                                                  Size="15"
                                                  Color="White" />
                             </Button.ImageSource>
@@ -350,7 +350,7 @@
                                 Clicked="OnVistaPreviaClicked">
                             <Button.ImageSource>
                                 <FontImageSource Glyph="{x:Static helpers:IconosPos.Imprimir}"
-                                                 FontFamily="Segoe Fluent Icons"
+                                                 FontFamily="MaterialIcons"
                                                  Size="14"
                                                  Color="{AppThemeBinding Light=#1E293B, Dark={StaticResource TextoOscuro}}" />
                             </Button.ImageSource>
@@ -367,7 +367,7 @@
                                 Clicked="OnReservarPedidoClicked">
                             <Button.ImageSource>
                                 <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
-                                                 FontFamily="Segoe Fluent Icons"
+                                                 FontFamily="MaterialIcons"
                                                  Size="14"
                                                  Color="White" />
                             </Button.ImageSource>
@@ -385,27 +385,27 @@
                 Padding="16,0">
             <HorizontalStackLayout Spacing="18" VerticalOptions="Center">
                 <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                     <Label Text="F4 Agregar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </HorizontalStackLayout>
                 <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
                 <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Buscar}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="{x:Static helpers:IconosPos.Buscar}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                     <Label Text="F2 Buscar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </HorizontalStackLayout>
                 <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
                 <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Eliminar}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="{x:Static helpers:IconosPos.Eliminar}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                     <Label Text="F3 Eliminar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </HorizontalStackLayout>
                 <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
                 <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Etiqueta}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="{x:Static helpers:IconosPos.Etiqueta}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                     <Label Text="F5 Precio" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </HorizontalStackLayout>
                 <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
                 <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Actualizar}" FontFamily="Segoe Fluent Icons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label Text="{x:Static helpers:IconosPos.Actualizar}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                     <Label Text="F6 Limpiar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </HorizontalStackLayout>
             </HorizontalStackLayout>

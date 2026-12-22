@@ -1,5 +1,6 @@
 using Microsoft.Maui.Storage;
 using SistemaPOS.Core.Services;
+using SistemaPOS.Maui.Helpers;
 
 namespace SistemaPOS.Maui.Pages;
 
@@ -12,15 +13,79 @@ public partial class LoginPage : ContentPage
     private const string PrefRutaBanner = "pos_login_banner_path";
     private const string BannerPorDefecto = "login_banner.png";
 
-    private const string IconoOjoAbierto = "\uE7B3";
-    private const string IconoOjoCerrado = "\uED1A";
+    private const string IconoOjoAbierto = IconosPos.OjoAbierto;
+    private const string IconoOjoCerrado = IconosPos.OjoCerrado;
 
     private bool _autenticando;
+    private bool? _esModoAngosto;
 
     public LoginPage()
     {
         InitializeComponent();
         CargarPreferenciasIniciales();
+    }
+
+    private void OnLoginSizeChanged(object? sender, EventArgs e)
+    {
+        if (GridPrincipal.Width <= 0)
+            return;
+
+        bool angosto = GridPrincipal.Width < 720;
+        if (_esModoAngosto == angosto)
+            return;
+
+        _esModoAngosto = angosto;
+
+        if (angosto)
+        {
+            GridPrincipal.ColumnDefinitions = [new ColumnDefinition(GridLength.Star)];
+            GridPrincipal.RowDefinitions =
+            [
+                new RowDefinition(GridLength.Auto),
+                new RowDefinition(GridLength.Star)
+            ];
+
+            Grid.SetColumn(PanelBanner, 0);
+            Grid.SetRow(PanelBanner, 0);
+            PanelBanner.HeightRequest = 136;
+
+            StackBannerContenido.Padding = new Thickness(20, 14);
+            StackBannerContenido.Spacing = 6;
+            LblBannerTitulo.FontSize = 24;
+            LineaBanner.WidthRequest = 110;
+            LblBannerSubtitulo.FontSize = 13;
+
+            Grid.SetColumn(ScrollFormulario, 0);
+            Grid.SetRow(ScrollFormulario, 1);
+            PanelFormulario.Padding = new Thickness(24, 18, 24, 28);
+            PanelFormulario.MinimumHeightRequest = 0;
+            LblTituloBienvenida.FontSize = 26;
+        }
+        else
+        {
+            GridPrincipal.ColumnDefinitions =
+            [
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(new GridLength(1.15, GridUnitType.Star))
+            ];
+            GridPrincipal.RowDefinitions = [new RowDefinition(GridLength.Star)];
+
+            Grid.SetColumn(PanelBanner, 0);
+            Grid.SetRow(PanelBanner, 0);
+            PanelBanner.HeightRequest = -1;
+
+            StackBannerContenido.Padding = new Thickness(48);
+            StackBannerContenido.Spacing = 16;
+            LblBannerTitulo.FontSize = 36;
+            LineaBanner.WidthRequest = 160;
+            LblBannerSubtitulo.FontSize = 17;
+
+            Grid.SetColumn(ScrollFormulario, 1);
+            Grid.SetRow(ScrollFormulario, 0);
+            PanelFormulario.Padding = new Thickness(48, 28, 48, 48);
+            PanelFormulario.MinimumHeightRequest = 520;
+            LblTituloBienvenida.FontSize = 34;
+        }
     }
 
     protected override void OnAppearing()
