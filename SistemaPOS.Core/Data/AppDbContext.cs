@@ -13,6 +13,8 @@ namespace SistemaPOS.Core.Data
         public DbSet<CajaTurno> CajaTurnos { get; set; } = null!;
         public DbSet<Usuario> Usuarios => Set<Usuario>();
         public DbSet<Producto> Productos => Set<Producto>();
+        public DbSet<Venta> Ventas => Set<Venta>();
+        public DbSet<VentaDetalle> VentaDetalles => Set<VentaDetalle>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -36,6 +38,24 @@ namespace SistemaPOS.Core.Data
                 entity.Property(u => u.NombreCompleto).HasMaxLength(100).IsRequired();
                 entity.Property(u => u.Rol).HasMaxLength(50).IsRequired();
                 entity.Property(u => u.PermisosVistas).HasMaxLength(500);
+            });
+
+            modelBuilder.Entity<Venta>(entity =>
+            {
+                entity.HasIndex(v => v.Estado)
+                      .HasDatabaseName("idx_ventas_estado");
+
+                entity.HasIndex(v => v.NroTicket)
+                      .HasDatabaseName("idx_ventas_nroticket");
+
+                entity.HasIndex(v => v.CajaTurnoID)
+                      .HasDatabaseName("idx_ventas_cajaturno");
+            });
+
+            modelBuilder.Entity<VentaDetalle>(entity =>
+            {
+                entity.HasIndex(d => d.VentaID)
+                      .HasDatabaseName("idx_ventadetalles_ventaid");
             });
         }
     }

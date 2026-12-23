@@ -14,6 +14,7 @@ public partial class CajaPage : ContentPage
     private bool _cargandoEstado;
 
     private CajaTurno? _turnoActual;
+    private TicketPendienteVm? _ticketSeleccionado;
     private string _tipoDocSeleccionado = "Boleta Electrónica";
     private string _medioPagoSeleccionado = "Efectivo";
     private int _totalCobrarActual = 0;
@@ -85,6 +86,10 @@ public partial class CajaPage : ContentPage
             _turnoActual = await cajaService.ObtenerTurnoAbiertoAsync(usuario);
             LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
             ActualizarEstadoCajaUI();
+            if (_turnoActual is not null)
+            {
+                await CargarTicketsPendientesAsync();
+            }
 
             var turnosExpirados = await cajaService.ObtenerTurnosExpiradosDeOtrosAsync(usuario);
             if (turnosExpirados.Count > 0)
@@ -580,5 +585,207 @@ public partial class CajaPage : ContentPage
         int pagaCon = MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
         int vuelto = pagaCon > _totalCobrarActual ? pagaCon - _totalCobrarActual : 0;
         LblVuelto.Text = MonedaHelper.Formatear(vuelto, conSigno: true);
+    }
+
+    private async Task CargarTicketsPendientesAsync()
+    {
+        if (_services is null)
+            return;
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+            string filtro = (TxtBuscarTicket.Text ?? string.Empty).Trim();
+
+            var tickets = await ventaService.ObtenerTicketsPendientesAsync(filtro);
+            var lista = tickets.Select(v => new TicketPendienteVm(v)).ToList();
+
+            LstTicketsPendientes.ItemsSource = lista;
+            LblTotalResultados.Text = $"{lista.Count} ticket(s) encontrado(s)";
+            LblUltimaActualizacion.Text = $"Última actualización: {DateTime.Now:HH:mm:ss}";
+
+            if (_ticketSeleccionado is not null)
+            {
+                var actualizado = lista.FirstOrDefault(t => t.VentaID == _ticketSeleccionado.VentaID);
+                if (actualizado is not null)
+                {
+                    LstTicketsPendientes.SelectedItem = actualizado;
+                }
+                else
+                {
+                    LimpiarSeleccionTicket();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudieron cargar los tickets pendientes:\n{ex.Message}", "Aceptar");
+        }
+    }
+
+    private void LimpiarSeleccionTicket()
+    {
+        _ticketSeleccionado = null;
+        LstTicketsPendientes.SelectedItem = null;
+        LstDetalleTicket.ItemsSource = null;
+        _totalCobrarActual = 0;
+        LblTotalCobrar.Text = MonedaHelper.Formatear(0, conSigno: true);
+        BtnCobrarTicket.IsEnabled = false;
+        BtnAnularTicket.IsEnabled = false;
+        RecalcularVuelto();
+    }
+
+    private async void OnBuscarTicketChanged(object? sender, EventArgs e)
+    {
+        await CargarTicketsPendientesAsync();
+    }
+
+    private async void OnRecargarTicketsClicked(object? sender, EventArgs e)
+    {
+        await CargarTicketsPendientesAsync();
+    }
+
+    private async void OnLimpiarBusquedaTicketsClicked(object? sender, EventArgs e)
+    {
+        TxtBuscarTicket.Text = string.Empty;
+        LimpiarSeleccionTicket();
+        await CargarTicketsPendientesAsync();
+    }
+
+    private async void OnTicketSeleccionadoChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not TicketPendienteVm ticket || _services is null)
+        {
+            LimpiarSeleccionTicket();
+            return;
+        }
+
+        _ticketSeleccionado = ticket;
+        _totalCobrarActual = ticket.Total;
+        LblTotalCobrar.Text = ticket.TotalFormateado;
+        BtnCobrarTicket.IsEnabled = _turnoActual is not null;
+        BtnAnularTicket.IsEnabled = true;
+        RecalcularVuelto();
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+            var detalles = await ventaService.ObtenerDetallesAsync(ticket.VentaID);
+            LstDetalleTicket.ItemsSource = detalles.Select(d => new DetalleTicketVm(d)).ToList();
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error", $"No se pudo cargar el detalle del ticket:\n{ex.Message}", "Aceptar");
+        }
+    }
+
+    private async void OnCobrarTicketClicked(object? sender, EventArgs e)
+    {
+        if (_ticketSeleccionado is null || _turnoActual is null || _services is null)
+            return;
+
+        if (_medioPagoSeleccionado.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase))
+        {
+            await DisplayAlertAsync("Pago Múltiple", "El modal de desglose de pago múltiple se conectará en el siguiente paso. Selecciona un medio de pago directo para cobrar.", "Entendido");
+            return;
+        }
+
+        int pagaCon = MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
+        if (_medioPagoSeleccionado.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase) &&
+            pagaCon > 0 && pagaCon < _ticketSeleccionado.Total)
+        {
+            await DisplayAlertAsync("Monto insuficiente", "El monto ingresado en 'Paga con' es menor al total a cobrar.", "Aceptar");
+            return;
+        }
+
+        int tipoDoc = _tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase) ? 33 : 39;
+
+        BtnCobrarTicket.IsEnabled = false;
+        BtnAnularTicket.IsEnabled = false;
+        try
+        {
+            using var scope = _services.CreateScope();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+            var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+
+            var emitida = await ventaService.CobrarTicketAsync(
+                _ticketSeleccionado.VentaID,
+                _turnoActual.CajaTurnoID,
+                tipoDoc,
+                _medioPagoSeleccionado,
+                pagaCon);
+
+            _turnoActual = await cajaService.ObtenerTurnoAbiertoAsync(ObtenerUsuarioActual());
+
+            TxtPagaCon.Text = string.Empty;
+            LimpiarSeleccionTicket();
+            await CargarTicketsPendientesAsync();
+
+            await MostrarAlertaAsync(
+                "Cobro registrado",
+                $"{emitida.Documento} N° {emitida.NroDTE}\nMedio: {emitida.MedioPago}\nTotal: {MonedaHelper.Formatear(emitida.Total, conSigno: true)}\nVuelto: {MonedaHelper.Formatear(emitida.Vuelto, conSigno: true)}");
+        }
+        catch (Exception ex)
+        {
+            await MostrarAlertaAsync("Error al cobrar", ex.Message);
+            BtnCobrarTicket.IsEnabled = _ticketSeleccionado is not null && _turnoActual is not null;
+            BtnAnularTicket.IsEnabled = _ticketSeleccionado is not null;
+        }
+    }
+
+    private async void OnAnularTicketClicked(object? sender, EventArgs e)
+    {
+        if (_ticketSeleccionado is null || _services is null)
+            return;
+
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        bool confirmar = await paginaActiva.DisplayAlertAsync(
+            "Anular Ticket",
+            $"¿Seguro que deseas anular el Ticket {_ticketSeleccionado.NroTicketTexto}?\nEl stock de los productos será devuelto al inventario.",
+            "Sí, anular",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+            await ventaService.AnularTicketPendienteAsync(_ticketSeleccionado.VentaID);
+
+            LimpiarSeleccionTicket();
+            await CargarTicketsPendientesAsync();
+            await MostrarAlertaAsync("Ticket Anulado", "El ticket fue anulado y el stock fue devuelto al inventario.");
+        }
+        catch (Exception ex)
+        {
+            await MostrarAlertaAsync("Error al anular", ex.Message);
+        }
+    }
+
+    private Task MostrarAlertaAsync(string titulo, string mensaje)
+    {
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        return paginaActiva.DisplayAlertAsync(titulo, mensaje, "Aceptar");
+    }
+
+    private sealed class TicketPendienteVm(Venta v)
+    {
+        public int VentaID => v.VentaID;
+        public int Total => v.Total;
+        public string NroTicketTexto => $"#{v.NroTicket:D6}";
+        public string ClienteTexto => v.ClienteNombre;
+        public string SubtituloTexto => $"{v.FechaTicket:HH:mm}  •  {v.Vendedor}";
+        public string TotalFormateado => MonedaHelper.Formatear(v.Total, conSigno: true);
+    }
+
+    private sealed class DetalleTicketVm(VentaDetalle d)
+    {
+        public string NombreProducto => d.NombreProducto;
+        public string CantidadTexto => d.Unidad == "gr" ? $"{d.Cantidad}g" : $"{d.Cantidad}x";
+        public string SubTotalFormateado => MonedaHelper.Formatear(d.SubTotal, conSigno: true);
     }
 }

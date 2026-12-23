@@ -22,7 +22,7 @@
 
                 <!-- 1. BUSCADOR + VENDEDOR + ACCIONES SUPERIORES -->
                 <Grid Grid.Row="0"
-                      ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto"
+                      ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto"
                       ColumnSpacing="8"
                       VerticalOptions="Center">
 
@@ -96,28 +96,6 @@
                                              FontFamily="MaterialIcons"
                                              Size="14"
                                              Color="{AppThemeBinding Light=#B45309, Dark=#FCD34D}" />
-                        </Button.ImageSource>
-                    </Button>
-
-                    <Button x:Name="BtnVentaActualTop"
-                            Grid.Column="6"
-                            Text="Venta Actual"
-                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                            TextColor="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}"
-                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
-                            BorderWidth="1"
-                            FontAttributes="Bold"
-                            FontSize="12"
-                            HeightRequest="38"
-                            Padding="14,0"
-                            CornerRadius="10"
-                            VerticalOptions="Center"
-                            Clicked="OnEnfocarCarritoClicked">
-                        <Button.ImageSource>
-                            <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
-                                             FontFamily="MaterialIcons"
-                                             Size="14"
-                                             Color="{AppThemeBinding Light={StaticResource TituloAcentoClaro}, Dark={StaticResource TituloAcentoOscuro}}" />
                         </Button.ImageSource>
                     </Button>
                 </Grid>

@@ -3,6 +3,7 @@ using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
 using SistemaPOS.Core.Services;
 using SistemaPOS.Maui.Helpers;
+using SistemaPOS.Maui.Modals;
 
 namespace SistemaPOS.Maui.Pages;
 
@@ -81,6 +82,7 @@ public partial class VentaPage : ContentPage
                 categoria: _categoriaActiva,
                 familia: _subFamiliaActiva);
 
+            CargarVendedores();
             RenderizarCategorias();
             RenderizarSubFamilias();
             RenderizarProductos();
@@ -97,18 +99,59 @@ public partial class VentaPage : ContentPage
 
     private void CargarVendedores()
     {
+        string? seleccionPrevia = PkrVendedor.SelectedItem?.ToString();
         var vendedores = new List<string>();
-        if (!string.IsNullOrWhiteSpace(_usuarioActual?.NombreCompleto))
-            vendedores.Add(_usuarioActual.NombreCompleto);
+        var vistos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        if (vendedores.Count == 0 && !string.IsNullOrWhiteSpace(_usuarioActual?.NombreUsuario))
-            vendedores.Add(_usuarioActual.NombreUsuario);
+        void AgregarSiNoExiste(string? nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre))
+                return;
+
+            string limpio = nombre.Trim();
+            if (vistos.Add(limpio))
+                vendedores.Add(limpio);
+        }
+
+        string? actual = !string.IsNullOrWhiteSpace(_usuarioActual?.NombreCompleto)
+            ? _usuarioActual.NombreCompleto
+            : _usuarioActual?.NombreUsuario;
+        AgregarSiNoExiste(actual);
+
+        if (_services is not null)
+        {
+            try
+            {
+                using var scope = _services.CreateScope();
+                var usuarioService = scope.ServiceProvider.GetRequiredService<UsuarioService>();
+                var activos = usuarioService.ObtenerUsuarios(estado: "Activos");
+
+                foreach (var u in activos)
+                {
+                    if (string.Equals(u.Rol?.Trim(), "Vendedor", StringComparison.OrdinalIgnoreCase))
+                    {
+                        string nombre = !string.IsNullOrWhiteSpace(u.NombreCompleto)
+                            ? u.NombreCompleto
+                            : u.NombreUsuario;
+                        AgregarSiNoExiste(nombre);
+                    }
+                }
+            }
+            catch
+            {
+                // Mantener al menos el usuario en sesión si falla la consulta
+            }
+        }
 
         if (vendedores.Count == 0)
             vendedores.Add("Caja");
 
         PkrVendedor.ItemsSource = vendedores;
-        PkrVendedor.SelectedIndex = 0;
+
+        int idx = !string.IsNullOrWhiteSpace(seleccionPrevia)
+            ? vendedores.FindIndex(v => string.Equals(v, seleccionPrevia, StringComparison.OrdinalIgnoreCase))
+            : -1;
+        PkrVendedor.SelectedIndex = idx >= 0 ? idx : 0;
     }
 
     private void RenderizarCategorias()
@@ -266,10 +309,10 @@ public partial class VentaPage : ContentPage
         };
         lblNombre.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
 
-        int precioUnitario = (int)Math.Round(prod.PrecioVenta, MidpointRounding.AwayFromZero);
+        decimal precioVisible = prod.EsPesable ? prod.PrecioVenta * 1000m : prod.PrecioVenta;
         string textoPrecio = prod.EsPesable
-            ? $"{MonedaHelper.Formatear(precioUnitario, conSigno: true)}/Kg"
-            : MonedaHelper.Formatear(precioUnitario, conSigno: true);
+            ? $"{MonedaHelper.Formatear(precioVisible, conSigno: true)}/Kg"
+            : MonedaHelper.Formatear(precioVisible, conSigno: true);
 
         var lblPrecio = new Label
         {
@@ -308,6 +351,14 @@ public partial class VentaPage : ContentPage
 
         btnAgregar.Clicked += (_, _) => AgregarProductoAlCarrito(prod, prod.EsPesable ? 250 : 1);
 
+        if (prod.Stock > 0)
+        {
+            var tapTarjeta = new TapGestureRecognizer();
+            tapTarjeta.Tapped += async (_, _) => await AbrirModalCantidadAsync(prod);
+            tarjeta.GestureRecognizers.Add(tapTarjeta);
+            vistaVisualProducto.GestureRecognizers.Add(tapTarjeta);
+        }
+
         stack.Children.Add(vistaVisualProducto);
         stack.Children.Add(lblNombre);
         stack.Children.Add(lblPrecio);
@@ -328,12 +379,61 @@ public partial class VentaPage : ContentPage
         }
     }
 
+    private async Task AbrirModalAsync(Page modal)
+    {
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        await paginaActiva.Navigation.PushModalAsync(modal);
+    }
+
+    private async Task AbrirModalCantidadAsync(Producto prod)
+    {
+        if (prod.Stock <= 0)
+            return;
+
+        var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
+        int inicial = existente?.Cantidad ?? (prod.EsPesable ? 250 : 1);
+
+        var modal = new CantidadModal(prod, inicial);
+        await AbrirModalAsync(modal);
+        int? resultado = await modal.EsperarResultadoAsync();
+
+        if (resultado is > 0)
+        {
+            EstablecerCantidadEnCarrito(prod, resultado.Value);
+        }
+    }
+
+    private void EstablecerCantidadEnCarrito(Producto prod, int cantidad)
+    {
+        if (cantidad <= 0 || prod.Stock <= 0)
+            return;
+
+        int cantidadFinal = Math.Min(prod.Stock, cantidad);
+        var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
+        if (existente is not null)
+        {
+            existente.Cantidad = cantidadFinal;
+        }
+        else
+        {
+            _carrito.Add(new CarritoItem
+            {
+                ProductoId = prod.ProductoID,
+                Nombre = prod.Nombre,
+                PrecioUnitario = prod.PrecioVenta,
+                Cantidad = cantidadFinal,
+                EsPesable = prod.EsPesable
+            });
+        }
+
+        ActualizarCarritoUI();
+    }
+
     private void AgregarProductoAlCarrito(Producto prod, int cantidad)
     {
         if (cantidad <= 0 || prod.Stock <= 0)
             return;
 
-        int precioUnitario = (int)Math.Round(prod.PrecioVenta, MidpointRounding.AwayFromZero);
         var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
         if (existente is not null)
         {
@@ -345,7 +445,7 @@ public partial class VentaPage : ContentPage
             {
                 ProductoId = prod.ProductoID,
                 Nombre = prod.Nombre,
-                PrecioUnitario = precioUnitario,
+                PrecioUnitario = prod.PrecioVenta,
                 Cantidad = Math.Min(prod.Stock, cantidad),
                 EsPesable = prod.EsPesable
             });
@@ -370,9 +470,7 @@ public partial class VentaPage : ContentPage
         {
             totalUnidades += item.Cantidad;
             int paso = item.EsPesable ? 50 : 1;
-            int subtotalItem = item.EsPesable
-                ? (int)Math.Round((item.PrecioUnitario * item.Cantidad) / 1000.0, MidpointRounding.AwayFromZero)
-                : item.PrecioUnitario * item.Cantidad;
+            int subtotalItem = (int)Math.Round(item.PrecioUnitario * item.Cantidad, MidpointRounding.AwayFromZero);
 
             subtotal += subtotalItem;
 
@@ -437,6 +535,15 @@ public partial class VentaPage : ContentPage
                 MinimumWidthRequest = 26
             };
             lblCant.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            var tapCant = new TapGestureRecognizer();
+            tapCant.Tapped += async (_, _) =>
+            {
+                var prodDb = _productos.FirstOrDefault(p => p.ProductoID == item.ProductoId);
+                if (prodDb is not null)
+                    await AbrirModalCantidadAsync(prodDb);
+            };
+            lblCant.GestureRecognizers.Add(tapCant);
+            lblNombre.GestureRecognizers.Add(tapCant);
 
             var btnMas = new Button
             {
@@ -464,6 +571,8 @@ public partial class VentaPage : ContentPage
                 VerticalOptions = LayoutOptions.Center
             };
             lblSub.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            fila.GestureRecognizers.Add(tapCant);
+            lblSub.GestureRecognizers.Add(tapCant);
 
             grid.SetColumn(lblNombre, 0);
             grid.SetColumn(btnMenos, 1);
@@ -523,9 +632,6 @@ public partial class VentaPage : ContentPage
     private async void OnVentasEnEsperaClicked(object? sender, EventArgs e) =>
         await DisplayAlertAsync("Ventas en Espera", "Pausa y recuperación de ventas en espera pendiente de conectar.", "Entendido");
 
-    private void OnEnfocarCarritoClicked(object? sender, EventArgs e) =>
-        ScrollCarritoItems.ScrollToAsync(0, 0, true);
-
     private void OnLimpiarCarritoClicked(object? sender, EventArgs e)
     {
         _carrito.Clear();
@@ -540,7 +646,51 @@ public partial class VentaPage : ContentPage
             return;
         }
 
-        await DisplayAlertAsync("Generar Ticket", $"Ticket listo con {_carrito.Count} ítem(s) en total {LblTotal.Text}.", "Aceptar");
+        if (_services is null)
+        {
+            await DisplayAlertAsync("Error", "No se pudo resolver el contenedor de servicios.", "Aceptar");
+            return;
+        }
+
+        string vendedor = PkrVendedor.SelectedItem?.ToString()
+            ?? _usuarioActual?.NombreCompleto
+            ?? _usuarioActual?.NombreUsuario
+            ?? "Vendedor";
+        string usuarioOperador = _usuarioActual?.NombreUsuario ?? vendedor;
+
+        var items = _carrito.Select(c => new ItemCarritoVenta
+        {
+            ProductoID = c.ProductoId,
+            Nombre = c.Nombre,
+            Cantidad = c.Cantidad,
+            PrecioUnitario = c.PrecioUnitario,
+            EsPesable = c.EsPesable
+        }).ToList();
+
+        BtnGenerarTicket.IsEnabled = false;
+        try
+        {
+            using var scope = _services.CreateScope();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+            var venta = await ventaService.GenerarTicketAsync(
+                items,
+                vendedor,
+                usuarioOperador);
+
+            _carrito.Clear();
+            ActualizarCarritoUI();
+            await CargarCatalogoAsync();
+
+            await AbrirModalAsync(new PreVentaModal(venta));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error al generar ticket", ex.Message, "Aceptar");
+        }
+        finally
+        {
+            BtnGenerarTicket.IsEnabled = true;
+        }
     }
 
     private async void OnVistaPreviaClicked(object? sender, EventArgs e) =>
@@ -561,7 +711,7 @@ public partial class VentaPage : ContentPage
     {
         public int ProductoId { get; set; }
         public string Nombre { get; set; } = string.Empty;
-        public int PrecioUnitario { get; set; }
+        public decimal PrecioUnitario { get; set; }
         public int Cantidad { get; set; }
         public bool EsPesable { get; set; }
     }

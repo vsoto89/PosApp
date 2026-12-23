@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.PreVentaModal"
+             BackgroundColor="#990F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border WidthRequest="420"
+            MaximumWidthRequest="430"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 16"
+            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardOscuro}}"
+            Padding="20,18">
+
+        <VerticalStackLayout Spacing="14">
+
+            <!-- Cabecera de éxito -->
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        WidthRequest="42"
+                        HeightRequest="42"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 21"
+                        BackgroundColor="{AppThemeBinding Light=#DCFCE7, Dark=#14532D}">
+                    <Label Text="{x:Static helpers:IconosPos.Check}"
+                           FontFamily="MaterialIcons"
+                           FontSize="22"
+                           TextColor="#10B981"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="PRE-VENTA REGISTRADA"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                    <Label Text="Ticket generado correctamente para pago en caja"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </VerticalStackLayout>
+
+                <Button Grid.Column="2"
+                        Text="{x:Static helpers:IconosPos.Cancelar}"
+                        FontFamily="MaterialIcons"
+                        FontSize="16"
+                        WidthRequest="32"
+                        HeightRequest="32"
+                        Padding="0"
+                        CornerRadius="8"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                        VerticalOptions="Start"
+                        Clicked="OnEntendidoClicked" />
+            </Grid>
+
+            <!-- Caja destacada del N° de Ticket -->
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light=#BBF7D0, Dark=#166534}"
+                    BackgroundColor="{AppThemeBinding Light=#F0FDF4, Dark=#052E16}"
+                    Padding="16,14">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <Label Grid.Column="0"
+                           Text="{x:Static helpers:IconosPos.Ticket}"
+                           FontFamily="MaterialIcons"
+                           FontSize="32"
+                           TextColor="#10B981"
+                           VerticalOptions="Center" />
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label Text="Ticket de atención"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light=#15803D, Dark=#86EFAC}" />
+                        <Label x:Name="LblNumeroTicket"
+                               Text="#000001"
+                               FontSize="26"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#166534, Dark=#4ADE80}" />
+                    </VerticalStackLayout>
+                </Grid>
+            </Border>
+
+            <!-- Resumen -->
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                    Padding="14,12">
+                <Grid RowDefinitions="Auto,Auto,Auto"
+                      ColumnDefinitions="*,Auto"
+                      RowSpacing="8">
+                    <Label Grid.Row="0" Grid.Column="0"
+                           Text="Vendedor:"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label x:Name="LblVendedor"
+                           Grid.Row="0" Grid.Column="1"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+
+                    <Label Grid.Row="1" Grid.Column="0"
+                           Text="Cliente:"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label x:Name="LblCliente"
+                           Grid.Row="1" Grid.Column="1"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+
+                    <Label Grid.Row="2" Grid.Column="0"
+                           Text="Total a pagar en Caja:"
+                           FontSize="13"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label x:Name="LblTotalPagar"
+                           Grid.Row="2" Grid.Column="1"
+                           FontSize="15"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                </Grid>
+            </Border>
+
+            <!-- Aviso -->
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Stroke="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
+                    BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                    Padding="12,10">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Label Grid.Column="0"
+                           Text="{x:Static helpers:IconosPos.Informacion}"
+                           FontFamily="MaterialIcons"
+                           FontSize="18"
+                           TextColor="#2563EB"
+                           VerticalOptions="Center" />
+                    <Label x:Name="LblInstruccion"
+                           Grid.Column="1"
+                           FontSize="12"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1E40AF, Dark=#93C5FD}"
+                           VerticalOptions="Center" />
+                </Grid>
+            </Border>
+
+            <!-- Botones -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button Grid.Column="0"
+                        Text="REIMPRIMIR"
+                        HeightRequest="42"
+                        CornerRadius="10"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        BorderWidth="1"
+                        BorderColor="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                        BackgroundColor="{AppThemeBinding Light=White, Dark=#1E293B}"
+                        TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
+                        Clicked="OnReimprimirClicked">
+                    <Button.ImageSource>
+                        <FontImageSource Glyph="{x:Static helpers:IconosPos.Imprimir}"
+                                         FontFamily="MaterialIcons"
+                                         Size="15"
+                                         Color="#2563EB" />
+                    </Button.ImageSource>
+                </Button>
+
+                <Button Grid.Column="1"
+                        Text="ENTENDIDO"
+                        HeightRequest="42"
+                        CornerRadius="10"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        BackgroundColor="#10B981"
+                        TextColor="White"
+                        Clicked="OnEntendidoClicked">
+                    <Button.ImageSource>
+                        <FontImageSource Glyph="{x:Static helpers:IconosPos.Check}"
+                                         FontFamily="MaterialIcons"
+                                         Size="15"
+                                         Color="White" />
+                    </Button.ImageSource>
+                </Button>
+            </Grid>
+
+        </VerticalStackLayout>
+    </Border>
+</ContentPage>
