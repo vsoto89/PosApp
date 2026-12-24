@@ -298,19 +298,17 @@ public partial class UsuariosPage : ContentPage
 
         if (activar)
         {
-            LblIconoEditarGuardar.Text = IconosPos.Guardar;
-            LblTextoEditarGuardar.Text = "Guardar";
-            LblIconoEditarGuardar.TextColor = Colors.White;
-            LblTextoEditarGuardar.TextColor = Colors.White;
+            BtnEditarGuardar.Text = "Guardar";
+            BtnEditarGuardar.ImageSource = CrearIconoBoton(IconosPos.Guardar, Colors.White, Colors.White);
+            BtnEditarGuardar.TextColor = Colors.White;
             BtnEditarGuardar.BackgroundColor = Color.FromArgb("#10B981");
             BtnEditarGuardar.IsEnabled = true;
             BtnEditarGuardar.Opacity = 1;
 
-            LblIconoCancelarEliminar.Text = IconosPos.Cancelar;
-            LblTextoCancelarEliminar.Text = "Cancelar";
-            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
-            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
-            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
+            BtnCancelarEliminar.Text = "Cancelar";
+            BtnCancelarEliminar.ImageSource = CrearIconoBoton(IconosPos.Cancelar, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
             BtnCancelarEliminar.IsEnabled = true;
             BtnCancelarEliminar.Opacity = 1;
         }
@@ -319,19 +317,17 @@ public partial class UsuariosPage : ContentPage
             bool tieneSeleccion = _seleccionado is not null;
             bool puedeEliminar = tieneSeleccion && !protegerAdmin;
 
-            LblIconoEditarGuardar.Text = IconosPos.Editar;
-            LblTextoEditarGuardar.Text = "Editar";
-            LblIconoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
-            LblTextoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
-            BtnEditarGuardar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+            BtnEditarGuardar.Text = "Editar";
+            BtnEditarGuardar.ImageSource = CrearIconoBoton(IconosPos.Editar, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            BtnEditarGuardar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            BtnEditarGuardar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
             BtnEditarGuardar.IsEnabled = tieneSeleccion;
             BtnEditarGuardar.Opacity = tieneSeleccion ? 1 : 0.45;
 
-            LblIconoCancelarEliminar.Text = IconosPos.Eliminar;
-            LblTextoCancelarEliminar.Text = "Eliminar";
-            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
-            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
-            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
+            BtnCancelarEliminar.Text = "Eliminar";
+            BtnCancelarEliminar.ImageSource = CrearIconoBoton(IconosPos.Eliminar, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
             BtnCancelarEliminar.IsEnabled = puedeEliminar;
             BtnCancelarEliminar.Opacity = puedeEliminar ? 1 : 0.45;
         }
@@ -447,7 +443,19 @@ public partial class UsuariosPage : ContentPage
         MostrarDetalle(_seleccionado);
     }
 
-    private async void OnEditarGuardarClicked(object? sender, TappedEventArgs e)
+    private static FontImageSource CrearIconoBoton(string glyph, Color lightColor, Color darkColor)
+    {
+        bool esOscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+        return new FontImageSource
+        {
+            Glyph = glyph,
+            FontFamily = "MaterialIcons",
+            Size = 14,
+            Color = esOscuro ? darkColor : lightColor
+        };
+    }
+
+    private async void OnEditarGuardarClicked(object? sender, EventArgs e)
     {
         if (!_modoCreacion && (_seleccionado is null || !BtnEditarGuardar.IsEnabled))
         {
@@ -524,7 +532,7 @@ public partial class UsuariosPage : ContentPage
         }
     }
 
-    private async void OnCancelarEliminarClicked(object? sender, TappedEventArgs e)
+    private async void OnCancelarEliminarClicked(object? sender, EventArgs e)
     {
         if (!_enModoFormulario && (_seleccionado is null || !BtnCancelarEliminar.IsEnabled))
         {

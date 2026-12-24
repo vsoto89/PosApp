@@ -304,37 +304,33 @@ public partial class ProductosPage : ContentPage
 
         if (activar)
         {
-            LblIconoEditarGuardar.Text = IconosPos.Guardar;
-            LblTextoEditarGuardar.Text = "Guardar";
-            LblIconoEditarGuardar.TextColor = Colors.White;
-            LblTextoEditarGuardar.TextColor = Colors.White;
+            BtnEditarGuardar.Text = "Guardar";
+            BtnEditarGuardar.ImageSource = CrearIconoBoton(IconosPos.Guardar, Colors.White, Colors.White);
+            BtnEditarGuardar.TextColor = Colors.White;
             BtnEditarGuardar.BackgroundColor = Color.FromArgb("#10B981");
             BtnEditarGuardar.IsEnabled = true;
             BtnEditarGuardar.Opacity = 1;
 
-            LblIconoCancelarEliminar.Text = IconosPos.Cancelar;
-            LblTextoCancelarEliminar.Text = "Cancelar";
-            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
-            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
-            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
+            BtnCancelarEliminar.Text = "Cancelar";
+            BtnCancelarEliminar.ImageSource = CrearIconoBoton(IconosPos.Cancelar, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#334155"));
             BtnCancelarEliminar.IsEnabled = true;
             BtnCancelarEliminar.Opacity = 1;
         }
         else
         {
-            LblIconoEditarGuardar.Text = IconosPos.Editar;
-            LblTextoEditarGuardar.Text = "Editar";
-            LblIconoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
-            LblTextoEditarGuardar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
-            BtnEditarGuardar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+            BtnEditarGuardar.Text = "Editar";
+            BtnEditarGuardar.ImageSource = CrearIconoBoton(IconosPos.Editar, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            BtnEditarGuardar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
+            BtnEditarGuardar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
             BtnEditarGuardar.IsEnabled = _seleccionado is not null;
             BtnEditarGuardar.Opacity = _seleccionado is not null ? 1 : 0.45;
 
-            LblIconoCancelarEliminar.Text = IconosPos.Eliminar;
-            LblTextoCancelarEliminar.Text = "Eliminar";
-            LblIconoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
-            LblTextoCancelarEliminar.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
-            BtnCancelarEliminar.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
+            BtnCancelarEliminar.Text = "Eliminar";
+            BtnCancelarEliminar.ImageSource = CrearIconoBoton(IconosPos.Eliminar, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#DC2626"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#FEF2F2"), Color.FromArgb("#450A0A"));
             BtnCancelarEliminar.IsEnabled = _seleccionado is not null;
             BtnCancelarEliminar.Opacity = _seleccionado is not null ? 1 : 0.45;
         }
@@ -377,7 +373,7 @@ public partial class ProductosPage : ContentPage
         TxtCodigoBarra.Focus();
     }
 
-    private async void OnEditarGuardarClicked(object? sender, TappedEventArgs e)
+    private async void OnEditarGuardarClicked(object? sender, EventArgs e)
     {
         if (!_modoCreacion && _seleccionado is null)
             return;
@@ -451,7 +447,7 @@ public partial class ProductosPage : ContentPage
         }
     }
 
-    private async void OnCancelarEliminarClicked(object? sender, TappedEventArgs e)
+    private async void OnCancelarEliminarClicked(object? sender, EventArgs e)
     {
         if (_enModoFormulario)
         {

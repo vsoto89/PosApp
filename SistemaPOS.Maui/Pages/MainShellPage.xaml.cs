@@ -10,6 +10,11 @@ public partial class MainShellPage : ContentPage
     private readonly Usuario? _usuarioActual;
     private bool _menuColapsado;
 
+    private CajaPage? _cajaPage;
+    private VentaPage? _ventaPage;
+    private ProductosPage? _productosPage;
+    private UsuariosPage? _usuariosPage;
+
     public MainShellPage(Usuario? usuario = null)
     {
         _usuarioActual = usuario;
@@ -82,13 +87,17 @@ public partial class MainShellPage : ContentPage
         ItemNavConfiguracion.IsVisible = vistas.Contains("CONFIGURACION");
     }
 
-    private void OnNavegarUsuariosClicked(object? sender, EventArgs e)
+    private async void OnNavegarUsuariosClicked(object? sender, EventArgs e)
     {
+        if (ReferenceEquals(_itemActivo, ItemNavUsuarios) && ContentArea.Content is not null)
+            return;
+
         ResaltarBoton(ItemNavUsuarios);
         LblTituloVista.Text = "Gestión de Usuarios y Permisos";
+        await Task.Yield();
 
-        var usuariosPage = new UsuariosPage(_usuarioActual);
-        ContentArea.Content = usuariosPage.Content;
+        _usuariosPage ??= new UsuariosPage(_usuarioActual);
+        ContentArea.Content = _usuariosPage.Content;
     }
 
     private void OnToggleMenuClicked(object? sender, EventArgs e)
@@ -127,17 +136,23 @@ public partial class MainShellPage : ContentPage
             return;
         }
 
-        _itemActivo = ItemNavCaja;
+        if (ReferenceEquals(_itemActivo, ItemNavCaja) && ContentArea.Content is not null)
+            return;
+
         ResaltarBoton(ItemNavCaja);
         LblTituloVista.Text = "Apertura y Cierre de Caja";
+        await Task.Yield();
 
-        var cajaPage = new CajaPage(_usuarioActual);
-        cajaPage.AbrirCajaSolicitada += AbrirModalDeCajaAsync;
-        cajaPage.ExtenderTurnoSolicitada += AbrirModalExtensionTurnoAsync;
-        cajaPage.CerrarCajaSolicitada += AbrirModalCerrarCajaAsync;
+        if (_cajaPage is null)
+        {
+            _cajaPage = new CajaPage(_usuarioActual);
+            _cajaPage.AbrirCajaSolicitada += AbrirModalDeCajaAsync;
+            _cajaPage.ExtenderTurnoSolicitada += AbrirModalExtensionTurnoAsync;
+            _cajaPage.CerrarCajaSolicitada += AbrirModalCerrarCajaAsync;
+        }
 
-        ContentArea.Content = cajaPage.Content;
-        await cajaPage.CargarEstadoCajaDesdeDbAsync();
+        ContentArea.Content = _cajaPage.Content;
+        await _cajaPage.CargarEstadoCajaDesdeDbAsync();
     }
 
     private INavigation? ObtenerNavegacionModal()
@@ -221,21 +236,30 @@ public partial class MainShellPage : ContentPage
 
     private async void AbrirPuntoDeVenta()
     {
+        if (ReferenceEquals(_itemActivo, ItemNavVentas) && ContentArea.Content is not null)
+            return;
+
         ResaltarBoton(ItemNavVentas);
         LblTituloVista.Text = "Punto de Venta DTE";
+        await Task.Yield();
 
-        var ventaPage = new VentaPage(_usuarioActual);
-        ContentArea.Content = ventaPage.Content;
-        await ventaPage.CargarCatalogoAsync();
+        _ventaPage ??= new VentaPage(_usuarioActual);
+        ContentArea.Content = _ventaPage.Content;
+        await _ventaPage.CargarCatalogoAsync();
     }
+
     private async void AbrirProductos()
     {
+        if (ReferenceEquals(_itemActivo, ItemNavProductos) && ContentArea.Content is not null)
+            return;
+
         ResaltarBoton(ItemNavProductos);
         LblTituloVista.Text = "Gestión de Productos";
+        await Task.Yield();
 
-        var productosPage = new ProductosPage(_usuarioActual);
-        ContentArea.Content = productosPage.Content;
-        await productosPage.CargarDatosAsync();
+        _productosPage ??= new ProductosPage(_usuarioActual);
+        ContentArea.Content = _productosPage.Content;
+        await _productosPage.CargarDatosAsync();
     }
 
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
@@ -264,49 +288,55 @@ public partial class MainShellPage : ContentPage
 
     private void ResaltarBoton(Border itemActivo)
     {
-        var itemStyle = Resources.TryGetValue("NavItemBorderStyle", out var itemObj) ? itemObj as Style : null;
-        var activeStyle = Resources.TryGetValue("NavActiveBorderStyle", out var activeObj) ? activeObj as Style : null;
-
-        foreach (var child in MenuStack.Children)
+        if (_itemActivo is not null && !ReferenceEquals(_itemActivo, itemActivo))
         {
-            if (child is not Border b)
-                continue;
-
-            bool esSeleccionado = ReferenceEquals(b, itemActivo);
-
-            if (esSeleccionado && activeStyle is not null)
-                b.Style = activeStyle;
-            else if (itemStyle is not null)
-                b.Style = itemStyle;
-
-            b.BackgroundColor = esSeleccionado
-                ? Color.FromArgb("#2563EB")
-                : Colors.Transparent;
-
-            if (b.Content is HorizontalStackLayout stack)
-            {
-                foreach (var lbl in stack.Children.OfType<Label>())
-                {
-                    lbl.TextColor = esSeleccionado
-                        ? Colors.White
-                        : Color.FromArgb("#E0E7FF");
-                }
-
-                if (esSeleccionado)
-                {
-                    var iconoLabel = stack.Children
-                        .OfType<Label>()
-                        .FirstOrDefault(l => l.FontFamily == "MaterialIcons");
-
-                    if (iconoLabel is not null && !string.IsNullOrWhiteSpace(iconoLabel.Text))
-                    {
-                        LblIconoVista.Text = iconoLabel.Text;
-                    }
-                }
-            }
+            AplicarEstadoVisualItem(_itemActivo, seleccionado: false);
         }
 
+        AplicarEstadoVisualItem(itemActivo, seleccionado: true);
         _itemActivo = itemActivo;
+        _ = PulsarItemMenuAsync(itemActivo);
+    }
+
+    private static async Task PulsarItemMenuAsync(Border item)
+    {
+        try
+        {
+            await item.ScaleToAsync(0.97, 45, Easing.CubicOut);
+            await item.ScaleToAsync(1.0, 45, Easing.CubicIn);
+        }
+        catch
+        {
+            item.Scale = 1.0;
+        }
+    }
+
+    private void AplicarEstadoVisualItem(Border item, bool seleccionado)
+    {
+        item.BackgroundColor = seleccionado
+            ? Color.FromArgb("#2563EB")
+            : Colors.Transparent;
+
+        if (item.Content is not HorizontalStackLayout stack)
+            return;
+
+        Color colorTexto = seleccionado ? Colors.White : Color.FromArgb("#E0E7FF");
+        foreach (var lbl in stack.Children.OfType<Label>())
+        {
+            lbl.TextColor = colorTexto;
+        }
+
+        if (seleccionado)
+        {
+            var iconoLabel = stack.Children
+                .OfType<Label>()
+                .FirstOrDefault(l => l.FontFamily == "MaterialIcons");
+
+            if (iconoLabel is not null && !string.IsNullOrWhiteSpace(iconoLabel.Text))
+            {
+                LblIconoVista.Text = iconoLabel.Text;
+            }
+        }
     }
 
     protected override void OnAppearing()
@@ -353,6 +383,28 @@ public partial class MainShellPage : ContentPage
             new("REPORTES", ItemNavReportes, () => OnNavegarSeccionClicked(ItemNavReportes, EventArgs.Empty)),
             new("CONFIGURACION", ItemNavConfiguracion, () => OnNavegarSeccionClicked(ItemNavConfiguracion, EventArgs.Empty))
         ];
+
+        foreach (var vista in _vistasMenu)
+            AgregarHoverMenu(vista.Item);
+
+        AgregarHoverMenu(ItemNavCerrarSesion);
+        AgregarHoverMenu(ItemNavSalir);
+    }
+
+    private void AgregarHoverMenu(Border item)
+    {
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += (_, _) =>
+        {
+            if (!ReferenceEquals(item, _itemActivo))
+                item.BackgroundColor = Color.FromArgb("#24FFFFFF");
+        };
+        pointer.PointerExited += (_, _) =>
+        {
+            if (!ReferenceEquals(item, _itemActivo))
+                item.BackgroundColor = Colors.Transparent;
+        };
+        item.GestureRecognizers.Add(pointer);
     }
 
     private void AbrirPrimeraVistaPermitida()

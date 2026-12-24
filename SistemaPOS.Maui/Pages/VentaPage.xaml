@@ -36,6 +36,7 @@
                            FontSize="13"
                            HeightRequest="38"
                            VerticalOptions="Center"
+                           ClearButtonVisibility="WhileEditing"
                            TextChanged="OnBuscarTextChanged"
                            Completed="OnBuscarCompleted" />
 

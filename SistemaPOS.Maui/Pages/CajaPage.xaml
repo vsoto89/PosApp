@@ -217,6 +217,7 @@
                                        TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                        VerticalOptions="Center"
                                        HorizontalOptions="Fill"
+                                       ClearButtonVisibility="WhileEditing"
                                        TextChanged="OnBuscarTicketChanged"
                                        Completed="OnBuscarTicketChanged" />
 

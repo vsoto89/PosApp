@@ -114,6 +114,7 @@
                                    FontSize="13"
                                    HeightRequest="38"
                                    VerticalOptions="Center"
+                                   ClearButtonVisibility="WhileEditing"
                                    TextChanged="OnFiltroChanged" />
 
                             <Label Grid.Column="1"
@@ -526,57 +527,45 @@
 
                     <!-- ACCIONES INFERIORES: EDITAR/GUARDAR Y ELIMINAR/CANCELAR -->
                     <Grid Grid.Row="3" ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Border x:Name="BtnEditarGuardar"
+                        <Button x:Name="BtnEditarGuardar"
                                 Grid.Column="0"
+                                Text="Editar"
                                 HeightRequest="38"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 9"
-                                Opacity="0.45"
-                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnEditarGuardarClicked" />
-                            </Border.GestureRecognizers>
-                            <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
-                                <Label x:Name="LblIconoEditarGuardar"
-                                    Text="{x:Static helpers:IconosPos.Editar}"
-                                    FontFamily="MaterialIcons"
-                                    FontSize="14"
-                                    VerticalOptions="Center"
-                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
-                                <Label x:Name="LblTextoEditarGuardar"
-                                    Text="Editar"
-                                    FontSize="12"
-                                    FontAttributes="Bold"
-                                    VerticalOptions="Center"
-                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
-                            </HorizontalStackLayout>
-                        </Border>
+                                Padding="0"
+                                CornerRadius="9"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                IsEnabled="False"
+                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
+                                Clicked="OnEditarGuardarClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.Editar}"
+                                                 FontFamily="MaterialIcons"
+                                                 Size="14"
+                                                 Color="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                            </Button.ImageSource>
+                        </Button>
 
-                        <Border x:Name="BtnCancelarEliminar"
+                        <Button x:Name="BtnCancelarEliminar"
                                 Grid.Column="1"
+                                Text="Eliminar"
                                 HeightRequest="38"
-                                StrokeThickness="0"
-                                StrokeShape="RoundRectangle 9"
-                                Opacity="0.45"
-                                BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnCancelarEliminarClicked" />
-                            </Border.GestureRecognizers>
-                            <HorizontalStackLayout Spacing="6" HorizontalOptions="Center" VerticalOptions="Center">
-                                <Label x:Name="LblIconoCancelarEliminar"
-                                    Text="{x:Static helpers:IconosPos.Eliminar}"
-                                    FontFamily="MaterialIcons"
-                                    FontSize="14"
-                                    VerticalOptions="Center"
-                                    TextColor="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}" />
-                                <Label x:Name="LblTextoCancelarEliminar"
-                                    Text="Eliminar"
-                                    FontSize="12"
-                                    FontAttributes="Bold"
-                                    VerticalOptions="Center"
-                                    TextColor="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}" />
-                            </HorizontalStackLayout>
-                        </Border>
+                                Padding="0"
+                                CornerRadius="9"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                IsEnabled="False"
+                                BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
+                                TextColor="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}"
+                                Clicked="OnCancelarEliminarClicked">
+                            <Button.ImageSource>
+                                <FontImageSource Glyph="{x:Static helpers:IconosPos.Eliminar}"
+                                                 FontFamily="MaterialIcons"
+                                                 Size="14"
+                                                 Color="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}" />
+                            </Button.ImageSource>
+                        </Button>
                     </Grid>
                 </Grid>
             </Border>
