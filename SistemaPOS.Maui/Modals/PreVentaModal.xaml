@@ -19,7 +19,7 @@
         <VerticalStackLayout Spacing="14">
 
             <!-- Cabecera de éxito -->
-            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
                 <Border Grid.Column="0"
                         WidthRequest="42"
                         HeightRequest="42"
@@ -43,19 +43,6 @@
                            FontSize="12"
                            TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
                 </VerticalStackLayout>
-
-                <Button Grid.Column="2"
-                        Text="{x:Static helpers:IconosPos.Cancelar}"
-                        FontFamily="MaterialIcons"
-                        FontSize="16"
-                        WidthRequest="32"
-                        HeightRequest="32"
-                        Padding="0"
-                        CornerRadius="8"
-                        BackgroundColor="Transparent"
-                        TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
-                        VerticalOptions="Start"
-                        Clicked="OnEntendidoClicked" />
             </Grid>
 
             <!-- Caja destacada del N° de Ticket -->

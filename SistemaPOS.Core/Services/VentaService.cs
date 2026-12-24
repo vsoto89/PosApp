@@ -39,7 +39,8 @@ public sealed class VentaService
         string usuarioOperador,
         string clienteNombre = "Consumidor Final",
         string clienteRut = "",
-        int descuento = 0)
+        int descuento = 0,
+        int? ventaEnEsperaId = null)
     {
         if (carrito.Count == 0)
             throw new InvalidOperationException("El carrito no puede estar vacío.");
@@ -49,7 +50,6 @@ public sealed class VentaService
         try
         {
             DateTime ahora = DateTime.Now;
-            int nroTicket = await ObtenerSiguienteNroTicketAsync();
 
             int subTotal = carrito.Sum(i => i.Subtotal);
             int descuentoAplicado = Math.Clamp(descuento, 0, subTotal);
@@ -57,30 +57,50 @@ public sealed class VentaService
             int neto = (int)Math.Round(total / 1.19m, MidpointRounding.AwayFromZero);
             int iva = total - neto;
 
-            var venta = new Venta
+            Venta? venta = null;
+            if (ventaEnEsperaId is > 0)
             {
-                CajaTurnoID = null,
-                NroTicket = nroTicket,
-                FechaTicket = ahora,
-                TipoDocumento = 0,
-                Documento = "Ticket de Atención",
-                NroDTE = nroTicket,
-                FecDoc = ahora,
-                SubTotal = subTotal,
-                Descuento = descuentoAplicado,
-                Neto = neto,
-                Iva = iva,
-                Total = total,
-                UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? vendedor : usuarioOperador.Trim(),
-                Vendedor = string.IsNullOrWhiteSpace(vendedor) ? "Vendedor" : vendedor.Trim(),
-                ClienteNombre = string.IsNullOrWhiteSpace(clienteNombre) ? "Consumidor Final" : clienteNombre.Trim(),
-                ClienteRut = (clienteRut ?? string.Empty).Trim(),
-                Estado = "Pendiente",
-                MedioPago = "Efectivo",
-                Vuelto = 0
-            };
+                venta = await _db.Ventas.FirstOrDefaultAsync(v => v.VentaID == ventaEnEsperaId.Value);
+                if (venta is not null)
+                {
+                    var detallesPrevios = await _db.VentaDetalles
+                        .Where(d => d.VentaID == venta.VentaID)
+                        .ToListAsync();
+                    if (detallesPrevios.Count > 0)
+                        _db.VentaDetalles.RemoveRange(detallesPrevios);
+                }
+            }
 
-            _db.Ventas.Add(venta);
+            if (venta is null)
+            {
+                venta = new Venta();
+                _db.Ventas.Add(venta);
+            }
+
+            int nroTicket = venta.NroTicket > 0
+                ? venta.NroTicket
+                : await ObtenerSiguienteNroTicketAsync();
+
+            venta.CajaTurnoID = null;
+            venta.NroTicket = nroTicket;
+            venta.FechaTicket = ahora;
+            venta.TipoDocumento = 0;
+            venta.Documento = "Ticket de Atención";
+            venta.NroDTE = nroTicket;
+            venta.FecDoc = ahora;
+            venta.SubTotal = subTotal;
+            venta.Descuento = descuentoAplicado;
+            venta.Neto = neto;
+            venta.Iva = iva;
+            venta.Total = total;
+            venta.UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? vendedor : usuarioOperador.Trim();
+            venta.Vendedor = string.IsNullOrWhiteSpace(vendedor) ? "Vendedor" : vendedor.Trim();
+            venta.ClienteNombre = string.IsNullOrWhiteSpace(clienteNombre) ? "Consumidor Final" : clienteNombre.Trim();
+            venta.ClienteRut = (clienteRut ?? string.Empty).Trim();
+            venta.Estado = "Pendiente";
+            venta.MedioPago = "Efectivo";
+            venta.Vuelto = 0;
+
             await _db.SaveChangesAsync();
 
             foreach (var item in carrito)
@@ -293,6 +313,7 @@ public sealed class VentaService
     {
         const int limite = 999999;
         int ultimo = await _db.Ventas
+            .Where(v => v.NroTicket > 0)
             .OrderByDescending(v => v.VentaID)
             .Select(v => v.NroTicket)
             .FirstOrDefaultAsync();
@@ -312,5 +333,208 @@ public sealed class VentaService
             .FirstOrDefaultAsync();
 
         return ultimo + 1;
+    }
+
+    public async Task<List<Venta>> ObtenerTicketsVendedorAsync(
+        string? vendedor,
+        DateTime fecha,
+        string? estadoFiltro = null,
+        string? busqueda = null)
+    {
+        DateTime inicio = fecha.Date;
+        DateTime fin = inicio.AddDays(1);
+
+        var query = _db.Ventas
+            .AsNoTracking()
+            .Where(v => v.FecDoc >= inicio && v.FecDoc < fin)
+            .Where(v => v.Estado == "Pendiente" || v.Estado == "Emitido" || v.Estado == "Anulado");
+
+        if (!string.IsNullOrWhiteSpace(vendedor) &&
+            !string.Equals(vendedor.Trim(), "Todos", StringComparison.OrdinalIgnoreCase))
+        {
+            string vendLimpio = vendedor.Trim();
+            query = query.Where(v => v.Vendedor == vendLimpio || v.UsuarioOperador == vendLimpio);
+        }
+
+        if (!string.IsNullOrWhiteSpace(estadoFiltro) &&
+            !string.Equals(estadoFiltro.Trim(), "Todos", StringComparison.OrdinalIgnoreCase))
+        {
+            string est = estadoFiltro.Trim();
+            query = query.Where(v => v.Estado == est);
+        }
+
+        var lista = await query
+            .OrderByDescending(v => v.FecDoc)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            lista = lista
+                .Where(v => BuscadorHelper.CoincidePorInicioDePalabra(
+                    busqueda,
+                    v.NroTicket.ToString(),
+                    v.ClienteNombre,
+                    v.Vendedor,
+                    v.Documento))
+                .ToList();
+        }
+
+        return lista;
+    }
+
+    public async Task<Venta> GuardarVentaEnEsperaAsync(
+        IReadOnlyCollection<ItemCarritoVenta> carrito,
+        string vendedor,
+        string usuarioOperador,
+        string referenciaCliente,
+        int? ventaIdExistente = null)
+    {
+        if (carrito.Count == 0)
+            throw new InvalidOperationException("El carrito está vacío.");
+
+        await using var tr = await _db.Database.BeginTransactionAsync();
+
+        try
+        {
+            DateTime ahora = DateTime.Now;
+            int total = carrito.Sum(i => i.Subtotal);
+            int neto = (int)Math.Round(total / 1.19m, MidpointRounding.AwayFromZero);
+            int iva = total - neto;
+
+            Venta? venta = null;
+            if (ventaIdExistente is > 0)
+            {
+                venta = await _db.Ventas.FirstOrDefaultAsync(v => v.VentaID == ventaIdExistente.Value);
+                if (venta is not null)
+                {
+                    var detallesAntiguos = await _db.VentaDetalles
+                        .Where(d => d.VentaID == venta.VentaID)
+                        .ToListAsync();
+                    if (detallesAntiguos.Count > 0)
+                        _db.VentaDetalles.RemoveRange(detallesAntiguos);
+                }
+            }
+
+            if (venta is null)
+            {
+                venta = new Venta();
+                _db.Ventas.Add(venta);
+            }
+
+            string refLimpia = string.IsNullOrWhiteSpace(referenciaCliente)
+                ? "Cliente en sala"
+                : referenciaCliente.Trim();
+
+            int nroTicket = venta.NroTicket > 0
+                ? venta.NroTicket
+                : await ObtenerSiguienteNroTicketAsync();
+
+            venta.CajaTurnoID = null;
+            venta.NroTicket = nroTicket;
+            venta.FechaTicket = ahora;
+            venta.TipoDocumento = 0;
+            venta.Documento = "Venta en Espera";
+            venta.NroDTE = nroTicket;
+            venta.FecDoc = ahora;
+            venta.SubTotal = total;
+            venta.Descuento = 0;
+            venta.Neto = neto;
+            venta.Iva = iva;
+            venta.Total = total;
+            venta.UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? vendedor : usuarioOperador.Trim();
+            venta.Vendedor = string.IsNullOrWhiteSpace(vendedor) ? "Vendedor" : vendedor.Trim();
+            venta.ClienteNombre = refLimpia;
+            venta.ClienteRut = string.Empty;
+            venta.Estado = "EnEspera";
+            venta.MedioPago = "Efectivo";
+            venta.Vuelto = 0;
+
+            await _db.SaveChangesAsync();
+
+            foreach (var item in carrito)
+            {
+                _db.VentaDetalles.Add(new VentaDetalle
+                {
+                    VentaID = venta.VentaID,
+                    ProductoID = item.ProductoID,
+                    NombreProducto = item.Nombre,
+                    Cantidad = item.Cantidad,
+                    PrecioUnitario = item.PrecioUnitario,
+                    SubTotal = item.Subtotal,
+                    Unidad = item.EsPesable ? "gr" : "UN"
+                });
+            }
+
+            await _db.SaveChangesAsync();
+            await tr.CommitAsync();
+            return venta;
+        }
+        catch
+        {
+            await tr.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<List<Venta>> ObtenerVentasEnEsperaAsync(string? vendedor = null)
+    {
+        DateTime limite = DateTime.Today;
+
+        var query = _db.Ventas
+            .AsNoTracking()
+            .Where(v => (v.Estado == "EnEspera" || v.Estado == "EnUso") && v.FecDoc >= limite);
+
+        if (!string.IsNullOrWhiteSpace(vendedor) &&
+            !string.Equals(vendedor.Trim(), "Todos", StringComparison.OrdinalIgnoreCase))
+        {
+            string vendLimpio = vendedor.Trim();
+            query = query.Where(v => v.Vendedor == vendLimpio);
+        }
+
+        return await query
+            .OrderByDescending(v => v.FecDoc)
+            .ToListAsync();
+    }
+
+    public async Task<(bool Exito, string Mensaje, Venta? Venta, List<VentaDetalle> Detalles)> RecuperarVentaEnEsperaAsync(
+        int ventaId,
+        string vendedorActual)
+    {
+        var venta = await _db.Ventas.FirstOrDefaultAsync(v => v.VentaID == ventaId);
+        if (venta is null)
+            return (false, "La venta seleccionada ya no existe.", null, []);
+
+        if (venta.Estado != "EnEspera" && venta.Estado != "EnUso")
+            return (false, $"La venta ya fue procesada ({venta.Estado}).", null, []);
+
+        if (!string.Equals(venta.Vendedor, vendedorActual.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            return (false, $"Esta venta pertenece a '{venta.Vendedor}'. Solo dicho vendedor puede reanudarla.", null, []);
+        }
+
+        venta.Estado = "EnUso";
+        venta.UsuarioOperador = vendedorActual.Trim();
+        await _db.SaveChangesAsync();
+
+        var detalles = await _db.VentaDetalles
+            .AsNoTracking()
+            .Where(d => d.VentaID == ventaId)
+            .OrderBy(d => d.VentaDetalleID)
+            .ToListAsync();
+
+        return (true, "OK", venta, detalles);
+    }
+
+    public async Task DescartarVentaEnEsperaAsync(int ventaId)
+    {
+        var venta = await _db.Ventas.FirstOrDefaultAsync(v => v.VentaID == ventaId);
+        if (venta is null)
+            return;
+
+        if (venta.Estado is "EnEspera" or "EnUso")
+        {
+            venta.Estado = "Anulado";
+            await _db.SaveChangesAsync();
+        }
     }
 }

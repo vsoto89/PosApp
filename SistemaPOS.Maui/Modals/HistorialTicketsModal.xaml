@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.HistorialTicketsModal"
+             BackgroundColor="#990F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border WidthRequest="860"
+            MaximumWidthRequest="920"
+            HeightRequest="640"
+            MaximumHeightRequest="680"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 16"
+            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardOscuro}}"
+            Padding="20,16">
+
+        <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+
+            <!-- Cabecera -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10"
+                        BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}">
+                    <Label Text="{x:Static helpers:IconosPos.Ticket}"
+                           FontFamily="MaterialIcons"
+                           FontSize="20"
+                           TextColor="#2563EB"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="Historial de Tickets"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                    <Label Text="Consulta el estado de los tickets generados por vendedor (Emitido, Pendiente o Anulado)"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Barra de filtros -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,170,150,145,Auto" ColumnSpacing="8">
+                <Entry x:Name="TxtBuscar"
+                       Grid.Column="0"
+                       Placeholder="Buscar N° ticket o cliente..."
+                       PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                       BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                       FontSize="13"
+                       HeightRequest="38"
+                       VerticalOptions="Center"
+                       TextChanged="OnFiltroChanged" />
+
+                <Picker x:Name="PkrVendedor"
+                        Grid.Column="1"
+                        FontSize="13"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                        TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                        HeightRequest="38"
+                        VerticalOptions="Center"
+                        SelectedIndexChanged="OnFiltroChanged" />
+
+                <Picker x:Name="PkrEstado"
+                        Grid.Column="2"
+                        FontSize="13"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                        TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                        HeightRequest="38"
+                        VerticalOptions="Center"
+                        SelectedIndexChanged="OnFiltroChanged" />
+
+                <DatePicker x:Name="DpFecha"
+                            Grid.Column="3"
+                            FontSize="13"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                            HeightRequest="38"
+                            VerticalOptions="Center"
+                            DateSelected="OnFechaChanged" />
+
+                <Button Grid.Column="4"
+                        Text="{x:Static helpers:IconosPos.Actualizar}"
+                        FontFamily="MaterialIcons"
+                        FontSize="16"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        Padding="0"
+                        CornerRadius="9"
+                        BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                        TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                        Clicked="OnRecargarClicked" />
+            </Grid>
+
+            <!-- Cuerpo: Lista de Tickets + Detalle del seleccionado -->
+            <Grid Grid.Row="2" RowDefinitions="1.4*,*" RowSpacing="10">
+                <Border Grid.Row="0"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                        BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                        Padding="8">
+                    <CollectionView x:Name="CvTickets"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnTicketSeleccionadoChanged">
+                        <CollectionView.EmptyView>
+                            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6">
+                                <Label Text="{x:Static helpers:IconosPos.Ticket}"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="32"
+                                       HorizontalOptions="Center"
+                                       TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                                <Label Text="No hay tickets registrados con los filtros seleccionados."
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </VerticalStackLayout>
+                        </CollectionView.EmptyView>
+
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="12,9"
+                                        Margin="0,2"
+                                        StrokeShape="RoundRectangle 10"
+                                        StrokeThickness="1"
+                                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                        BackgroundColor="{AppThemeBinding Light=White, Dark=#273549}">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=White, Dark=#273549}" />
+                                                        <Setter Property="Stroke" Value="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DBEAFE, Dark=#1E3A8A}" />
+                                                        <Setter Property="Stroke" Value="#3B82F6" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12" VerticalOptions="Center">
+                                        <Border Grid.Column="0"
+                                                Padding="8,4"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 6"
+                                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                                VerticalOptions="Center">
+                                            <Label Text="{Binding NroTicketTexto}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                            <Label Text="{Binding ClienteTexto}"
+                                                   FontSize="13"
+                                                   FontAttributes="Bold"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                                            <Label Text="{Binding SubtituloTexto}"
+                                                   FontSize="11"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                        </VerticalStackLayout>
+
+                                        <Border Grid.Column="2"
+                                                Padding="10,4"
+                                                StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 12"
+                                                BackgroundColor="{Binding ColorFondoEstado}"
+                                                VerticalOptions="Center">
+                                            <Label Text="{Binding EstadoTexto}"
+                                                   FontSize="11"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{Binding ColorTextoEstado}" />
+                                        </Border>
+
+                                        <Label Grid.Column="3"
+                                               Text="{Binding TotalFormateado}"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               MinimumWidthRequest="85"
+                                               HorizontalTextAlignment="End"
+                                               VerticalOptions="Center"
+                                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                    </CollectionView>
+                </Border>
+
+                <!-- Detalle de productos -->
+                <Border Grid.Row="1"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                        BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                        Padding="10,8">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                        <Label Grid.Row="0"
+                               Text="PRODUCTOS DEL TICKET SELECCIONADO"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                        <CollectionView x:Name="CvDetalles" Grid.Row="1">
+                            <CollectionView.EmptyView>
+                                <Label Text="Selecciona un ticket para ver sus productos."
+                                       FontSize="12"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="60,*,Auto" ColumnSpacing="8" Padding="4,4">
+                                        <Label Grid.Column="0"
+                                               Text="{Binding CantidadTexto}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                                        <Label Grid.Column="1"
+                                               Text="{Binding NombreProducto}"
+                                               FontSize="12"
+                                               LineBreakMode="TailTruncation"
+                                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                                        <Label Grid.Column="2"
+                                               Text="{Binding SubTotalFormateado}"
+                                               FontSize="12"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Pie -->
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+                <Label x:Name="LblResumen"
+                       Grid.Column="0"
+                       Text="0 ticket(s)"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                <Button Grid.Column="1"
+                        Text="Cerrar"
+                        HeightRequest="38"
+                        Padding="22,0"
+                        CornerRadius="9"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        BackgroundColor="#2563EB"
+                        TextColor="White"
+                        Clicked="OnCerrarClicked" />
+            </Grid>
+        </Grid>
+    </Border>
+</ContentPage>

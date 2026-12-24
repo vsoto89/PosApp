@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.VentasEnEsperaModal"
+             BackgroundColor="#990F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border WidthRequest="620"
+            MaximumWidthRequest="660"
+            HeightRequest="520"
+            MaximumHeightRequest="580"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 16"
+            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardOscuro}}"
+            Padding="20,16">
+
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+
+            <!-- Cabecera -->
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                <Border Grid.Column="0"
+                        WidthRequest="38"
+                        HeightRequest="38"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10"
+                        BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}">
+                    <Label Text="{x:Static helpers:IconosPos.Pausa}"
+                           FontFamily="MaterialIcons"
+                           FontSize="20"
+                           TextColor="#D97706"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center" />
+                </Border>
+
+                <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                    <Label Text="Ventas en Espera"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                    <Label x:Name="LblSubtitulo"
+                           Text="Selecciona una venta pausada para reanudarla en el carrito"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Lista de ventas pausadas -->
+            <Border Grid.Row="1"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                    Padding="8">
+                <CollectionView x:Name="CvVentasEspera">
+                    <CollectionView.EmptyView>
+                        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="8">
+                            <Label Text="{x:Static helpers:IconosPos.Pausa}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="34"
+                                   HorizontalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                            <Label Text="No hay ventas en espera para este vendedor."
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        </VerticalStackLayout>
+                    </CollectionView.EmptyView>
+
+                    <CollectionView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Padding="12,10"
+                                    Margin="0,3"
+                                    StrokeShape="RoundRectangle 10"
+                                    StrokeThickness="1"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    BackgroundColor="{AppThemeBinding Light=White, Dark=#273549}">
+                                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
+                                        <Label Text="{Binding ReferenciaTexto}"
+                                               FontSize="13"
+                                               FontAttributes="Bold"
+                                               LineBreakMode="TailTruncation"
+                                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                                        <Label Text="{Binding SubtituloTexto}"
+                                               FontSize="11"
+                                               LineBreakMode="TailTruncation"
+                                               TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    </VerticalStackLayout>
+
+                                    <Label Grid.Column="1"
+                                           Text="{Binding TotalFormateado}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+
+                                    <Button Grid.Column="2"
+                                            Text="Reanudar"
+                                            HeightRequest="34"
+                                            Padding="12,0"
+                                            CornerRadius="8"
+                                            FontSize="12"
+                                            FontAttributes="Bold"
+                                            BackgroundColor="#10B981"
+                                            TextColor="White"
+                                            Clicked="OnReanudarClicked"
+                                            CommandParameter="{Binding VentaID}" />
+
+                                    <Button Grid.Column="3"
+                                            Text="{x:Static helpers:IconosPos.Eliminar}"
+                                            FontFamily="MaterialIcons"
+                                            FontSize="15"
+                                            WidthRequest="34"
+                                            HeightRequest="34"
+                                            Padding="0"
+                                            CornerRadius="8"
+                                            BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}"
+                                            TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}"
+                                            Clicked="OnDescartarClicked"
+                                            CommandParameter="{Binding VentaID}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </CollectionView.ItemTemplate>
+                </CollectionView>
+            </Border>
+
+            <!-- Pie -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                <Label x:Name="LblContador"
+                       Grid.Column="0"
+                       Text="0 venta(s) en espera"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                <Button Grid.Column="1"
+                        Text="Cerrar"
+                        HeightRequest="38"
+                        Padding="22,0"
+                        CornerRadius="9"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                        TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}"
+                        Clicked="OnCerrarClicked" />
+            </Grid>
+        </Grid>
+    </Border>
+</ContentPage>

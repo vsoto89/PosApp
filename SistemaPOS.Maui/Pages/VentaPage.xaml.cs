@@ -20,6 +20,7 @@ public partial class VentaPage : ContentPage
     private List<string> _subFamilias = ["Todas"];
     private List<Producto> _productos = [];
     private readonly List<CarritoItem> _carrito = [];
+    private int? _ventaEnEsperaId;
 
     public VentaPage(Usuario? usuario = null)
     {
@@ -626,14 +627,121 @@ public partial class VentaPage : ContentPage
 
     private void OnVendedorChanged(object? sender, EventArgs e) { }
 
-    private async void OnTicketsClicked(object? sender, EventArgs e) =>
-        await DisplayAlertAsync("Tickets", "Historial de tickets del vendedor pendiente de conectar.", "Entendido");
+    private async void OnTicketsClicked(object? sender, EventArgs e)
+    {
+        if (_services is null)
+            return;
 
-    private async void OnVentasEnEsperaClicked(object? sender, EventArgs e) =>
-        await DisplayAlertAsync("Ventas en Espera", "Pausa y recuperación de ventas en espera pendiente de conectar.", "Entendido");
+        var vendedores = (PkrVendedor.ItemsSource as IEnumerable<string>) ?? [];
+        string? vendedorActual = PkrVendedor.SelectedItem?.ToString();
+        await AbrirModalAsync(new HistorialTicketsModal(_services, vendedores, vendedorActual));
+    }
+
+    private async void OnVentasEnEsperaClicked(object? sender, EventArgs e)
+    {
+        if (_services is null)
+            return;
+
+        string vendedorActual = PkrVendedor.SelectedItem?.ToString()
+            ?? _usuarioActual?.NombreCompleto
+            ?? _usuarioActual?.NombreUsuario
+            ?? "Vendedor";
+        string usuarioOperador = _usuarioActual?.NombreUsuario ?? vendedorActual;
+        var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+
+        if (_carrito.Count > 0)
+        {
+            string? referencia = await paginaActiva.DisplayPromptAsync(
+                "Poner Venta en Espera",
+                "Referencia para identificar esta venta:",
+                "Guardar",
+                "Cancelar",
+                initialValue: "Cliente en sala",
+                maxLength: 80);
+
+            if (referencia is null)
+                return;
+
+            var items = _carrito.Select(c => new ItemCarritoVenta
+            {
+                ProductoID = c.ProductoId,
+                Nombre = c.Nombre,
+                Cantidad = c.Cantidad,
+                PrecioUnitario = c.PrecioUnitario,
+                EsPesable = c.EsPesable
+            }).ToList();
+
+            try
+            {
+                using var scope = _services.CreateScope();
+                var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+                await ventaService.GuardarVentaEnEsperaAsync(
+                    items,
+                    vendedorActual,
+                    usuarioOperador,
+                    referencia,
+                    _ventaEnEsperaId);
+
+                _ventaEnEsperaId = null;
+                _carrito.Clear();
+                ActualizarCarritoUI();
+
+                await paginaActiva.DisplayAlertAsync(
+                    "Venta en Espera",
+                    $"Venta guardada para '{vendedorActual}'. Puedes reanudarla desde cualquier equipo.",
+                    "Aceptar");
+            }
+            catch (Exception ex)
+            {
+                await paginaActiva.DisplayAlertAsync("Error", $"No se pudo pausar la venta:\n{ex.Message}", "Aceptar");
+            }
+
+            return;
+        }
+
+        var modal = new VentasEnEsperaModal(_services, vendedorActual);
+        await AbrirModalAsync(modal);
+        int? ventaId = await modal.EsperarResultadoAsync();
+        if (ventaId is not > 0)
+            return;
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+            var res = await ventaService.RecuperarVentaEnEsperaAsync(ventaId.Value, vendedorActual);
+
+            if (!res.Exito || res.Venta is null)
+            {
+                await paginaActiva.DisplayAlertAsync("Aviso", res.Mensaje, "Aceptar");
+                return;
+            }
+
+            _ventaEnEsperaId = res.Venta.VentaID;
+            _carrito.Clear();
+            foreach (var d in res.Detalles)
+            {
+                _carrito.Add(new CarritoItem
+                {
+                    ProductoId = d.ProductoID,
+                    Nombre = d.NombreProducto,
+                    PrecioUnitario = d.PrecioUnitario,
+                    Cantidad = d.Cantidad,
+                    EsPesable = string.Equals(d.Unidad, "gr", StringComparison.OrdinalIgnoreCase)
+                });
+            }
+
+            ActualizarCarritoUI();
+        }
+        catch (Exception ex)
+        {
+            await paginaActiva.DisplayAlertAsync("Error", $"No se pudo reanudar la venta:\n{ex.Message}", "Aceptar");
+        }
+    }
 
     private void OnLimpiarCarritoClicked(object? sender, EventArgs e)
     {
+        _ventaEnEsperaId = null;
         _carrito.Clear();
         ActualizarCarritoUI();
     }
@@ -675,8 +783,10 @@ public partial class VentaPage : ContentPage
             var venta = await ventaService.GenerarTicketAsync(
                 items,
                 vendedor,
-                usuarioOperador);
+                usuarioOperador,
+                ventaEnEsperaId: _ventaEnEsperaId);
 
+            _ventaEnEsperaId = null;
             _carrito.Clear();
             ActualizarCarritoUI();
             await CargarCatalogoAsync();
