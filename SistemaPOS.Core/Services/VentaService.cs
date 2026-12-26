@@ -24,6 +24,20 @@ public sealed class DesglosePagoMultiple
     public int CreditoComercial { get; set; }
 }
 
+public sealed record ItemDevolucionNotaCredito(
+    int ProductoID,
+    string NombreProducto,
+    int CantidadDevolver,
+    decimal PrecioUnitario,
+    int SubTotal,
+    string Unidad);
+
+public sealed record SaldoNotaCreditoInfo(
+    int TotalOriginal,
+    int MontoYaAcreditado,
+    int SaldoDisponible,
+    Dictionary<int, int> CantidadesYaDevueltas);
+
 public sealed class VentaService
 {
     private readonly AppDbContext _db;
@@ -290,6 +304,8 @@ public sealed class VentaService
             {
                 33 => "Factura Electrónica",
                 39 => "Boleta Electrónica",
+                61 => "Nota de Crédito Electrónica",
+                56 => "Nota de Débito Electrónica",
                 _ => "Ticket de Atención"
             };
             venta.NroDTE = nroDte;
@@ -325,6 +341,26 @@ public sealed class VentaService
     {
         if (tipoDocumento <= 0)
             return 0;
+
+        bool existenRangos = await _db.Folios.AnyAsync(f => f.TipoDocumento == tipoDocumento);
+        if (existenRangos)
+        {
+            var rango = await _db.Folios
+                .Where(f => f.TipoDocumento == tipoDocumento && f.Activo && f.UltimoUsado < f.Hasta)
+                .OrderBy(f => f.Desde)
+                .FirstOrDefaultAsync();
+
+            if (rango is null)
+                throw new InvalidOperationException(
+                    $"No quedan folios disponibles para {FolioService.ObtenerNombreDocumento(tipoDocumento)}. Ingresa un nuevo rango en Control de Folios.");
+
+            int siguiente = rango.UltimoUsado < rango.Desde ? rango.Desde : rango.UltimoUsado + 1;
+            rango.UltimoUsado = siguiente;
+            if (rango.UltimoUsado >= rango.Hasta)
+                rango.Activo = false;
+
+            return siguiente;
+        }
 
         int ultimo = await _db.Ventas
             .Where(v => v.TipoDocumento == tipoDocumento && v.Estado == "Emitido")
@@ -380,6 +416,323 @@ public sealed class VentaService
         }
 
         return lista;
+    }
+
+    public async Task<List<Venta>> ObtenerLibroVentasAsync(
+        DateTime fechaDesde,
+        DateTime fechaHasta,
+        int? tipoDocumento = null,
+        string? estado = null,
+        string? busqueda = null)
+    {
+        DateTime inicio = fechaDesde.Date;
+        DateTime fin = fechaHasta.Date.AddDays(1);
+
+        var query = _db.Ventas
+            .AsNoTracking()
+            .Where(v => v.FecDoc >= inicio && v.FecDoc < fin)
+            .Where(v => v.TipoDocumento == 39 || v.TipoDocumento == 33 || v.TipoDocumento == 61 || v.TipoDocumento == 56)
+            .Where(v => v.Estado == "Emitido" || (v.Estado == "Anulado" && v.NroDTE > 0));
+
+        if (tipoDocumento.HasValue)
+            query = query.Where(v => v.TipoDocumento == tipoDocumento.Value);
+
+        if (!string.IsNullOrWhiteSpace(estado) &&
+            !string.Equals(estado.Trim(), "Todos", StringComparison.OrdinalIgnoreCase))
+        {
+            string est = estado.Trim();
+            query = query.Where(v => v.Estado == est);
+        }
+
+        var lista = await query
+            .OrderByDescending(v => v.FecDoc)
+            .ThenByDescending(v => v.VentaID)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            lista = lista
+                .Where(v => BuscadorHelper.CoincidePorInicioDePalabra(
+                    busqueda,
+                    v.NroTicket.ToString(),
+                    v.NroDTE.ToString(),
+                    v.ClienteNombre,
+                    v.ClienteRut,
+                    v.Vendedor,
+                    v.Documento,
+                    v.MedioPago))
+                .ToList();
+        }
+
+        return lista;
+    }
+
+    public Task<Venta> EmitirNotaCreditoAsync(
+        int ventaOrigenId,
+        int codRef,
+        string razonRef,
+        int montoCorreccionBruto,
+        string usuarioOperador,
+        bool devolverStock,
+        IReadOnlyList<ItemDevolucionNotaCredito>? itemsDevolucion = null)
+        => EmitirNotaAjusteAsync(ventaOrigenId, 61, codRef, razonRef, montoCorreccionBruto, usuarioOperador, devolverStock, itemsDevolucion);
+
+    public async Task<SaldoNotaCreditoInfo> ObtenerSaldoNotaCreditoAsync(int ventaOrigenId)
+    {
+        var origen = await _db.Ventas
+            .AsNoTracking()
+            .FirstOrDefaultAsync(v => v.VentaID == ventaOrigenId)
+            ?? throw new InvalidOperationException("No se encontró el documento.");
+
+        var ncsPrevias = await _db.Ventas
+            .AsNoTracking()
+            .Include(v => v.Detalles)
+            .Where(v => v.VentaReferenciaID == ventaOrigenId
+                     && v.TipoDocumento == 61
+                     && v.Estado == "Emitido"
+                     && (v.CodRef == 1 || v.CodRef == 3))
+            .ToListAsync();
+
+        int acreditado = ncsPrevias.Sum(v => v.Total);
+        int saldo = Math.Max(0, origen.Total - acreditado);
+
+        var devueltas = ncsPrevias
+            .SelectMany(v => v.Detalles)
+            .GroupBy(d => d.ProductoID)
+            .ToDictionary(g => g.Key, g => g.Sum(d => d.Cantidad));
+
+        return new SaldoNotaCreditoInfo(origen.Total, acreditado, saldo, devueltas);
+    }
+
+    public async Task<Venta> EmitirNotaAjusteAsync(
+        int ventaOrigenId,
+        int tipoDocumentoNota,
+        int codRef,
+        string razonRef,
+        int montoCorreccionBruto,
+        string usuarioOperador,
+        bool devolverStock,
+        IReadOnlyList<ItemDevolucionNotaCredito>? itemsDevolucion = null)
+    {
+        if (tipoDocumentoNota is not (61 or 56))
+            throw new InvalidOperationException("Solo se admiten Notas de Crédito (61) o Notas de Débito (56).");
+
+        if (codRef is not (1 or 2 or 3))
+            throw new InvalidOperationException("El código de referencia debe ser 1 (Anula), 2 (Corrige texto) o 3 (Corrige montos).");
+
+        if (string.IsNullOrWhiteSpace(razonRef))
+            throw new InvalidOperationException("Debes indicar el motivo del documento.");
+
+        await using var tr = await _db.Database.BeginTransactionAsync();
+        try
+        {
+            var origen = await _db.Ventas
+                .Include(v => v.Detalles)
+                .FirstOrDefaultAsync(v => v.VentaID == ventaOrigenId)
+                ?? throw new InvalidOperationException("No se encontró el documento de referencia.");
+
+            if (!string.Equals(origen.Estado, "Emitido", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Solo se puede emitir una nota sobre un documento en estado Emitido.");
+
+            if (tipoDocumentoNota == 61 && origen.TipoDocumento is not (39 or 33))
+                throw new InvalidOperationException("La Nota de Crédito solo puede referenciar Boletas (39) o Facturas (33).");
+
+            if (tipoDocumentoNota == 56 && origen.TipoDocumento is not (39 or 33 or 61))
+                throw new InvalidOperationException("La Nota de Débito solo puede referenciar Boletas (39), Facturas (33) o Notas de Crédito (61).");
+
+            int saldoDisponibleNc = origen.Total;
+            int montoYaAcreditado = 0;
+            Dictionary<int, int> yaDevueltas = [];
+
+            if (tipoDocumentoNota == 61)
+            {
+                var ncsPrevias = await _db.Ventas
+                    .Include(v => v.Detalles)
+                    .Where(v => v.VentaReferenciaID == ventaOrigenId
+                             && v.TipoDocumento == 61
+                             && v.Estado == "Emitido"
+                             && (v.CodRef == 1 || v.CodRef == 3))
+                    .ToListAsync();
+
+                montoYaAcreditado = ncsPrevias.Sum(v => v.Total);
+                saldoDisponibleNc = Math.Max(0, origen.Total - montoYaAcreditado);
+                yaDevueltas = ncsPrevias
+                    .SelectMany(v => v.Detalles)
+                    .GroupBy(d => d.ProductoID)
+                    .ToDictionary(g => g.Key, g => g.Sum(d => d.Cantidad));
+
+                if (codRef == 1 && montoYaAcreditado > 0)
+                    throw new InvalidOperationException($"Este documento ya tiene Notas de Crédito previas por {montoYaAcreditado:N0}. Usa la opción 3 por el saldo disponible ({saldoDisponibleNc:N0}).");
+            }
+
+            int folioNota = await ObtenerSiguienteNroDteAsync(tipoDocumentoNota);
+
+            int totalNota;
+            int netoNota;
+            int ivaNota;
+            int subTotalNota;
+            int descuentoNota;
+
+            if (codRef == 1)
+            {
+                totalNota = origen.Total;
+                netoNota = origen.Neto;
+                ivaNota = origen.Iva;
+                subTotalNota = origen.SubTotal;
+                descuentoNota = origen.Descuento;
+
+                origen.Estado = "Anulado";
+
+                if (tipoDocumentoNota == 61 && devolverStock && origen.Detalles.Count > 0)
+                {
+                    var ids = origen.Detalles.Select(d => d.ProductoID).Distinct().ToList();
+                    var productos = await _db.Productos
+                        .Where(p => ids.Contains(p.ProductoID))
+                        .ToDictionaryAsync(p => p.ProductoID);
+
+                    foreach (var det in origen.Detalles)
+                    {
+                        if (productos.TryGetValue(det.ProductoID, out var prod))
+                            prod.Stock += det.Cantidad;
+                    }
+                }
+            }
+            else if (codRef == 2)
+            {
+                totalNota = 0;
+                netoNota = 0;
+                ivaNota = 0;
+                subTotalNota = 0;
+                descuentoNota = 0;
+            }
+            else
+            {
+                if (tipoDocumentoNota == 61 && itemsDevolucion is { Count: > 0 })
+                {
+                    foreach (var item in itemsDevolucion)
+                    {
+                        int comprado = origen.Detalles
+                            .Where(d => d.ProductoID == item.ProductoID)
+                            .Sum(d => d.Cantidad);
+                        int devueltoAntes = yaDevueltas.GetValueOrDefault(item.ProductoID, 0);
+                        int maxPermitido = Math.Max(0, comprado - devueltoAntes);
+                        if (item.CantidadDevolver <= 0 || item.CantidadDevolver > maxPermitido)
+                            throw new InvalidOperationException($"Cantidad inválida para {item.NombreProducto}. Disponible para devolver: {maxPermitido}.");
+                    }
+
+                    int sumaItems = itemsDevolucion.Sum(i => i.SubTotal);
+                    if (sumaItems <= 0 || sumaItems > saldoDisponibleNc)
+                        throw new InvalidOperationException($"El monto devuelto debe ser mayor a $0 y no superar el saldo disponible ({saldoDisponibleNc:N0}).");
+
+                    totalNota = sumaItems;
+                    netoNota = (int)Math.Round(totalNota / 1.19m, MidpointRounding.AwayFromZero);
+                    ivaNota = totalNota - netoNota;
+                    subTotalNota = totalNota;
+                    descuentoNota = 0;
+
+                    if (devolverStock)
+                    {
+                        var ids = itemsDevolucion.Select(d => d.ProductoID).Distinct().ToList();
+                        var productos = await _db.Productos
+                            .Where(p => ids.Contains(p.ProductoID))
+                            .ToDictionaryAsync(p => p.ProductoID);
+
+                        foreach (var item in itemsDevolucion)
+                        {
+                            if (productos.TryGetValue(item.ProductoID, out var prod))
+                                prod.Stock += item.CantidadDevolver;
+                        }
+                    }
+                }
+                else
+                {
+                    if (montoCorreccionBruto <= 0)
+                        throw new InvalidOperationException("El monto de corrección debe ser mayor a $0.");
+
+                    if (tipoDocumentoNota == 61 && montoCorreccionBruto > saldoDisponibleNc)
+                        throw new InvalidOperationException($"El monto de la Nota de Crédito no puede superar el saldo disponible ({saldoDisponibleNc:N0}).");
+
+                    totalNota = montoCorreccionBruto;
+                    netoNota = (int)Math.Round(totalNota / 1.19m, MidpointRounding.AwayFromZero);
+                    ivaNota = totalNota - netoNota;
+                    subTotalNota = totalNota;
+                    descuentoNota = 0;
+                }
+            }
+
+            string nombreDoc = tipoDocumentoNota == 56
+                ? "Nota de Débito Electrónica"
+                : "Nota de Crédito Electrónica";
+
+            var nota = new Venta
+            {
+                CajaTurnoID = origen.CajaTurnoID,
+                NroTicket = 0,
+                FechaTicket = DateTime.Now,
+                TipoDocumento = tipoDocumentoNota,
+                Documento = nombreDoc,
+                NroDTE = folioNota,
+                FecDoc = DateTime.Now,
+                SubTotal = subTotalNota,
+                Descuento = descuentoNota,
+                Neto = netoNota,
+                Iva = ivaNota,
+                Total = totalNota,
+                UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? origen.UsuarioOperador : usuarioOperador.Trim(),
+                Vendedor = origen.Vendedor,
+                ClienteNombre = origen.ClienteNombre,
+                ClienteRut = origen.ClienteRut,
+                Estado = "Emitido",
+                MedioPago = tipoDocumentoNota == 56 ? "Nota de Débito" : "Nota de Crédito",
+                Vuelto = 0,
+                VentaReferenciaID = origen.VentaID,
+                DocReferenciaTipo = origen.TipoDocumento,
+                DocReferenciaFolio = origen.NroDTE,
+                CodRef = codRef,
+                RazonRef = razonRef.Trim()
+            };
+
+            if (codRef == 1)
+            {
+                foreach (var det in origen.Detalles)
+                {
+                    nota.Detalles.Add(new VentaDetalle
+                    {
+                        ProductoID = det.ProductoID,
+                        NombreProducto = det.NombreProducto,
+                        Cantidad = det.Cantidad,
+                        PrecioUnitario = det.PrecioUnitario,
+                        SubTotal = det.SubTotal,
+                        Unidad = det.Unidad
+                    });
+                }
+            }
+            else if (codRef == 3 && tipoDocumentoNota == 61 && itemsDevolucion is { Count: > 0 })
+            {
+                foreach (var item in itemsDevolucion)
+                {
+                    nota.Detalles.Add(new VentaDetalle
+                    {
+                        ProductoID = item.ProductoID,
+                        NombreProducto = item.NombreProducto,
+                        Cantidad = item.CantidadDevolver,
+                        PrecioUnitario = item.PrecioUnitario,
+                        SubTotal = item.SubTotal,
+                        Unidad = item.Unidad
+                    });
+                }
+            }
+
+            _db.Ventas.Add(nota);
+            await _db.SaveChangesAsync();
+            await tr.CommitAsync();
+            return nota;
+        }
+        catch
+        {
+            await tr.RollbackAsync();
+            throw;
+        }
     }
 
     public async Task<Venta> GuardarVentaEnEsperaAsync(

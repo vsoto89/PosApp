@@ -15,6 +15,7 @@ namespace SistemaPOS.Core.Data
         public DbSet<Producto> Productos => Set<Producto>();
         public DbSet<Venta> Ventas => Set<Venta>();
         public DbSet<VentaDetalle> VentaDetalles => Set<VentaDetalle>();
+        public DbSet<Folio> Folios => Set<Folio>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -56,6 +57,12 @@ namespace SistemaPOS.Core.Data
             {
                 entity.HasIndex(d => d.VentaID)
                       .HasDatabaseName("idx_ventadetalles_ventaid");
+            });
+
+            modelBuilder.Entity<Folio>(entity =>
+            {
+                entity.HasIndex(f => f.TipoDocumento)
+                      .HasDatabaseName("idx_folios_tipodoc");
             });
         }
     }

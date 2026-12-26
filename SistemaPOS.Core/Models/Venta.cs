@@ -66,6 +66,21 @@ public class Venta
 
     public int Vuelto { get; set; }
 
+    public int? VentaReferenciaID { get; set; }
+
+    public int? DocReferenciaTipo { get; set; }
+
+    public int? DocReferenciaFolio { get; set; }
+
+    /// <summary>
+    /// Código de referencia SII para Nota de Crédito (61):
+    /// 1 = Anula documento, 2 = Corrige texto, 3 = Corrige montos.
+    /// </summary>
+    public int? CodRef { get; set; }
+
+    [MaxLength(250)]
+    public string? RazonRef { get; set; }
+
     [InverseProperty(nameof(VentaDetalle.Venta))]
     public List<VentaDetalle> Detalles { get; set; } = [];
 }

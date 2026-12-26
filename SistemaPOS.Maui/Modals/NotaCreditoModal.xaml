@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.NotaCreditoModal"
+             BackgroundColor="#80000000">
+
+    <Grid VerticalOptions="Center"
+          HorizontalOptions="Center"
+          Padding="16">
+
+        <Border WidthRequest="540"
+                MaximumHeightRequest="660"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 16"
+                Padding="20">
+            <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+
+                <!-- CABECERA -->
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Border Grid.Column="0"
+                            WidthRequest="38"
+                            HeightRequest="38"
+                            BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 10">
+                        <Label Text="{x:Static helpers:IconosPos.Factura}"
+                               FontFamily="MaterialIcons"
+                               FontSize="19"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#D97706, Dark=#FBBF24}" />
+                    </Border>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                        <Label x:Name="LblTituloModal"
+                               Text="Generar Nota de Crédito (DTE 61)"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                        <Label x:Name="LblDocReferencia"
+                               Text="Documento de referencia"
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <!-- CUERPO SCROLLABLE -->
+                <ScrollView Grid.Row="1">
+                    <VerticalStackLayout Spacing="12">
+
+                        <!-- INFO DOCUMENTO ORIGINAL -->
+                        <Border BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="12,10">
+                            <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="*,Auto" RowSpacing="4">
+                                <Label x:Name="LblClienteOrigen"
+                                       Grid.Row="0" Grid.Column="0"
+                                       Text="Cliente: -"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                <Label x:Name="LblTotalOrigen"
+                                       Grid.Row="0" Grid.Column="1"
+                                       Text="$ 0"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                                <Label x:Name="LblFechaOrigen"
+                                       Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                                       Text="Emitido: -"
+                                       FontSize="11.5"
+                                       TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- TIPO DE REFERENCIA SII (3 OPCIONES) -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Motivo Tributario SII (CodRef)"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Picker x:Name="PkrCodRef"
+                                    FontSize="13"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                    TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                    HeightRequest="40"
+                                    SelectedIndexChanged="OnCodRefChanged" />
+                        </VerticalStackLayout>
+
+                        <!-- SELECTOR MODO EN OPCIÓN 3 DE NOTA DE CRÉDITO -->
+                        <Grid x:Name="PanelSelectorModoNC3"
+                              IsVisible="False"
+                              ColumnDefinitions="*,*"
+                              ColumnSpacing="8">
+                            <Button x:Name="BtnModoMonto"
+                                    Grid.Column="0"
+                                    Text="Descontar Monto"
+                                    HeightRequest="36"
+                                    CornerRadius="8"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    Clicked="OnModoMontoClicked" />
+                            <Button x:Name="BtnModoProductos"
+                                    Grid.Column="1"
+                                    Text="Devolver Productos"
+                                    HeightRequest="36"
+                                    CornerRadius="8"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    Clicked="OnModoProductosClicked" />
+                        </Grid>
+
+                        <!-- PANEL DEVOLUCIÓN DE PRODUCTOS (OPCIÓN 3 POR PRODUCTOS) -->
+                        <Border x:Name="PanelDevolucionProductos"
+                                IsVisible="False"
+                                BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="10">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Selecciona las cantidades a devolver:"
+                                       FontSize="11.5"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                                <CollectionView x:Name="CvProductosDevolucion"
+                                                MaximumHeightRequest="190">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="*,Auto,Auto"
+                                                  ColumnSpacing="8"
+                                                  Padding="2,5">
+                                                <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                                    <Label Text="{Binding NombreProducto}"
+                                                           FontSize="12"
+                                                           FontAttributes="Bold"
+                                                           LineBreakMode="TailTruncation"
+                                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                                    <Label Text="{Binding InfoComprado}"
+                                                           FontSize="10.5"
+                                                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                                </VerticalStackLayout>
+
+                                                <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                                    <Button Text="-"
+                                                            WidthRequest="28"
+                                                            HeightRequest="28"
+                                                            Padding="0"
+                                                            CornerRadius="6"
+                                                            FontSize="13"
+                                                            FontAttributes="Bold"
+                                                            BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                                            TextColor="{AppThemeBinding Light=#0F172A, Dark=White}"
+                                                            Clicked="OnRestarDevolucionClicked" />
+                                                    <Label Text="{Binding CantidadTexto}"
+                                                           WidthRequest="44"
+                                                           HorizontalTextAlignment="Center"
+                                                           VerticalTextAlignment="Center"
+                                                           FontSize="12"
+                                                           FontAttributes="Bold"
+                                                           TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                                                    <Button Text="+"
+                                                            WidthRequest="28"
+                                                            HeightRequest="28"
+                                                            Padding="0"
+                                                            CornerRadius="6"
+                                                            FontSize="13"
+                                                            FontAttributes="Bold"
+                                                            BackgroundColor="{AppThemeBinding Light=#DBEAFE, Dark=#1E3A8A}"
+                                                            TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                                            Clicked="OnSumarDevolucionClicked" />
+                                                </HorizontalStackLayout>
+
+                                                <Label Grid.Column="2"
+                                                       Text="{Binding SubtotalTexto}"
+                                                       WidthRequest="72"
+                                                       HorizontalTextAlignment="End"
+                                                       VerticalTextAlignment="Center"
+                                                       FontSize="12"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light=#B45309, Dark=#FBBF24}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+
+                                <Grid ColumnDefinitions="*,Auto" Padding="2,4,2,0">
+                                    <Label Grid.Column="0" Text="Total devolución seleccionada:" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Label x:Name="LblTotalDevolucionProductos" Grid.Column="1" Text="$ 0" FontSize="13" FontAttributes="Bold" TextColor="#D97706" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- OPCIÓN 1 O OPCIÓN 3 (POR PRODUCTOS): DEVOLVER STOCK -->
+                        <Grid x:Name="PanelDevolverStock"
+                              ColumnDefinitions="*,Auto"
+                              Padding="4,2">
+                            <Label Grid.Column="0"
+                                   Text="Devolver productos al stock del inventario"
+                                   FontSize="12.5"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                            <Switch x:Name="SwDevolverStock"
+                                    Grid.Column="1"
+                                    IsToggled="True"
+                                    OnColor="#10B981"
+                                    VerticalOptions="Center" />
+                        </Grid>
+
+                        <!-- OPCIÓN 3 (POR MONTO): MONTO CORRECCIÓN -->
+                        <VerticalStackLayout x:Name="PanelMontoCorreccion"
+                                             IsVisible="False"
+                                             Spacing="4">
+                            <Label x:Name="LblMontoCorreccion"
+                                   Text="Monto a descontar / corregir (Bruto CLP)"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtMontoCorreccion"
+                                   Keyboard="Numeric"
+                                   Placeholder="Ej: 5.000"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                   HeightRequest="40"
+                                   TextChanged="OnMontoChanged" />
+                        </VerticalStackLayout>
+
+                        <!-- RAZÓN / GLOSA -->
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Razón / Observación"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtRazonRef"
+                                   Placeholder="Ej: Devolución de mercadería / Error en facturación..."
+                                   FontSize="13"
+                                   BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                   HeightRequest="40" />
+                        </VerticalStackLayout>
+
+                        <Label x:Name="LblError"
+                               IsVisible="False"
+                               FontSize="12"
+                               TextColor="#EF4444" />
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- BOTONES -->
+                <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                    <Button Grid.Column="0"
+                            Text="Cancelar"
+                            HeightRequest="42"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                            TextColor="{AppThemeBinding Light=#475569, Dark=#E2E8F0}"
+                            Clicked="OnCancelarClicked" />
+
+                    <Button x:Name="BtnConfirmar"
+                            Grid.Column="1"
+                            Text="Emitir Nota de Crédito"
+                            HeightRequest="42"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="#D97706"
+                            TextColor="White"
+                            Clicked="OnConfirmarClicked" />
+                </Grid>
+
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

@@ -80,7 +80,7 @@
 
                     <Border x:Name="ItemNavLibroVentas" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarLibroVentasClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.Boleta}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
@@ -100,7 +100,7 @@
 
                     <Border x:Name="ItemNavFolios" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarFoliosClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.Folios}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
@@ -196,40 +196,52 @@
                                  Padding="10,6,10,12"
                                  Spacing="6">
 
-                <!-- Selector Modo Oscuro fijo (nunca se recorta) -->
+                <!-- Selector Tema fijo: Sistema / Claro / Oscuro -->
                 <Border Stroke="#38FFFFFF"
                         StrokeThickness="1"
                         BackgroundColor="#1EFFFFFF"
-                        Padding="10,6">
+                        Padding="8,7">
                     <Border.StrokeShape>
                         <RoundRectangle CornerRadius="10" />
                     </Border.StrokeShape>
 
-                    <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
-                        <Label Grid.Column="0"
-                               Text="Modo Oscuro"
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Tema de la aplicación"
                                FontFamily="Segoe UI"
-                               FontSize="12"
+                               FontSize="11"
                                FontAttributes="Bold"
-                               TextColor="#E0E7FF"
-                               VerticalOptions="Center" />
+                               TextColor="#C7D2FE" />
 
-                        <HorizontalStackLayout Grid.Column="1"
-                                               Spacing="6"
-                                               VerticalOptions="Center">
-                            <Label Text="☀️"
-                                   FontSize="13"
-                                   VerticalOptions="Center" />
-                            <Switch x:Name="SwModoOscuro"
-                                    OnColor="#60A5FA"
-                                    ThumbColor="White"
-                                    VerticalOptions="Center"
-                                    Toggled="OnModoOscuroToggled" />
-                            <Label Text="🌙"
-                                   FontSize="13"
-                                   VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Grid>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
+                            <Button x:Name="BtnTemaSistema"
+                                    Grid.Column="0"
+                                    Text="Sistema"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    HeightRequest="28"
+                                    Padding="2,0"
+                                    CornerRadius="7"
+                                    Clicked="OnTemaSistemaClicked" />
+                            <Button x:Name="BtnTemaClaro"
+                                    Grid.Column="1"
+                                    Text="☀️ Claro"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    HeightRequest="28"
+                                    Padding="2,0"
+                                    CornerRadius="7"
+                                    Clicked="OnTemaClaroClicked" />
+                            <Button x:Name="BtnTemaOscuro"
+                                    Grid.Column="2"
+                                    Text="🌙 Oscuro"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    HeightRequest="28"
+                                    Padding="2,0"
+                                    CornerRadius="7"
+                                    Clicked="OnTemaOscuroClicked" />
+                        </Grid>
+                    </VerticalStackLayout>
                 </Border>
 
                 <BoxView HeightRequest="1"

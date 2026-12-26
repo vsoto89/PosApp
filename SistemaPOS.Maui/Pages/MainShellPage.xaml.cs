@@ -12,6 +12,8 @@ public partial class MainShellPage : ContentPage
 
     private CajaPage? _cajaPage;
     private VentaPage? _ventaPage;
+    private LibroVentasPage? _libroVentasPage;
+    private FoliosPage? _foliosPage;
     private ProductosPage? _productosPage;
     private UsuariosPage? _usuariosPage;
 
@@ -31,28 +33,19 @@ public partial class MainShellPage : ContentPage
 
     private void CargarPreferenciaTema()
     {
-        // Recuperar preferencia guardada (por defecto falso = claro)
-        bool esModoOscuro = Preferences.Default.Get("Preferencias_ModoOscuro", false);
-        
-        // Evitar disparar el evento Toggled innecesariamente al cargar
-        SwModoOscuro.Toggled -= OnModoOscuroToggled;
-        SwModoOscuro.IsToggled = esModoOscuro;
-        SwModoOscuro.Toggled += OnModoOscuroToggled;
-
-        AplicarTema(esModoOscuro);
+        var modo = Helpers.TemaHelper.ObtenerTemaGuardado();
+        Helpers.TemaHelper.AplicarYGuardar(modo);
+        Helpers.TemaHelper.ActualizarBotones(modo, BtnTemaSistema, BtnTemaClaro, BtnTemaOscuro, esBarraLateral: true);
     }
 
-    private void OnModoOscuroToggled(object? sender, ToggledEventArgs e)
-    {
-        bool esModoOscuro = e.Value;
-        Preferences.Default.Set("Preferencias_ModoOscuro", esModoOscuro);
-        AplicarTema(esModoOscuro);
-    }
+    private void OnTemaSistemaClicked(object? sender, EventArgs e) => SeleccionarTema(Helpers.ModoTemaApp.Sistema);
+    private void OnTemaClaroClicked(object? sender, EventArgs e) => SeleccionarTema(Helpers.ModoTemaApp.Claro);
+    private void OnTemaOscuroClicked(object? sender, EventArgs e) => SeleccionarTema(Helpers.ModoTemaApp.Oscuro);
 
-    private void AplicarTema(bool esModoOscuro)
+    private void SeleccionarTema(Helpers.ModoTemaApp modo)
     {
-        // Cambiar el tema global de MAUI
-        Application.Current!.UserAppTheme = esModoOscuro ? AppTheme.Dark : AppTheme.Light;
+        Helpers.TemaHelper.AplicarYGuardar(modo);
+        Helpers.TemaHelper.ActualizarBotones(modo, BtnTemaSistema, BtnTemaClaro, BtnTemaOscuro, esBarraLateral: true);
     }
 
     private void ConfigurarCabeceraUsuario()
@@ -262,6 +255,44 @@ public partial class MainShellPage : ContentPage
         await _productosPage.CargarDatosAsync();
     }
 
+    private void OnNavegarLibroVentasClicked(object? sender, EventArgs e)
+    {
+        AbrirLibroVentas();
+    }
+
+    private async void AbrirLibroVentas()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavLibroVentas) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavLibroVentas);
+        LblTituloVista.Text = "Libro de Ventas LVE";
+        await Task.Yield();
+
+        _libroVentasPage ??= new LibroVentasPage(_usuarioActual);
+        ContentArea.Content = _libroVentasPage.Content;
+        await _libroVentasPage.CargarDatosAsync();
+    }
+
+    private void OnNavegarFoliosClicked(object? sender, EventArgs e)
+    {
+        AbrirControlFolios();
+    }
+
+    private async void AbrirControlFolios()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavFolios) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavFolios);
+        LblTituloVista.Text = "Control de Folios SII (CAF)";
+        await Task.Yield();
+
+        _foliosPage ??= new FoliosPage(_usuarioActual);
+        ContentArea.Content = _foliosPage.Content;
+        await _foliosPage.CargarDatosAsync();
+    }
+
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
     {
         string titulo = "Sección";
@@ -371,9 +402,9 @@ public partial class MainShellPage : ContentPage
         [
             new("CAJA", ItemNavCaja, AbrirControlDeCaja),
             new("VENTAS", ItemNavVentas, AbrirPuntoDeVenta),
-            new("LIBRO_VENTAS", ItemNavLibroVentas, () => OnNavegarSeccionClicked(ItemNavLibroVentas, EventArgs.Empty)),
+            new("LIBRO_VENTAS", ItemNavLibroVentas, AbrirLibroVentas),
             new("LIBRO_COMPRAS", ItemNavLibroCompras, () => OnNavegarSeccionClicked(ItemNavLibroCompras, EventArgs.Empty)),
-            new("FOLIOS", ItemNavFolios, () => OnNavegarSeccionClicked(ItemNavFolios, EventArgs.Empty)),
+            new("FOLIOS", ItemNavFolios, AbrirControlFolios),
             new("COMPRAS", ItemNavCompras, () => OnNavegarSeccionClicked(ItemNavCompras, EventArgs.Empty)),
             new("CLIENTES", ItemNavClientes, () => OnNavegarSeccionClicked(ItemNavClientes, EventArgs.Empty)),
             new("COBRAR", ItemNavCobrar, () => OnNavegarSeccionClicked(ItemNavCobrar, EventArgs.Empty)),

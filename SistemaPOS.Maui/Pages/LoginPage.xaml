@@ -67,31 +67,42 @@
                   Padding="48,28,48,48"
                   MinimumHeightRequest="520">
 
-                <!-- Selector Modo Claro / Oscuro en esquina superior derecha -->
+                <!-- Selector Tema: Sistema / Claro / Oscuro en esquina superior derecha -->
                 <Border Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
-                        Padding="12,5"
+                        Padding="4"
                         HorizontalOptions="End"
                         VerticalOptions="Start">
                     <Border.StrokeShape>
-                        <RoundRectangle CornerRadius="20" />
+                        <RoundRectangle CornerRadius="18" />
                     </Border.StrokeShape>
 
-                    <HorizontalStackLayout Spacing="8" VerticalOptions="Center">
-                        <Label Text="☀️"
-                               FontSize="14"
-                               VerticalOptions="Center" />
-
-                        <Switch x:Name="SwModoOscuroLogin"
-                                OnColor="#3B82F6"
-                                ThumbColor="White"
-                                VerticalOptions="Center"
-                                Toggled="OnModoOscuroToggled" />
-
-                        <Label Text="🌙"
-                               FontSize="14"
-                               VerticalOptions="Center" />
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Button x:Name="BtnTemaSistema"
+                                Text="Sistema"
+                                FontSize="11.5"
+                                FontAttributes="Bold"
+                                HeightRequest="30"
+                                Padding="10,0"
+                                CornerRadius="14"
+                                Clicked="OnTemaSistemaClicked" />
+                        <Button x:Name="BtnTemaClaro"
+                                Text="☀️ Claro"
+                                FontSize="11.5"
+                                FontAttributes="Bold"
+                                HeightRequest="30"
+                                Padding="10,0"
+                                CornerRadius="14"
+                                Clicked="OnTemaClaroClicked" />
+                        <Button x:Name="BtnTemaOscuro"
+                                Text="🌙 Oscuro"
+                                FontSize="11.5"
+                                FontAttributes="Bold"
+                                HeightRequest="30"
+                                Padding="10,0"
+                                CornerRadius="14"
+                                Clicked="OnTemaOscuroClicked" />
                     </HorizontalStackLayout>
                 </Border>
 

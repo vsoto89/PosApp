@@ -6,7 +6,6 @@ namespace SistemaPOS.Maui.Pages;
 
 public partial class LoginPage : ContentPage
 {
-    private const string PrefModoOscuro = "Preferencias_ModoOscuro";
     private const string PrefUsuarioRecordado = "pos_login_usuario";
     private const string PrefRecordarme = "pos_login_recordarme";
     private const string PrefAbrirMaximizado = "pos_login_maximizado";
@@ -112,27 +111,19 @@ public partial class LoginPage : ContentPage
 
     private void CargarPreferenciaTema()
     {
-        bool esModoOscuro = Preferences.Default.Get(PrefModoOscuro, false);
-
-        SwModoOscuroLogin.Toggled -= OnModoOscuroToggled;
-        SwModoOscuroLogin.IsToggled = esModoOscuro;
-        SwModoOscuroLogin.Toggled += OnModoOscuroToggled;
-
-        if (Application.Current is not null)
-        {
-            Application.Current.UserAppTheme = esModoOscuro ? AppTheme.Dark : AppTheme.Light;
-        }
+        var modo = TemaHelper.ObtenerTemaGuardado();
+        TemaHelper.AplicarYGuardar(modo);
+        TemaHelper.ActualizarBotones(modo, BtnTemaSistema, BtnTemaClaro, BtnTemaOscuro, esBarraLateral: false);
     }
 
-    private void OnModoOscuroToggled(object? sender, ToggledEventArgs e)
-    {
-        bool esModoOscuro = e.Value;
-        Preferences.Default.Set(PrefModoOscuro, esModoOscuro);
+    private void OnTemaSistemaClicked(object? sender, EventArgs e) => SeleccionarTema(ModoTemaApp.Sistema);
+    private void OnTemaClaroClicked(object? sender, EventArgs e) => SeleccionarTema(ModoTemaApp.Claro);
+    private void OnTemaOscuroClicked(object? sender, EventArgs e) => SeleccionarTema(ModoTemaApp.Oscuro);
 
-        if (Application.Current is not null)
-        {
-            Application.Current.UserAppTheme = esModoOscuro ? AppTheme.Dark : AppTheme.Light;
-        }
+    private void SeleccionarTema(ModoTemaApp modo)
+    {
+        TemaHelper.AplicarYGuardar(modo);
+        TemaHelper.ActualizarBotones(modo, BtnTemaSistema, BtnTemaClaro, BtnTemaOscuro, esBarraLateral: false);
     }
 
     private void EnfocarCampoInicial()
