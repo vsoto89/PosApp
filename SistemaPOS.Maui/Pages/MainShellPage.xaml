@@ -110,7 +110,7 @@
 
                     <Border x:Name="ItemNavCompras" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarComprasClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
@@ -216,30 +216,51 @@
                             <Button x:Name="BtnTemaSistema"
                                     Grid.Column="0"
                                     Text="Sistema"
-                                    FontSize="11"
+                                    FontSize="10.5"
                                     FontAttributes="Bold"
                                     HeightRequest="28"
                                     Padding="2,0"
                                     CornerRadius="7"
-                                    Clicked="OnTemaSistemaClicked" />
+                                    ContentLayout="Left,3"
+                                    Clicked="OnTemaSistemaClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons"
+                                                     Glyph="{x:Static helpers:IconosPos.TemaSistema}"
+                                                     Size="12" />
+                                </Button.ImageSource>
+                            </Button>
                             <Button x:Name="BtnTemaClaro"
                                     Grid.Column="1"
-                                    Text="☀️ Claro"
-                                    FontSize="11"
+                                    Text="Claro"
+                                    FontSize="10.5"
                                     FontAttributes="Bold"
                                     HeightRequest="28"
                                     Padding="2,0"
                                     CornerRadius="7"
-                                    Clicked="OnTemaClaroClicked" />
+                                    ContentLayout="Left,3"
+                                    Clicked="OnTemaClaroClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons"
+                                                     Glyph="{x:Static helpers:IconosPos.TemaClaro}"
+                                                     Size="12" />
+                                </Button.ImageSource>
+                            </Button>
                             <Button x:Name="BtnTemaOscuro"
                                     Grid.Column="2"
-                                    Text="🌙 Oscuro"
-                                    FontSize="11"
+                                    Text="Oscuro"
+                                    FontSize="10.5"
                                     FontAttributes="Bold"
                                     HeightRequest="28"
                                     Padding="2,0"
                                     CornerRadius="7"
-                                    Clicked="OnTemaOscuroClicked" />
+                                    ContentLayout="Left,3"
+                                    Clicked="OnTemaOscuroClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons"
+                                                     Glyph="{x:Static helpers:IconosPos.TemaOscuro}"
+                                                     Size="12" />
+                                </Button.ImageSource>
+                            </Button>
                         </Grid>
                     </VerticalStackLayout>
                 </Border>

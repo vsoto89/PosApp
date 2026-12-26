@@ -86,23 +86,44 @@
                                 HeightRequest="30"
                                 Padding="10,0"
                                 CornerRadius="14"
-                                Clicked="OnTemaSistemaClicked" />
+                                ContentLayout="Left,4"
+                                Clicked="OnTemaSistemaClicked">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="MaterialIcons"
+                                                 Glyph="{x:Static helpers:IconosPos.TemaSistema}"
+                                                 Size="14" />
+                            </Button.ImageSource>
+                        </Button>
                         <Button x:Name="BtnTemaClaro"
-                                Text="☀️ Claro"
+                                Text="Claro"
                                 FontSize="11.5"
                                 FontAttributes="Bold"
                                 HeightRequest="30"
                                 Padding="10,0"
                                 CornerRadius="14"
-                                Clicked="OnTemaClaroClicked" />
+                                ContentLayout="Left,4"
+                                Clicked="OnTemaClaroClicked">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="MaterialIcons"
+                                                 Glyph="{x:Static helpers:IconosPos.TemaClaro}"
+                                                 Size="14" />
+                            </Button.ImageSource>
+                        </Button>
                         <Button x:Name="BtnTemaOscuro"
-                                Text="🌙 Oscuro"
+                                Text="Oscuro"
                                 FontSize="11.5"
                                 FontAttributes="Bold"
                                 HeightRequest="30"
                                 Padding="10,0"
                                 CornerRadius="14"
-                                Clicked="OnTemaOscuroClicked" />
+                                ContentLayout="Left,4"
+                                Clicked="OnTemaOscuroClicked">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="MaterialIcons"
+                                                 Glyph="{x:Static helpers:IconosPos.TemaOscuro}"
+                                                 Size="14" />
+                            </Button.ImageSource>
+                        </Button>
                     </HorizontalStackLayout>
                 </Border>
 

@@ -58,12 +58,19 @@ public static class TemaHelper
 
     private static void AplicarEstiloBoton(Button btn, bool seleccionado, bool esBarraLateral)
     {
+        var icono = btn.ImageSource as FontImageSource;
+
         if (seleccionado)
         {
             btn.BackgroundColor = esBarraLateral
                 ? Color.FromArgb("#3B82F6")
                 : Color.FromArgb("#2563EB");
             btn.TextColor = Colors.White;
+            if (icono is not null)
+            {
+                icono.RemoveBinding(FontImageSource.ColorProperty);
+                icono.Color = Colors.White;
+            }
             return;
         }
 
@@ -71,14 +78,17 @@ public static class TemaHelper
 
         if (esBarraLateral)
         {
-            btn.TextColor = Color.FromArgb("#C7D2FE");
+            var colorInactivo = Color.FromArgb("#C7D2FE");
+            btn.TextColor = colorInactivo;
+            if (icono is not null)
+                icono.Color = colorInactivo;
         }
         else
         {
-            btn.SetAppThemeColor(
-                Button.TextColorProperty,
-                Color.FromArgb("#475569"),
-                Color.FromArgb("#CBD5E1"));
+            var claro = Color.FromArgb("#475569");
+            var oscuro = Color.FromArgb("#CBD5E1");
+            btn.SetAppThemeColor(Button.TextColorProperty, claro, oscuro);
+            icono?.SetAppThemeColor(FontImageSource.ColorProperty, claro, oscuro);
         }
     }
 }

@@ -14,6 +14,7 @@ public partial class MainShellPage : ContentPage
     private VentaPage? _ventaPage;
     private LibroVentasPage? _libroVentasPage;
     private FoliosPage? _foliosPage;
+    private ComprasPage? _comprasPage;
     private ProductosPage? _productosPage;
     private UsuariosPage? _usuariosPage;
 
@@ -293,6 +294,25 @@ public partial class MainShellPage : ContentPage
         await _foliosPage.CargarDatosAsync();
     }
 
+    private void OnNavegarComprasClicked(object? sender, EventArgs e)
+    {
+        AbrirRecepcionCompras();
+    }
+
+    private async void AbrirRecepcionCompras()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavCompras) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavCompras);
+        LblTituloVista.Text = "Recepción de Compras";
+        await Task.Yield();
+
+        _comprasPage ??= new ComprasPage(_usuarioActual);
+        ContentArea.Content = _comprasPage.Content;
+        await _comprasPage.CargarDatosAsync();
+    }
+
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
     {
         string titulo = "Sección";
@@ -405,7 +425,7 @@ public partial class MainShellPage : ContentPage
             new("LIBRO_VENTAS", ItemNavLibroVentas, AbrirLibroVentas),
             new("LIBRO_COMPRAS", ItemNavLibroCompras, () => OnNavegarSeccionClicked(ItemNavLibroCompras, EventArgs.Empty)),
             new("FOLIOS", ItemNavFolios, AbrirControlFolios),
-            new("COMPRAS", ItemNavCompras, () => OnNavegarSeccionClicked(ItemNavCompras, EventArgs.Empty)),
+            new("COMPRAS", ItemNavCompras, AbrirRecepcionCompras),
             new("CLIENTES", ItemNavClientes, () => OnNavegarSeccionClicked(ItemNavClientes, EventArgs.Empty)),
             new("COBRAR", ItemNavCobrar, () => OnNavegarSeccionClicked(ItemNavCobrar, EventArgs.Empty)),
             new("PEDIDOS", ItemNavPedidos, () => OnNavegarSeccionClicked(ItemNavPedidos, EventArgs.Empty)),

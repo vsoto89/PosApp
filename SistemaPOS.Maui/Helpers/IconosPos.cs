@@ -56,4 +56,8 @@ public static class IconosPos
 
     public const string Sol = "☀️";
     public const string Luna = "🌙";
+
+    public const string TemaSistema = "\uE1AB";         // brightness_auto
+    public const string TemaClaro = "\uE518";           // light_mode
+    public const string TemaOscuro = "\uE51C";          // dark_mode
 }
