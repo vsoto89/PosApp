@@ -90,7 +90,7 @@
 
                     <Border x:Name="ItemNavLibroCompras" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarLibroComprasClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.Factura}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
@@ -170,7 +170,7 @@
 
                     <Border x:Name="ItemNavReportes" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarReportesClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.GraficoBarras}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
@@ -180,7 +180,7 @@
 
                     <Border x:Name="ItemNavConfiguracion" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarConfiguracionClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />

@@ -18,6 +18,7 @@ namespace SistemaPOS.Core.Data
         public DbSet<Folio> Folios => Set<Folio>();
         public DbSet<Compra> Compras => Set<Compra>();
         public DbSet<CompraDetalle> CompraDetalles => Set<CompraDetalle>();
+        public DbSet<ConfiguracionPos> ConfiguracionesPos => Set<ConfiguracionPos>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

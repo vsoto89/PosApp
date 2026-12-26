@@ -63,25 +63,61 @@ public partial class VentaPage : ContentPage
         {
             using var scope = _services.CreateScope();
             var productoService = scope.ServiceProvider.GetRequiredService<ProductoService>();
+            var configService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            var config = await configService.ObtenerConfiguracionAsync();
 
             var categoriasDb = await productoService.ObtenerCategoriasAsync();
-            _categorias = ["General", .. categoriasDb.Where(c => !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase))];
+            var catsOrdenadas = ConfiguracionService.AplicarOrdenStrings(
+                categoriasDb.Where(c => !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase)
+                                     && !string.Equals(c, "Sin asignar", StringComparison.OrdinalIgnoreCase)).ToList(),
+                config.OrdenCategoriasJson);
 
-            if (!_categorias.Contains(_categoriaActiva, StringComparer.OrdinalIgnoreCase))
-                _categoriaActiva = "General";
+            _categorias = config.MostrarGeneralYTodasPos
+                ? ["General", .. catsOrdenadas]
+                : catsOrdenadas;
+
+            if (_categorias.Count == 0)
+            {
+                _categoriaActiva = string.Empty;
+            }
+            else if (!_categorias.Contains(_categoriaActiva, StringComparer.OrdinalIgnoreCase))
+            {
+                _categoriaActiva = _categorias[0];
+            }
 
             var familiasDb = await productoService.ObtenerFamiliasPorCategoriaAsync(
-                string.Equals(_categoriaActiva, "General", StringComparison.OrdinalIgnoreCase) ? null : _categoriaActiva);
-            _subFamilias = ["Todas", .. familiasDb.Where(f => !string.Equals(f, "Todas", StringComparison.OrdinalIgnoreCase))];
+                string.IsNullOrWhiteSpace(_categoriaActiva) || string.Equals(_categoriaActiva, "General", StringComparison.OrdinalIgnoreCase)
+                    ? null
+                    : _categoriaActiva);
 
-            if (!_subFamilias.Contains(_subFamiliaActiva, StringComparer.OrdinalIgnoreCase))
-                _subFamiliaActiva = "Todas";
+            var famsOrdenadas = ConfiguracionService.AplicarOrdenStrings(
+                familiasDb.Where(f => !string.Equals(f, "Todas", StringComparison.OrdinalIgnoreCase)).ToList(),
+                config.OrdenFamiliasJson);
+
+            _subFamilias = config.MostrarGeneralYTodasPos
+                ? ["Todas", .. famsOrdenadas]
+                : famsOrdenadas;
+
+            if (config.MostrarGeneralYTodasPos)
+            {
+                if (!_subFamilias.Contains(_subFamiliaActiva, StringComparer.OrdinalIgnoreCase))
+                    _subFamiliaActiva = "Todas";
+            }
+            else
+            {
+                if (!_subFamilias.Contains(_subFamiliaActiva, StringComparer.OrdinalIgnoreCase))
+                    _subFamiliaActiva = string.Empty;
+            }
 
             string filtro = (TxtBuscarProducto.Text ?? string.Empty).Trim();
-            _productos = await productoService.ObtenerProductosActivosAsync(
-                filtro: string.IsNullOrWhiteSpace(filtro) ? null : filtro,
-                categoria: _categoriaActiva,
-                familia: _subFamiliaActiva);
+            bool hayBusqueda = !string.IsNullOrWhiteSpace(filtro);
+
+            var productosDb = await productoService.ObtenerProductosActivosAsync(
+                filtro: hayBusqueda ? filtro : null,
+                categoria: hayBusqueda ? null : (string.IsNullOrWhiteSpace(_categoriaActiva) ? null : _categoriaActiva),
+                familia: hayBusqueda ? null : (string.IsNullOrWhiteSpace(_subFamiliaActiva) ? null : _subFamiliaActiva));
+
+            _productos = ConfiguracionService.AplicarOrdenProductos(productosDb, config.OrdenProductosJson);
 
             CargarVendedores();
             RenderizarCategorias();
@@ -191,7 +227,7 @@ public partial class VentaPage : ContentPage
             btn.Clicked += async (_, _) =>
             {
                 _categoriaActiva = cat;
-                _subFamiliaActiva = "Todas";
+                _subFamiliaActiva = _subFamilias.Contains("Todas", StringComparer.OrdinalIgnoreCase) ? "Todas" : string.Empty;
                 await CargarCatalogoAsync();
             };
 
@@ -237,7 +273,16 @@ public partial class VentaPage : ContentPage
 
             btn.Clicked += async (_, _) =>
             {
-                _subFamiliaActiva = fam;
+                if (!string.Equals(fam, "Todas", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(_subFamiliaActiva, fam, StringComparison.OrdinalIgnoreCase) &&
+                    !_subFamilias.Contains("Todas", StringComparer.OrdinalIgnoreCase))
+                {
+                    _subFamiliaActiva = string.Empty;
+                }
+                else
+                {
+                    _subFamiliaActiva = fam;
+                }
                 await CargarCatalogoAsync();
             };
 

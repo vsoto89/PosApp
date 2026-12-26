@@ -1,0 +1,436 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Pages.ConfiguracionPage"
+             BackgroundColor="{AppThemeBinding Light=#EEF3FB, Dark={StaticResource FondoOscuro}}">
+
+    <Grid RowDefinitions="Auto,*"
+          RowSpacing="12"
+          Padding="14,12">
+
+        <!-- 1. BARRA DE PESTAÑAS SUPERIORES -->
+        <Border Grid.Row="0"
+                BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="8">
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                <Button x:Name="BtnTabOrdenPos"
+                        Grid.Column="0"
+                        Text="Orden Punto de Venta"
+                        HeightRequest="40"
+                        CornerRadius="10"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        Clicked="OnTabOrdenPosClicked" />
+
+                <Button x:Name="BtnTabEmpresa"
+                        Grid.Column="1"
+                        Text="Datos Empresa y Boleta"
+                        HeightRequest="40"
+                        CornerRadius="10"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        Clicked="OnTabEmpresaClicked" />
+
+                <Button x:Name="BtnTabParametros"
+                        Grid.Column="2"
+                        Text="Parámetros del POS"
+                        HeightRequest="40"
+                        CornerRadius="10"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        Clicked="OnTabParametrosClicked" />
+            </Grid>
+        </Border>
+
+        <!-- 2. CONTENIDO DE PESTAÑAS -->
+        <Grid Grid.Row="1">
+
+            <!-- PESTAÑA 1: DISEÑADOR VISUAL DE PUNTO DE VENTA (ARRASTRAR Y SOLTAR) -->
+            <Grid x:Name="PanelOrdenPos"
+                  ColumnDefinitions="*,335"
+                  ColumnSpacing="14">
+
+                <!-- LADO IZQUIERDO: VISTA PREVIA INTERACTIVA DE VENTAPAGE -->
+                <Grid Grid.Column="0"
+                      RowDefinitions="Auto,Auto,*"
+                      RowSpacing="10">
+
+                    <!-- BARRA SUPERIOR DE ACCIONES RÁPIDAS -->
+                    <Border Grid.Row="0"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                            Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 12"
+                            Padding="10,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
+                                <Button Text="Ordenar A–Z"
+                                        HeightRequest="34"
+                                        Padding="12,0"
+                                        CornerRadius="8"
+                                        FontSize="12"
+                                        FontAttributes="Bold"
+                                        BackgroundColor="{AppThemeBinding Light=#E0E7FF, Dark=#1E293B}"
+                                        TextColor="{AppThemeBinding Light=#1E3A8A, Dark=#93C5FD}"
+                                        Clicked="OnOrdenarAlfabeticoClicked" />
+
+                                <Button Text="Más Vendidos (Boletas)"
+                                        HeightRequest="34"
+                                        Padding="12,0"
+                                        CornerRadius="8"
+                                        FontSize="12"
+                                        FontAttributes="Bold"
+                                        BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
+                                        TextColor="{AppThemeBinding Light=#B45309, Dark=#FBBF24}"
+                                        Clicked="OnOrdenarMasVendidosClicked" />
+
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center" Margin="6,0,0,0">
+                                    <Label Text="Mostrar 'General' y 'Todas'"
+                                           FontSize="11.5"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                    <Switch x:Name="SwMostrarGeneral" IsToggled="False" OnColor="#10B981" VerticalOptions="Center" />
+                                </HorizontalStackLayout>
+                            </HorizontalStackLayout>
+
+                            <Button Grid.Column="1"
+                                    Text="Guardar Orden"
+                                    HeightRequest="34"
+                                    Padding="16,0"
+                                    CornerRadius="8"
+                                    FontSize="12.5"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#10B981"
+                                    TextColor="White"
+                                    Clicked="OnGuardarOrdenClicked">
+                                <Button.ImageSource>
+                                    <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static helpers:IconosPos.Guardar}" Size="15" Color="White" />
+                                </Button.ImageSource>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- CATEGORÍAS Y FAMILIAS ARRASTRABLES -->
+                    <VerticalStackLayout Grid.Row="1" Spacing="6">
+                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:IconosPos.Categorias}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Label Text="CATEGORÍAS Y FAMILIAS (arrastra para reordenar o suelta un producto encima):" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        </HorizontalStackLayout>
+
+                        <FlexLayout x:Name="FlexCategoriasPos"
+                                    Wrap="Wrap"
+                                    Direction="Row"
+                                    JustifyContent="Start"
+                                    AlignItems="Center" />
+
+                        <FlexLayout x:Name="FlexFamiliasPos"
+                                    Wrap="Wrap"
+                                    Direction="Row"
+                                    JustifyContent="Start"
+                                    AlignItems="Center"
+                                    IsVisible="False" />
+                    </VerticalStackLayout>
+
+                    <!-- TARJETA CONTENEDORA DE PRODUCTOS (IGUAL A VENTAPAGE) -->
+                    <Border Grid.Row="2"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
+                            Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
+                            StrokeThickness="1"
+                            StrokeShape="RoundRectangle 16"
+                            Padding="14">
+                        <Border.GestureRecognizers>
+                            <DropGestureRecognizer AllowDrop="True" Drop="OnDropEnTableroProductos" />
+                        </Border.GestureRecognizers>
+
+                        <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                            <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                                <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                                    <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="MaterialIcons" FontSize="13" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoOscuro}}" />
+                                    <Label x:Name="LblTituloTableroPos" Text="PRODUCTOS EN VISTA (arrastra las tarjetas)" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#334155, Dark={StaticResource TextoOscuro}}" />
+                                </HorizontalStackLayout>
+                                <Label x:Name="LblEstadoOrden" Grid.Column="1" Text="0 producto(s)" FontSize="11.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </Grid>
+
+                            <ScrollView Grid.Row="1"
+                                        Orientation="Vertical"
+                                        Padding="4,2,0,0"
+                                        VerticalScrollBarVisibility="Default">
+                                <FlexLayout x:Name="FlexProductosPos"
+                                            Wrap="Wrap"
+                                            Direction="Row"
+                                            JustifyContent="Start"
+                                            AlignItems="Start"
+                                            Padding="2,2,2,16" />
+                            </ScrollView>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- LADO DERECHO (REEMPLAZA AL CARRITO): CATÁLOGO SIN ASIGNAR / TODOS -->
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                        Stroke="#3B82F6"
+                        StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="14">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+
+                        <!-- CABECERA -->
+                        <HorizontalStackLayout Grid.Row="0" Spacing="8" VerticalOptions="Center">
+                            <Label Text="{x:Static helpers:IconosPos.Paquete}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="16"
+                                   TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}"
+                                   VerticalOptions="Center" />
+                            <Label Text="CATÁLOGO PARA ARRASTRAR"
+                                   FontSize="13.5"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}"
+                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+
+                        <!-- SELECTOR: SIN ASIGNAR VS TODOS -->
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button x:Name="BtnCatSinAsignar"
+                                    Grid.Column="0"
+                                    Text="Sin Asignar (0)"
+                                    HeightRequest="34"
+                                    CornerRadius="8"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    Clicked="OnCatSinAsignarClicked" />
+                            <Button x:Name="BtnCatTodos"
+                                    Grid.Column="1"
+                                    Text="Todos (0)"
+                                    HeightRequest="34"
+                                    CornerRadius="8"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    Clicked="OnCatTodosClicked" />
+                        </Grid>
+
+                        <!-- BUSCADOR -->
+                        <Entry x:Name="TxtBuscarCatalogoPos"
+                               Grid.Row="2"
+                               Placeholder="Buscar producto para arrastrar..."
+                               PlaceholderColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                               FontSize="12.5"
+                               HeightRequest="36"
+                               ClearButtonVisibility="WhileEditing"
+                               TextChanged="OnBuscarCatalogoPosChanged" />
+
+                        <!-- LISTA DE PRODUCTOS ARRASTRABLES CON IMAGEN -->
+                        <CollectionView x:Name="CvCatalogoPos" Grid.Row="3">
+                            <CollectionView.EmptyView>
+                                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6" Padding="20">
+                                    <Label Text="{x:Static helpers:IconosPos.Check}" FontFamily="MaterialIcons" FontSize="28" HorizontalOptions="Center" TextColor="#10B981" />
+                                    <Label Text="No hay productos en esta vista" FontSize="12" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                </VerticalStackLayout>
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Padding="8"
+                                            Margin="0,3"
+                                            StrokeShape="RoundRectangle 10"
+                                            StrokeThickness="1"
+                                            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark={StaticResource SubCardOscuro}}">
+                                        <Border.GestureRecognizers>
+                                            <DragGestureRecognizer CanDrag="True" DragStarting="OnCatalogoDragStarting" />
+                                        </Border.GestureRecognizers>
+
+                                        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="10">
+                                            <Border Grid.Column="0" WidthRequest="42" HeightRequest="42" StrokeThickness="0" StrokeShape="RoundRectangle 8" BackgroundColor="{AppThemeBinding Light=White, Dark=#0F172A}">
+                                                <Image Source="{Binding Imagen}" Aspect="AspectFit" WidthRequest="38" HeightRequest="38" />
+                                            </Border>
+
+                                            <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                                                <Label Text="{Binding Nombre}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                                <Label Text="{Binding Subtitulo}" FontSize="10.5" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                            </VerticalStackLayout>
+
+                                            <Label Grid.Column="2" Text="{Binding PrecioTexto}" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- PESTAÑA 2: DATOS DE EMPRESA Y BOLETA / TICKET -->
+            <Border x:Name="PanelEmpresa"
+                    IsVisible="False"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20">
+                <Grid RowDefinitions="*,Auto" RowSpacing="14">
+                    <ScrollView Grid.Row="0">
+                        <VerticalStackLayout Spacing="12" MaximumWidthRequest="880" HorizontalOptions="Start">
+                            <Label Text="Datos del Comercio para Boletas, Facturas y Tickets"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="Nombre de Fantasía" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtNombreFantasia" Placeholder="Ej: Minimarket Don Pepe" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Razón Social" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtRazonSocial" Placeholder="Ej: Comercial Soto SpA" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="RUT Empresa" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtRutEmpresa" Placeholder="76.123.456-7" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Giro Comercial" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtGiro" Placeholder="Ej: Venta al por menor en almacenes" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="1.4*,1*" ColumnSpacing="14">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="Dirección" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtDireccion" Placeholder="Av. Principal #123" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Comuna / Ciudad" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtComuna" Placeholder="Santiago" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="Teléfono" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtTelefono" Placeholder="+56 9 1234 5678" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                    <Label Text="Correo / Web" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtEmail" Placeholder="contacto@milocal.cl" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+                            </Grid>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Mensaje al Pie de la Boleta / Ticket" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtMensajePie" Placeholder="¡Gracias por su compra! Cambios dentro de 10 días con boleta." FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                            </VerticalStackLayout>
+
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="20" Padding="0,6">
+                                <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                    <Label Text="Ancho Impresora Térmica" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Picker x:Name="PkrAnchoTicket" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                </VerticalStackLayout>
+
+                                <HorizontalStackLayout Grid.Column="1" Spacing="8" VerticalOptions="End">
+                                    <Label Text="Mostrar RUT en ticket" FontSize="12.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                    <Switch x:Name="SwMostrarRutTicket" IsToggled="True" OnColor="#10B981" />
+                                </HorizontalStackLayout>
+
+                                <HorizontalStackLayout Grid.Column="2" Spacing="8" VerticalOptions="End">
+                                    <Label Text="Imprimir al generar" FontSize="12.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                    <Switch x:Name="SwImprimirAuto" IsToggled="False" OnColor="#10B981" />
+                                </HorizontalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Button Grid.Row="1"
+                            Text="Guardar Datos de Empresa y Boleta"
+                            HeightRequest="42"
+                            Padding="22,0"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="#10B981"
+                            TextColor="White"
+                            HorizontalOptions="Start"
+                            Clicked="OnGuardarEmpresaClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static helpers:IconosPos.Guardar}" Size="15" Color="White" />
+                        </Button.ImageSource>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- PESTAÑA 3: PARÁMETROS DEL POS -->
+            <Border x:Name="PanelParametros"
+                    IsVisible="False"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20">
+                <Grid RowDefinitions="*,Auto" RowSpacing="14">
+                    <VerticalStackLayout Grid.Row="0" Spacing="14" MaximumWidthRequest="640" HorizontalOptions="Start">
+                        <Label Text="Parámetros Operativos del Sistema"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Porcentaje IVA (%)" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtIva" Keyboard="Numeric" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Horas de Turno por Defecto" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtHorasTurno" Keyboard="Numeric" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+                            <VerticalStackLayout Grid.Column="0" Spacing="4">
+                                <Label Text="Alerta Stock Bajo (Unidades)" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtStockUn" Keyboard="Numeric" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Alerta Stock Bajo (Gramos)" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtStockGr" Keyboard="Numeric" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,Auto" Padding="4,6">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Permitir vender productos sin stock" FontSize="13" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                <Label Text="Permite agregar al carrito aunque el stock en sistema sea 0" FontSize="11.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </VerticalStackLayout>
+                            <Switch x:Name="SwVenderSinStock" Grid.Column="1" IsToggled="False" OnColor="#10B981" VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <Button Grid.Row="1"
+                            Text="Guardar Parámetros"
+                            HeightRequest="42"
+                            Padding="22,0"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="#10B981"
+                            TextColor="White"
+                            HorizontalOptions="Start"
+                            Clicked="OnGuardarParametrosClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static helpers:IconosPos.Guardar}" Size="15" Color="White" />
+                        </Button.ImageSource>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

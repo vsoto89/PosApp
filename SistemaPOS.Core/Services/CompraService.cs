@@ -65,6 +65,64 @@ public sealed class CompraService
             .ToListAsync();
     }
 
+    public async Task<List<Compra>> ObtenerLibroComprasAsync(
+        DateTime fechaDesde,
+        DateTime fechaHasta,
+        int? tipoDocumento = null,
+        string? busqueda = null)
+    {
+        DateTime inicio = fechaDesde.Date;
+        DateTime fin = fechaHasta.Date.AddDays(1);
+
+        var query = _db.Compras
+            .AsNoTracking()
+            .Where(c => c.Fecha >= inicio && c.Fecha < fin)
+            .Where(c => c.Estado == "Recibida")
+            .Where(c => c.TipoDocumento == 33 || c.TipoDocumento == 34 || c.TipoDocumento == 61 || c.TipoDocumento == 56);
+
+        if (tipoDocumento.HasValue)
+            query = query.Where(c => c.TipoDocumento == tipoDocumento.Value);
+
+        var lista = await query
+            .OrderByDescending(c => c.Fecha)
+            .ThenByDescending(c => c.CompraID)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            lista = lista
+                .Where(c => BuscadorHelper.CoincidePorInicioDePalabra(
+                    busqueda,
+                    c.FolioDocumento.ToString(),
+                    c.ProveedorNombre,
+                    c.ProveedorRut,
+                    c.Documento,
+                    c.CategoriaGasto ?? string.Empty))
+                .ToList();
+        }
+
+        return lista;
+    }
+
+    public async Task<int> ObtenerIvaDebitoVentasAsync(DateTime fechaDesde, DateTime fechaHasta)
+    {
+        DateTime inicio = fechaDesde.Date;
+        DateTime fin = fechaHasta.Date.AddDays(1);
+
+        int positivos = await _db.Ventas
+            .AsNoTracking()
+            .Where(v => v.FecDoc >= inicio && v.FecDoc < fin && v.Estado == "Emitido")
+            .Where(v => v.TipoDocumento == 39 || v.TipoDocumento == 33 || (v.TipoDocumento == 56 && (v.CodRef == 1 || v.CodRef == 3)))
+            .SumAsync(v => v.Iva);
+
+        int ncParciales = await _db.Ventas
+            .AsNoTracking()
+            .Where(v => v.FecDoc >= inicio && v.FecDoc < fin && v.Estado == "Emitido" && v.TipoDocumento == 61 && v.CodRef == 3)
+            .SumAsync(v => v.Iva);
+
+        return positivos - ncParciales;
+    }
+
     public async Task<Compra> RegistrarCompraAsync(
         Compra compra,
         IReadOnlyList<CompraDetalle> detalles,

@@ -13,8 +13,11 @@ public partial class MainShellPage : ContentPage
     private CajaPage? _cajaPage;
     private VentaPage? _ventaPage;
     private LibroVentasPage? _libroVentasPage;
+    private LibroComprasPage? _libroComprasPage;
     private FoliosPage? _foliosPage;
     private ComprasPage? _comprasPage;
+    private ReportesPage? _reportesPage;
+    private ConfiguracionPage? _configuracionPage;
     private ProductosPage? _productosPage;
     private UsuariosPage? _usuariosPage;
 
@@ -275,6 +278,25 @@ public partial class MainShellPage : ContentPage
         await _libroVentasPage.CargarDatosAsync();
     }
 
+    private void OnNavegarLibroComprasClicked(object? sender, EventArgs e)
+    {
+        AbrirLibroCompras();
+    }
+
+    private async void AbrirLibroCompras()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavLibroCompras) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavLibroCompras);
+        LblTituloVista.Text = "Libro de Compras SII";
+        await Task.Yield();
+
+        _libroComprasPage ??= new LibroComprasPage(_usuarioActual);
+        ContentArea.Content = _libroComprasPage.Content;
+        await _libroComprasPage.CargarDatosAsync();
+    }
+
     private void OnNavegarFoliosClicked(object? sender, EventArgs e)
     {
         AbrirControlFolios();
@@ -311,6 +333,44 @@ public partial class MainShellPage : ContentPage
         _comprasPage ??= new ComprasPage(_usuarioActual);
         ContentArea.Content = _comprasPage.Content;
         await _comprasPage.CargarDatosAsync();
+    }
+
+    private void OnNavegarReportesClicked(object? sender, EventArgs e)
+    {
+        AbrirReportes();
+    }
+
+    private async void AbrirReportes()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavReportes) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavReportes);
+        LblTituloVista.Text = "Reportes y Analítica";
+        await Task.Yield();
+
+        _reportesPage ??= new ReportesPage(_usuarioActual);
+        ContentArea.Content = _reportesPage.Content;
+        await _reportesPage.CargarDatosAsync();
+    }
+
+    private void OnNavegarConfiguracionClicked(object? sender, EventArgs e)
+    {
+        AbrirConfiguracion();
+    }
+
+    private async void AbrirConfiguracion()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavConfiguracion) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavConfiguracion);
+        LblTituloVista.Text = "Configuración del Sistema";
+        await Task.Yield();
+
+        _configuracionPage ??= new ConfiguracionPage(_usuarioActual);
+        ContentArea.Content = _configuracionPage.Content;
+        await _configuracionPage.CargarDatosAsync();
     }
 
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
@@ -423,7 +483,7 @@ public partial class MainShellPage : ContentPage
             new("CAJA", ItemNavCaja, AbrirControlDeCaja),
             new("VENTAS", ItemNavVentas, AbrirPuntoDeVenta),
             new("LIBRO_VENTAS", ItemNavLibroVentas, AbrirLibroVentas),
-            new("LIBRO_COMPRAS", ItemNavLibroCompras, () => OnNavegarSeccionClicked(ItemNavLibroCompras, EventArgs.Empty)),
+            new("LIBRO_COMPRAS", ItemNavLibroCompras, AbrirLibroCompras),
             new("FOLIOS", ItemNavFolios, AbrirControlFolios),
             new("COMPRAS", ItemNavCompras, AbrirRecepcionCompras),
             new("CLIENTES", ItemNavClientes, () => OnNavegarSeccionClicked(ItemNavClientes, EventArgs.Empty)),
@@ -431,8 +491,8 @@ public partial class MainShellPage : ContentPage
             new("PEDIDOS", ItemNavPedidos, () => OnNavegarSeccionClicked(ItemNavPedidos, EventArgs.Empty)),
             new("PRODUCTOS", ItemNavProductos, AbrirProductos),
             new("USUARIOS", ItemNavUsuarios, () => OnNavegarUsuariosClicked(ItemNavUsuarios, EventArgs.Empty)),
-            new("REPORTES", ItemNavReportes, () => OnNavegarSeccionClicked(ItemNavReportes, EventArgs.Empty)),
-            new("CONFIGURACION", ItemNavConfiguracion, () => OnNavegarSeccionClicked(ItemNavConfiguracion, EventArgs.Empty))
+            new("REPORTES", ItemNavReportes, AbrirReportes),
+            new("CONFIGURACION", ItemNavConfiguracion, AbrirConfiguracion)
         ];
 
         foreach (var vista in _vistasMenu)
