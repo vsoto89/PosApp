@@ -1005,8 +1005,11 @@
 
                                 <Grid ColumnDefinitions="*,*"
                                       ColumnSpacing="8">
-                                    <Button Grid.Column="0"
+                                    <Button x:Name="BtnVistaPrevia"
+                                            Grid.Column="0"
                                             Text=" VISTA PREVIA"
+                                            IsEnabled="False"
+                                            Clicked="OnVistaPreviaTicketClicked"
                                             FontFamily="Segoe UI"
                                             HeightRequest="34"
                                             Padding="4,2"

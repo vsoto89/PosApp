@@ -46,6 +46,7 @@ public sealed class ConfiguracionService
         existente.OrdenProductosJson = modelo.OrdenProductosJson ?? "[]";
         existente.OrdenCategoriasJson = modelo.OrdenCategoriasJson ?? "[]";
         existente.OrdenFamiliasJson = modelo.OrdenFamiliasJson ?? "[]";
+        existente.ModoOrdenPos = NormalizarModoOrden(modelo.ModoOrdenPos);
         existente.MostrarGeneralYTodasPos = modelo.MostrarGeneralYTodasPos;
 
         existente.NombreFantasia = modelo.NombreFantasia?.Trim() ?? string.Empty;
@@ -76,7 +77,8 @@ public sealed class ConfiguracionService
         IReadOnlyList<string>? ordenCategorias,
         IReadOnlyList<string>? ordenFamilias,
         bool mostrarGeneralYTodas,
-        IReadOnlyDictionary<int, (string Categoria, string Familia)>? asignacionesProductos = null)
+        IReadOnlyDictionary<int, (string Categoria, string Familia)>? asignacionesProductos = null,
+        string modoOrdenPos = "Personalizado")
     {
         var config = await _db.ConfiguracionesPos.FirstOrDefaultAsync();
         if (config is null)
@@ -94,6 +96,7 @@ public sealed class ConfiguracionService
         if (ordenFamilias is not null)
             config.OrdenFamiliasJson = JsonSerializer.Serialize(ordenFamilias);
 
+        config.ModoOrdenPos = NormalizarModoOrden(modoOrdenPos);
         config.MostrarGeneralYTodasPos = mostrarGeneralYTodas;
 
         if (asignacionesProductos is { Count: > 0 })
@@ -201,6 +204,75 @@ public sealed class ConfiguracionService
             int sumaBoletas = prodsFam.Sum(p => conteosProd.GetValueOrDefault(p.ProductoID, 0));
             return new ItemOrdenPosInfo(fam, null, fam, $"{prodsFam.Count} producto(s)", sumaBoletas);
         }).ToList();
+    }
+
+    public static string NormalizarModoOrden(string? modo)
+    {
+        if (string.Equals(modo, "Alfabetico", StringComparison.OrdinalIgnoreCase))
+            return "Alfabetico";
+        if (string.Equals(modo, "MasVendidos", StringComparison.OrdinalIgnoreCase))
+            return "MasVendidos";
+        return "Personalizado";
+    }
+
+    public static List<Producto> AplicarOrdenProductosPorModo(
+        List<Producto> productos,
+        ConfiguracionPos config,
+        IReadOnlyDictionary<int, int>? conteoBoletas = null)
+    {
+        return NormalizarModoOrden(config.ModoOrdenPos) switch
+        {
+            "Alfabetico" => productos
+                .OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            "MasVendidos" => productos
+                .OrderByDescending(p => conteoBoletas?.GetValueOrDefault(p.ProductoID, 0) ?? 0)
+                .ThenBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            _ => AplicarOrdenProductos(productos, config.OrdenProductosJson)
+        };
+    }
+
+    public static List<string> AplicarOrdenCategoriasPorModo(
+        List<string> categorias,
+        ConfiguracionPos config,
+        IReadOnlyList<Producto>? todosProductos = null,
+        IReadOnlyDictionary<int, int>? conteoBoletas = null)
+    {
+        return NormalizarModoOrden(config.ModoOrdenPos) switch
+        {
+            "Alfabetico" => categorias
+                .OrderBy(c => c, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            "MasVendidos" => categorias
+                .OrderByDescending(cat => todosProductos?
+                    .Where(p => string.Equals(p.Categoria?.Trim(), cat, StringComparison.OrdinalIgnoreCase))
+                    .Sum(p => conteoBoletas?.GetValueOrDefault(p.ProductoID, 0) ?? 0) ?? 0)
+                .ThenBy(c => c, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            _ => AplicarOrdenStrings(categorias, config.OrdenCategoriasJson)
+        };
+    }
+
+    public static List<string> AplicarOrdenFamiliasPorModo(
+        List<string> familias,
+        ConfiguracionPos config,
+        IReadOnlyList<Producto>? todosProductos = null,
+        IReadOnlyDictionary<int, int>? conteoBoletas = null)
+    {
+        return NormalizarModoOrden(config.ModoOrdenPos) switch
+        {
+            "Alfabetico" => familias
+                .OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            "MasVendidos" => familias
+                .OrderByDescending(fam => todosProductos?
+                    .Where(p => string.Equals(p.Familia?.Trim(), fam, StringComparison.OrdinalIgnoreCase))
+                    .Sum(p => conteoBoletas?.GetValueOrDefault(p.ProductoID, 0) ?? 0) ?? 0)
+                .ThenBy(f => f, StringComparer.CurrentCultureIgnoreCase)
+                .ToList(),
+            _ => AplicarOrdenStrings(familias, config.OrdenFamiliasJson)
+        };
     }
 
     public static List<Producto> AplicarOrdenProductos(List<Producto> productos, string? ordenJson)

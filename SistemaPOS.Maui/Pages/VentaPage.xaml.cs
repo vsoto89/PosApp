@@ -65,12 +65,22 @@ public partial class VentaPage : ContentPage
             var productoService = scope.ServiceProvider.GetRequiredService<ProductoService>();
             var configService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
             var config = await configService.ObtenerConfiguracionAsync();
+            string modoOrden = ConfiguracionService.NormalizarModoOrden(config.ModoOrdenPos);
+            Dictionary<int, int>? conteoBoletas = null;
+            List<Producto>? todosParaConteo = null;
+            if (modoOrden == "MasVendidos")
+            {
+                conteoBoletas = await configService.ObtenerConteoBoletasPorProductoAsync();
+                todosParaConteo = await productoService.ObtenerProductosActivosAsync();
+            }
 
             var categoriasDb = await productoService.ObtenerCategoriasAsync();
-            var catsOrdenadas = ConfiguracionService.AplicarOrdenStrings(
+            var catsOrdenadas = ConfiguracionService.AplicarOrdenCategoriasPorModo(
                 categoriasDb.Where(c => !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase)
                                      && !string.Equals(c, "Sin asignar", StringComparison.OrdinalIgnoreCase)).ToList(),
-                config.OrdenCategoriasJson);
+                config,
+                todosParaConteo,
+                conteoBoletas);
 
             _categorias = config.MostrarGeneralYTodasPos
                 ? ["General", .. catsOrdenadas]
@@ -90,9 +100,11 @@ public partial class VentaPage : ContentPage
                     ? null
                     : _categoriaActiva);
 
-            var famsOrdenadas = ConfiguracionService.AplicarOrdenStrings(
+            var famsOrdenadas = ConfiguracionService.AplicarOrdenFamiliasPorModo(
                 familiasDb.Where(f => !string.Equals(f, "Todas", StringComparison.OrdinalIgnoreCase)).ToList(),
-                config.OrdenFamiliasJson);
+                config,
+                todosParaConteo,
+                conteoBoletas);
 
             _subFamilias = config.MostrarGeneralYTodasPos
                 ? ["Todas", .. famsOrdenadas]
@@ -117,7 +129,7 @@ public partial class VentaPage : ContentPage
                 categoria: hayBusqueda ? null : (string.IsNullOrWhiteSpace(_categoriaActiva) ? null : _categoriaActiva),
                 familia: hayBusqueda ? null : (string.IsNullOrWhiteSpace(_subFamiliaActiva) ? null : _subFamiliaActiva));
 
-            _productos = ConfiguracionService.AplicarOrdenProductos(productosDb, config.OrdenProductosJson);
+            _productos = ConfiguracionService.AplicarOrdenProductosPorModo(productosDb, config, conteoBoletas);
 
             CargarVendedores();
             RenderizarCategorias();
@@ -848,8 +860,61 @@ public partial class VentaPage : ContentPage
         }
     }
 
-    private async void OnVistaPreviaClicked(object? sender, EventArgs e) =>
-        await DisplayAlertAsync("Vista Previa", "Vista previa / impresión de ticket pendiente de conectar.", "Entendido");
+    private async void OnVistaPreviaClicked(object? sender, EventArgs e)
+    {
+        if (_carrito.Count == 0)
+        {
+            await DisplayAlertAsync("Vista Previa", "Agrega productos al carrito para ver la vista previa de la boleta.", "Entendido");
+            return;
+        }
+
+        try
+        {
+            ConfiguracionPos config = new();
+            if (_services is not null)
+            {
+                using var scope = _services.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                config = await cfgService.ObtenerConfiguracionAsync();
+            }
+
+            int total = _carrito.Sum(i => (int)Math.Round(i.PrecioUnitario * i.Cantidad, MidpointRounding.AwayFromZero));
+            int neto = (int)Math.Round(total / (1m + config.PorcentajeIva / 100m), MidpointRounding.AwayFromZero);
+            int iva = total - neto;
+
+            var ventaPreview = new Venta
+            {
+                NroTicket = 0,
+                TipoDocumento = 0,
+                Documento = "Ticket de Atención",
+                FecDoc = DateTime.Now,
+                SubTotal = total,
+                Descuento = 0,
+                Neto = neto,
+                Iva = iva,
+                Total = total,
+                Vendedor = PkrVendedor.SelectedItem as string ?? "Vendedor",
+                ClienteNombre = "Consumidor Final",
+                MedioPago = "Por definir en Caja"
+            };
+
+            var detallesPreview = _carrito.Select(i => new VentaDetalle
+            {
+                ProductoID = i.ProductoId,
+                NombreProducto = i.Nombre,
+                Cantidad = i.Cantidad,
+                PrecioUnitario = i.PrecioUnitario,
+                SubTotal = (int)Math.Round(i.PrecioUnitario * i.Cantidad, MidpointRounding.AwayFromZero),
+                Unidad = i.EsPesable ? "gr" : "UN"
+            }).ToList();
+
+            await AbrirModalAsync(new BoletaPreviewModal(config, ventaPreview, detallesPreview));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Vista Previa", $"No se pudo generar la vista previa: {ex.Message}", "Aceptar");
+        }
+    }
 
     private async void OnReservarPedidoClicked(object? sender, EventArgs e)
     {

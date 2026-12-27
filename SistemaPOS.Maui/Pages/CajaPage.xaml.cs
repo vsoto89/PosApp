@@ -633,6 +633,7 @@ public partial class CajaPage : ContentPage
         LblTotalCobrar.Text = MonedaHelper.Formatear(0, conSigno: true);
         BtnCobrarTicket.IsEnabled = false;
         BtnAnularTicket.IsEnabled = false;
+        BtnVistaPrevia.IsEnabled = false;
         RecalcularVuelto();
     }
 
@@ -666,6 +667,7 @@ public partial class CajaPage : ContentPage
         LblTotalCobrar.Text = ticket.TotalFormateado;
         BtnCobrarTicket.IsEnabled = _turnoActual is not null;
         BtnAnularTicket.IsEnabled = true;
+        BtnVistaPrevia.IsEnabled = true;
         RecalcularVuelto();
 
         try
@@ -704,11 +706,13 @@ public partial class CajaPage : ContentPage
 
         BtnCobrarTicket.IsEnabled = false;
         BtnAnularTicket.IsEnabled = false;
+        BtnVistaPrevia.IsEnabled = false;
         try
         {
             using var scope = _services.CreateScope();
             var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
             var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
 
             var emitida = await ventaService.CobrarTicketAsync(
                 _ticketSeleccionado.VentaID,
@@ -717,21 +721,58 @@ public partial class CajaPage : ContentPage
                 _medioPagoSeleccionado,
                 pagaCon);
 
+            var config = await cfgService.ObtenerConfiguracionAsync();
+            var detallesEmitidos = config.ImprimirAutomatico
+                ? await ventaService.ObtenerDetallesAsync(emitida.VentaID)
+                : [];
+
             _turnoActual = await cajaService.ObtenerTurnoAbiertoAsync(ObtenerUsuarioActual());
 
             TxtPagaCon.Text = string.Empty;
             LimpiarSeleccionTicket();
             await CargarTicketsPendientesAsync();
 
-            await MostrarAlertaAsync(
-                "Cobro registrado",
-                $"{emitida.Documento} N° {emitida.NroDTE}\nMedio: {emitida.MedioPago}\nTotal: {MonedaHelper.Formatear(emitida.Total, conSigno: true)}\nVuelto: {MonedaHelper.Formatear(emitida.Vuelto, conSigno: true)}");
+            if (config.ImprimirAutomatico)
+            {
+                var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+                await pagina.Navigation.PushModalAsync(new Modals.BoletaPreviewModal(config, emitida, detallesEmitidos));
+            }
+            else
+            {
+                await MostrarAlertaAsync(
+                    "Cobro registrado",
+                    $"{emitida.Documento} N° {emitida.NroDTE}\nMedio: {emitida.MedioPago}\nTotal: {MonedaHelper.Formatear(emitida.Total, conSigno: true)}\nVuelto: {MonedaHelper.Formatear(emitida.Vuelto, conSigno: true)}");
+            }
         }
         catch (Exception ex)
         {
             await MostrarAlertaAsync("Error al cobrar", ex.Message);
             BtnCobrarTicket.IsEnabled = _ticketSeleccionado is not null && _turnoActual is not null;
             BtnAnularTicket.IsEnabled = _ticketSeleccionado is not null;
+        }
+    }
+
+    private async void OnVistaPreviaTicketClicked(object? sender, EventArgs e)
+    {
+        if (_ticketSeleccionado is null || _services is null)
+            return;
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+
+            var config = await cfgService.ObtenerConfiguracionAsync();
+            var detalles = await ventaService.ObtenerDetallesAsync(_ticketSeleccionado.VentaID);
+
+            var ventaPreview = _ticketSeleccionado.Origen;
+            var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            await pagina.Navigation.PushModalAsync(new Modals.BoletaPreviewModal(config, ventaPreview, detalles));
+        }
+        catch (Exception ex)
+        {
+            await MostrarAlertaAsync("Vista Previa", $"No se pudo abrir la vista previa: {ex.Message}");
         }
     }
 
@@ -774,6 +815,7 @@ public partial class CajaPage : ContentPage
 
     private sealed class TicketPendienteVm(Venta v)
     {
+        public Venta Origen => v;
         public int VentaID => v.VentaID;
         public int Total => v.Total;
         public string NroTicketTexto => $"#{v.NroTicket:D6}";

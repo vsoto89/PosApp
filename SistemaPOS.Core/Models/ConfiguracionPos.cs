@@ -14,6 +14,8 @@ public class ConfiguracionPos
     public string OrdenProductosJson { get; set; } = "[]";
     public string OrdenCategoriasJson { get; set; } = "[]";
     public string OrdenFamiliasJson { get; set; } = "[]";
+    [MaxLength(20)]
+    public string ModoOrdenPos { get; set; } = "Personalizado";
     public bool MostrarGeneralYTodasPos { get; set; } = false;
 
     // Datos de Empresa y Boleta / Ticket

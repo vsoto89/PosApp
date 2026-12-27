@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.BoletaPreviewModal"
+             BackgroundColor="#80000000">
+
+    <Grid VerticalOptions="Center"
+          HorizontalOptions="Center"
+          Padding="16">
+
+        <Border x:Name="CardRecibo"
+                WidthRequest="390"
+                MaximumHeightRequest="660"
+                BackgroundColor="White"
+                Stroke="#CBD5E1"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="18">
+            <Grid RowDefinitions="*,Auto" RowSpacing="14">
+
+                <ScrollView Grid.Row="0">
+                    <VerticalStackLayout Spacing="4">
+                        <Label x:Name="LblEmpresaNombre" Text="MI LOCAL" FontFamily="Consolas" FontSize="16" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="#0F172A" />
+                        <Label x:Name="LblEmpresaRazon" IsVisible="False" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#334155" />
+                        <Label x:Name="LblEmpresaRut" IsVisible="False" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#334155" />
+                        <Label x:Name="LblEmpresaGiro" IsVisible="False" FontFamily="Consolas" FontSize="11" HorizontalTextAlignment="Center" TextColor="#475569" />
+                        <Label x:Name="LblEmpresaDir" IsVisible="False" FontFamily="Consolas" FontSize="11" HorizontalTextAlignment="Center" TextColor="#475569" />
+                        <Label x:Name="LblEmpresaTel" IsVisible="False" FontFamily="Consolas" FontSize="11" HorizontalTextAlignment="Center" TextColor="#475569" />
+
+                        <Label Text="----------------------------------------" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#94A3B8" Margin="0,4,0,2" />
+
+                        <Label x:Name="LblDocumentoTitulo" Text="BOLETA ELECTRÓNICA" FontFamily="Consolas" FontSize="13.5" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="#0F172A" />
+                        <Label x:Name="LblDocumentoFecha" Text="27/12/2026 16:54" FontFamily="Consolas" FontSize="11" HorizontalTextAlignment="Center" TextColor="#475569" />
+
+                        <Label Text="----------------------------------------" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#94A3B8" Margin="0,2,0,4" />
+
+                        <Label x:Name="LblCliente" Text="Cliente: Consumidor Final" FontFamily="Consolas" FontSize="11.5" TextColor="#1E293B" />
+                        <Label x:Name="LblClienteRut" IsVisible="False" Text="RUT: -" FontFamily="Consolas" FontSize="11.5" TextColor="#1E293B" />
+                        <Label x:Name="LblVendedor" Text="Vendedor: -" FontFamily="Consolas" FontSize="11.5" TextColor="#1E293B" />
+                        <Label x:Name="LblMedioPago" Text="Pago: Efectivo" FontFamily="Consolas" FontSize="11.5" TextColor="#1E293B" />
+
+                        <Label Text="----------------------------------------" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#94A3B8" Margin="0,4,0,2" />
+
+                        <VerticalStackLayout x:Name="StackItems" Spacing="3" />
+
+                        <Label Text="----------------------------------------" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#94A3B8" Margin="0,4,0,2" />
+
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="2">
+                            <Label x:Name="LblDescuentoTit" Grid.Row="0" Grid.Column="0" IsVisible="False" Text="Descuento" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                            <Label x:Name="LblDescuentoVal" Grid.Row="0" Grid.Column="1" IsVisible="False" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+
+                            <Label Grid.Row="1" Grid.Column="0" Text="Neto" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                            <Label x:Name="LblNeto" Grid.Row="1" Grid.Column="1" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+
+                            <Label x:Name="LblIvaTit" Grid.Row="2" Grid.Column="0" Text="IVA (19%)" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                            <Label x:Name="LblIvaVal" Grid.Row="2" Grid.Column="1" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+
+                            <Label Grid.Row="3" Grid.Column="0" Text="TOTAL" FontFamily="Consolas" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" Margin="0,2,0,0" />
+                            <Label x:Name="LblTotal" Grid.Row="3" Grid.Column="1" Text="$ 0" FontFamily="Consolas" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" Margin="0,2,0,0" />
+
+                            <Label x:Name="LblPagaConTit" Grid.Row="4" Grid.Column="0" IsVisible="False" Text="Paga con" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                            <Label x:Name="LblPagaConVal" Grid.Row="4" Grid.Column="1" IsVisible="False" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+
+                            <Label x:Name="LblVueltoTit" Grid.Row="5" Grid.Column="0" IsVisible="False" Text="Vuelto" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                            <Label x:Name="LblVueltoVal" Grid.Row="5" Grid.Column="1" IsVisible="False" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                        </Grid>
+
+                        <Label Text="----------------------------------------" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#94A3B8" Margin="0,4,0,2" />
+                        <Label x:Name="LblPie" Text="¡Gracias por su compra!" FontFamily="Consolas" FontSize="11.5" HorizontalTextAlignment="Center" TextColor="#334155" />
+                    </VerticalStackLayout>
+                </ScrollView>
+
+                <!-- BOTONES -->
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Text="Cerrar"
+                            HeightRequest="40"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="#E2E8F0"
+                            TextColor="#334155"
+                            Clicked="OnCerrarClicked" />
+
+                    <Button Grid.Column="1"
+                            Text="Imprimir"
+                            HeightRequest="40"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="#2563EB"
+                            TextColor="White"
+                            Clicked="OnImprimirClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static helpers:IconosPos.Imprimir}" Size="15" Color="White" />
+                        </Button.ImageSource>
+                    </Button>
+                </Grid>
+
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>

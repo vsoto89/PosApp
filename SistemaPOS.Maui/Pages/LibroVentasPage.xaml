@@ -564,14 +564,34 @@
                         </Grid>
                     </Border>
 
-                    <!-- GENERAR NOTA DE CRÉDITO (DTE 61) Y NOTA DE DÉBITO (DTE 56) -->
-                    <Grid Grid.Row="4" ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button x:Name="BtnNotaCredito"
+                    <!-- VISTA PREVIA, NOTA DE CRÉDITO (DTE 61) Y NOTA DE DÉBITO (DTE 56) -->
+                    <Grid Grid.Row="4" ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                        <Button x:Name="BtnVistaPreviaDoc"
                                 Grid.Column="0"
+                                Text="Boleta"
+                                HeightRequest="40"
+                                CornerRadius="10"
+                                FontSize="12"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#E0E7FF, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#1E3A8A, Dark=#93C5FD}"
+                                IsEnabled="False"
+                                Opacity="0.45"
+                                Clicked="OnVistaPreviaDocClicked">
+                            <Button.ImageSource>
+                                <FontImageSource FontFamily="MaterialIcons"
+                                                 Glyph="{x:Static helpers:IconosPos.VistaPrevia}"
+                                                 Size="14"
+                                                 Color="{AppThemeBinding Light=#1E3A8A, Dark=#93C5FD}" />
+                            </Button.ImageSource>
+                        </Button>
+
+                        <Button x:Name="BtnNotaCredito"
+                                Grid.Column="1"
                                 Text="Nota Crédito"
                                 HeightRequest="40"
                                 CornerRadius="10"
-                                FontSize="12.5"
+                                FontSize="12"
                                 FontAttributes="Bold"
                                 BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
                                 TextColor="{AppThemeBinding Light=#B45309, Dark=#FBBF24}"
@@ -587,11 +607,11 @@
                         </Button>
 
                         <Button x:Name="BtnNotaDebito"
-                                Grid.Column="1"
+                                Grid.Column="2"
                                 Text="Nota Débito"
                                 HeightRequest="40"
                                 CornerRadius="10"
-                                FontSize="12.5"
+                                FontSize="12"
                                 FontAttributes="Bold"
                                 BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
                                 TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"

@@ -1,5 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
 using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
+using SistemaPOS.Core.Services;
 
 namespace SistemaPOS.Maui.Modals;
 
@@ -22,10 +24,34 @@ public partial class PreVentaModal : ContentPage
 
     private async void OnReimprimirClicked(object? sender, EventArgs e)
     {
-        await DisplayAlertAsync(
-            "Impresión Térmica",
-            $"Reimpresión de Ticket #{_venta.NroTicket:D6} pendiente de conectar con servicio de impresora.",
-            "Entendido");
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+
+            ConfiguracionPos config = new();
+            List<VentaDetalle> detalles = _venta.Detalles;
+
+            if (scopeFactory is not null)
+            {
+                using var scope = scopeFactory.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                config = await cfgService.ObtenerConfiguracionAsync();
+
+                if (detalles.Count == 0 && _venta.VentaID > 0)
+                {
+                    var vs = scope.ServiceProvider.GetRequiredService<VentaService>();
+                    detalles = await vs.ObtenerDetallesAsync(_venta.VentaID);
+                }
+            }
+
+            await Navigation.PushModalAsync(new BoletaPreviewModal(config, _venta, detalles));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Impresión", $"No se pudo abrir la vista previa: {ex.Message}", "Aceptar");
+        }
     }
 
     private async void OnEntendidoClicked(object? sender, EventArgs e)

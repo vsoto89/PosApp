@@ -32,6 +32,10 @@ public partial class ConfiguracionPage : ContentPage
     private Dictionary<int, int> _conteoBoletas = [];
     private List<string> _ordenCategorias = [];
     private List<string> _ordenFamilias = [];
+    private List<int> _ordenCustomProductosIds = [];
+    private List<string> _ordenCustomCategorias = [];
+    private List<string> _ordenCustomFamilias = [];
+    private string _modoOrdenActual = "Personalizado";
     private readonly Dictionary<int, (string Categoria, string Familia)> _asignacionesPendientes = [];
 
     private string _categoriaActiva = string.Empty;
@@ -42,6 +46,7 @@ public partial class ConfiguracionPage : ContentPage
     private string? _categoriaArrastrada;
     private string? _familiaArrastrada;
     private Producto? _productoArrastrado;
+    private bool _formateandoCampoEmpresa;
 
     public ConfiguracionPage(Usuario? usuario = null)
     {
@@ -71,9 +76,10 @@ public partial class ConfiguracionPage : ContentPage
             _conteoBoletas = await cfgService.ObtenerConteoBoletasPorProductoAsync();
 
             var productosDb = await prodService.ObtenerProductosActivosAsync();
-            _todosProductos = ConfiguracionService.AplicarOrdenProductos(productosDb, _configActual.OrdenProductosJson);
+            var productosCustom = ConfiguracionService.AplicarOrdenProductos(productosDb, _configActual.OrdenProductosJson);
+            _ordenCustomProductosIds = productosCustom.Select(p => p.ProductoID).ToList();
 
-            var cats = _todosProductos
+            var cats = productosCustom
                 .Select(p => p.Categoria?.Trim() ?? string.Empty)
                 .Where(c => !string.IsNullOrWhiteSpace(c)
                          && !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase)
@@ -81,9 +87,9 @@ public partial class ConfiguracionPage : ContentPage
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(c => c)
                 .ToList();
-            _ordenCategorias = ConfiguracionService.AplicarOrdenStrings(cats, _configActual.OrdenCategoriasJson);
+            _ordenCustomCategorias = ConfiguracionService.AplicarOrdenStrings(cats, _configActual.OrdenCategoriasJson);
 
-            var fams = _todosProductos
+            var fams = productosCustom
                 .Select(p => p.Familia?.Trim() ?? string.Empty)
                 .Where(f => !string.IsNullOrWhiteSpace(f)
                          && !string.Equals(f, "Todas", StringComparison.OrdinalIgnoreCase)
@@ -92,7 +98,14 @@ public partial class ConfiguracionPage : ContentPage
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(f => f)
                 .ToList();
-            _ordenFamilias = ConfiguracionService.AplicarOrdenStrings(fams, _configActual.OrdenFamiliasJson);
+            _ordenCustomFamilias = ConfiguracionService.AplicarOrdenStrings(fams, _configActual.OrdenFamiliasJson);
+
+            _todosProductos = [.. productosCustom];
+            _ordenCategorias = [.. _ordenCustomCategorias];
+            _ordenFamilias = [.. _ordenCustomFamilias];
+
+            _modoOrdenActual = ConfiguracionService.NormalizarModoOrden(_configActual.ModoOrdenPos);
+            AplicarModoOrdenEnVista(_modoOrdenActual);
 
             if (string.IsNullOrWhiteSpace(_categoriaActiva) || !_ordenCategorias.Contains(_categoriaActiva, StringComparer.OrdinalIgnoreCase))
                 _categoriaActiva = _ordenCategorias.FirstOrDefault() ?? string.Empty;
@@ -101,6 +114,7 @@ public partial class ConfiguracionPage : ContentPage
             _asignacionesPendientes.Clear();
 
             CargarCamposEmpresaYParametros();
+            ActualizarEstilosModoOrden();
             RenderizarTodoDisenadorPos();
         }
         catch (Exception ex)
@@ -187,6 +201,7 @@ public partial class ConfiguracionPage : ContentPage
                     {
                         _ordenCategorias.RemoveAt(idxO);
                         _ordenCategorias.Insert(idxD, _categoriaArrastrada);
+                        SincronizarOrdenPersonalizadoDesdeVista();
                         RenderizarTodoDisenadorPos();
                     }
                 }
@@ -298,6 +313,7 @@ public partial class ConfiguracionPage : ContentPage
                     {
                         _ordenFamilias.RemoveAt(idxO);
                         _ordenFamilias.Insert(idxD, _familiaArrastrada);
+                        SincronizarOrdenPersonalizadoDesdeVista();
                         RenderizarTodoDisenadorPos();
                     }
                 }
@@ -538,6 +554,7 @@ public partial class ConfiguracionPage : ContentPage
         {
             _todosProductos.RemoveAt(idxO);
             _todosProductos.Insert(idxD, origen);
+            SincronizarOrdenPersonalizadoDesdeVista();
         }
 
         RenderizarTodoDisenadorPos();
@@ -595,36 +612,115 @@ public partial class ConfiguracionPage : ContentPage
         RenderizarCatalogoDerecho();
     }
 
+    private void OnOrdenarPersonalizadoClicked(object? sender, EventArgs e)
+    {
+        _modoOrdenActual = "Personalizado";
+        AplicarModoOrdenEnVista(_modoOrdenActual);
+        ActualizarEstilosModoOrden();
+        RenderizarTodoDisenadorPos();
+    }
+
     private void OnOrdenarAlfabeticoClicked(object? sender, EventArgs e)
     {
-        _todosProductos = _todosProductos.OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
-        _ordenCategorias = _ordenCategorias.OrderBy(c => c, StringComparer.CurrentCultureIgnoreCase).ToList();
-        _ordenFamilias = _ordenFamilias.OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase).ToList();
+        _modoOrdenActual = "Alfabetico";
+        AplicarModoOrdenEnVista(_modoOrdenActual);
+        ActualizarEstilosModoOrden();
         RenderizarTodoDisenadorPos();
     }
 
     private void OnOrdenarMasVendidosClicked(object? sender, EventArgs e)
     {
+        _modoOrdenActual = "MasVendidos";
+        AplicarModoOrdenEnVista(_modoOrdenActual);
+        ActualizarEstilosModoOrden();
+        RenderizarTodoDisenadorPos();
+    }
+
+    private void AplicarModoOrdenEnVista(string modo)
+    {
+        if (modo == "Alfabetico")
+        {
+            _todosProductos = _todosProductos.OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
+            _ordenCategorias = _ordenCategorias.OrderBy(c => c, StringComparer.CurrentCultureIgnoreCase).ToList();
+            _ordenFamilias = _ordenFamilias.OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase).ToList();
+            return;
+        }
+
+        if (modo == "MasVendidos")
+        {
+            _todosProductos = _todosProductos
+                .OrderByDescending(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0))
+                .ThenBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+            _ordenCategorias = _ordenCategorias
+                .OrderByDescending(cat => _todosProductos
+                    .Where(p => string.Equals(p.Categoria?.Trim(), cat, StringComparison.OrdinalIgnoreCase))
+                    .Sum(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0)))
+                .ThenBy(c => c, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+
+            _ordenFamilias = _ordenFamilias
+                .OrderByDescending(fam => _todosProductos
+                    .Where(p => string.Equals(p.Familia?.Trim(), fam, StringComparison.OrdinalIgnoreCase))
+                    .Sum(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0)))
+                .ThenBy(f => f, StringComparer.CurrentCultureIgnoreCase)
+                .ToList();
+            return;
+        }
+
+        // Modo Personalizado: restaurar el orden editable guardado en _ordenCustom*
+        var idxProd = new Dictionary<int, int>(_ordenCustomProductosIds.Count);
+        for (int i = 0; i < _ordenCustomProductosIds.Count; i++)
+            idxProd.TryAdd(_ordenCustomProductosIds[i], i);
+
         _todosProductos = _todosProductos
-            .OrderByDescending(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0))
+            .OrderBy(p => idxProd.TryGetValue(p.ProductoID, out int pos) ? pos : int.MaxValue)
             .ThenBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
+        var idxCat = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < _ordenCustomCategorias.Count; i++)
+            idxCat.TryAdd(_ordenCustomCategorias[i], i);
+
         _ordenCategorias = _ordenCategorias
-            .OrderByDescending(cat => _todosProductos
-                .Where(p => string.Equals(p.Categoria?.Trim(), cat, StringComparison.OrdinalIgnoreCase))
-                .Sum(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0)))
+            .OrderBy(c => idxCat.TryGetValue(c, out int pos) ? pos : int.MaxValue)
             .ThenBy(c => c, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
 
+        var idxFam = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        for (int i = 0; i < _ordenCustomFamilias.Count; i++)
+            idxFam.TryAdd(_ordenCustomFamilias[i], i);
+
         _ordenFamilias = _ordenFamilias
-            .OrderByDescending(fam => _todosProductos
-                .Where(p => string.Equals(p.Familia?.Trim(), fam, StringComparison.OrdinalIgnoreCase))
-                .Sum(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0)))
+            .OrderBy(f => idxFam.TryGetValue(f, out int pos) ? pos : int.MaxValue)
             .ThenBy(f => f, StringComparer.CurrentCultureIgnoreCase)
             .ToList();
+    }
 
-        RenderizarTodoDisenadorPos();
+    private void SincronizarOrdenPersonalizadoDesdeVista()
+    {
+        _modoOrdenActual = "Personalizado";
+        _ordenCustomProductosIds = _todosProductos.Select(p => p.ProductoID).ToList();
+        _ordenCustomCategorias = [.. _ordenCategorias];
+        _ordenCustomFamilias = [.. _ordenFamilias];
+        ActualizarEstilosModoOrden();
+    }
+
+    private void ActualizarEstilosModoOrden()
+    {
+        bool oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+        Color inactivoBg = Color.FromArgb(oscuro ? "#1E293B" : "#E2E8F0");
+        Color inactivoText = Color.FromArgb(oscuro ? "#CBD5E1" : "#334155");
+
+        BtnModoPersonalizado.BackgroundColor = _modoOrdenActual == "Personalizado" ? Color.FromArgb("#2563EB") : inactivoBg;
+        BtnModoPersonalizado.TextColor = _modoOrdenActual == "Personalizado" ? Colors.White : inactivoText;
+
+        BtnModoAlfabetico.BackgroundColor = _modoOrdenActual == "Alfabetico" ? Color.FromArgb("#2563EB") : inactivoBg;
+        BtnModoAlfabetico.TextColor = _modoOrdenActual == "Alfabetico" ? Colors.White : inactivoText;
+
+        BtnModoMasVendidos.BackgroundColor = _modoOrdenActual == "MasVendidos" ? Color.FromArgb("#D97706") : inactivoBg;
+        BtnModoMasVendidos.TextColor = _modoOrdenActual == "MasVendidos" ? Colors.White : inactivoText;
     }
 
     private async void OnGuardarOrdenClicked(object? sender, EventArgs e)
@@ -638,19 +734,29 @@ public partial class ConfiguracionPage : ContentPage
             if (scopeFactory is null)
                 return;
 
-            var idsProd = _todosProductos.Select(p => p.ProductoID).ToList();
-
             using var scope = scopeFactory.CreateScope();
             var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
             await cfgService.GuardarOrdenPosAsync(
-                idsProd,
-                _ordenCategorias,
-                _ordenFamilias,
+                _ordenCustomProductosIds,
+                _ordenCustomCategorias,
+                _ordenCustomFamilias,
                 SwMostrarGeneral.IsToggled,
-                _asignacionesPendientes);
+                _asignacionesPendientes,
+                _modoOrdenActual);
 
+            _configActual.ModoOrdenPos = _modoOrdenActual;
+            _configActual.OrdenProductosJson = System.Text.Json.JsonSerializer.Serialize(_ordenCustomProductosIds);
+            _configActual.OrdenCategoriasJson = System.Text.Json.JsonSerializer.Serialize(_ordenCustomCategorias);
+            _configActual.OrdenFamiliasJson = System.Text.Json.JsonSerializer.Serialize(_ordenCustomFamilias);
             _asignacionesPendientes.Clear();
-            await pagina.DisplayAlertAsync("Configuración", "Orden y asignaciones del Punto de Venta guardados correctamente.", "Aceptar");
+
+            string nombreModo = _modoOrdenActual switch
+            {
+                "Alfabetico" => "Ordenar A–Z",
+                "MasVendidos" => "Más Vendidos (Boletas)",
+                _ => "Personalizado"
+            };
+            await pagina.DisplayAlertAsync("Configuración", $"Orden guardado en modo '{nombreModo}'. Tu orden personalizado se mantiene respaldado.", "Aceptar");
         }
         catch (Exception ex)
         {
@@ -723,19 +829,67 @@ public partial class ConfiguracionPage : ContentPage
         }
     }
 
+    private void OnRutEmpresaChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoCampoEmpresa)
+            return;
+
+        _formateandoCampoEmpresa = true;
+        try
+        {
+            TxtRutEmpresa.Text = RutHelper.FormatearEnVivo(e.NewTextValue);
+            TxtRutEmpresa.CursorPosition = TxtRutEmpresa.Text?.Length ?? 0;
+        }
+        finally
+        {
+            _formateandoCampoEmpresa = false;
+        }
+    }
+
+    private void OnTelefonoChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoCampoEmpresa)
+            return;
+
+        _formateandoCampoEmpresa = true;
+        try
+        {
+            TxtTelefono.Text = RutHelper.FormatearTelefonoEnVivo(e.NewTextValue);
+            TxtTelefono.CursorPosition = TxtTelefono.Text?.Length ?? 0;
+        }
+        finally
+        {
+            _formateandoCampoEmpresa = false;
+        }
+    }
+
     private async void OnGuardarEmpresaClicked(object? sender, EventArgs e)
     {
         var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
         try
         {
+            string rut = TxtRutEmpresa.Text?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(rut) && !RutHelper.EsValido(rut))
+            {
+                await pagina.DisplayAlertAsync("RUT Inválido", "El RUT de la empresa no es válido. Verifica el dígito verificador.", "Aceptar");
+                return;
+            }
+
+            string email = TxtEmail.Text?.Trim() ?? string.Empty;
+            if (!RutHelper.EsEmailValido(email))
+            {
+                await pagina.DisplayAlertAsync("Correo Inválido", "Ingresa un correo electrónico válido (ej: contacto@local.cl).", "Aceptar");
+                return;
+            }
+
             _configActual.NombreFantasia = TxtNombreFantasia.Text?.Trim() ?? string.Empty;
             _configActual.RazonSocial = TxtRazonSocial.Text?.Trim() ?? string.Empty;
-            _configActual.RutEmpresa = TxtRutEmpresa.Text?.Trim() ?? string.Empty;
+            _configActual.RutEmpresa = rut;
             _configActual.Giro = TxtGiro.Text?.Trim() ?? string.Empty;
             _configActual.Direccion = TxtDireccion.Text?.Trim() ?? string.Empty;
             _configActual.ComunaCiudad = TxtComuna.Text?.Trim() ?? string.Empty;
             _configActual.Telefono = TxtTelefono.Text?.Trim() ?? string.Empty;
-            _configActual.EmailContacto = TxtEmail.Text?.Trim() ?? string.Empty;
+            _configActual.EmailContacto = email;
             _configActual.MensajePieTicket = TxtMensajePie.Text?.Trim() ?? string.Empty;
             _configActual.AnchoTicketMm = PkrAnchoTicket.SelectedIndex == 1 ? 58 : 80;
             _configActual.MostrarRutEnTicket = SwMostrarRutTicket.IsToggled;

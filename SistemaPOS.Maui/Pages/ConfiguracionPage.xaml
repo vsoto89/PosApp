@@ -68,7 +68,19 @@
                             Padding="10,8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
-                                <Button Text="Ordenar A–Z"
+                                <Button x:Name="BtnModoPersonalizado"
+                                        Text="Personalizado"
+                                        HeightRequest="34"
+                                        Padding="12,0"
+                                        CornerRadius="8"
+                                        FontSize="12"
+                                        FontAttributes="Bold"
+                                        BackgroundColor="#2563EB"
+                                        TextColor="White"
+                                        Clicked="OnOrdenarPersonalizadoClicked" />
+
+                                <Button x:Name="BtnModoAlfabetico"
+                                        Text="Ordenar A–Z"
                                         HeightRequest="34"
                                         Padding="12,0"
                                         CornerRadius="8"
@@ -78,7 +90,8 @@
                                         TextColor="{AppThemeBinding Light=#1E3A8A, Dark=#93C5FD}"
                                         Clicked="OnOrdenarAlfabeticoClicked" />
 
-                                <Button Text="Más Vendidos (Boletas)"
+                                <Button x:Name="BtnModoMasVendidos"
+                                        Text="Más Vendidos (Boletas)"
                                         HeightRequest="34"
                                         Padding="12,0"
                                         CornerRadius="8"
@@ -296,7 +309,7 @@
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
                                 <VerticalStackLayout Grid.Column="0" Spacing="4">
                                     <Label Text="RUT Empresa" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                    <Entry x:Name="TxtRutEmpresa" Placeholder="76.123.456-7" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                    <Entry x:Name="TxtRutEmpresa" Placeholder="76.123.456-7" MaxLength="12" TextChanged="OnRutEmpresaChanged" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                                     <Label Text="Giro Comercial" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
@@ -318,11 +331,11 @@
                             <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
                                 <VerticalStackLayout Grid.Column="0" Spacing="4">
                                     <Label Text="Teléfono" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                    <Entry x:Name="TxtTelefono" Placeholder="+56 9 1234 5678" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                    <Entry x:Name="TxtTelefono" Placeholder="+56 9 1234 5678" Keyboard="Telephone" MaxLength="16" TextChanged="OnTelefonoChanged" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
                                 </VerticalStackLayout>
                                 <VerticalStackLayout Grid.Column="1" Spacing="4">
                                     <Label Text="Correo / Web" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                    <Entry x:Name="TxtEmail" Placeholder="contacto@milocal.cl" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
+                                    <Entry x:Name="TxtEmail" Placeholder="contacto@milocal.cl" Keyboard="Email" MaxLength="100" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="40" />
                                 </VerticalStackLayout>
                             </Grid>
 

@@ -91,6 +91,7 @@ public partial class ComprasPage : ContentPage
     private bool _esGastoForm;
     private bool _inicializando;
     private bool _formateandoMontoGasto;
+    private bool _formateandoRut;
 
     public ComprasPage(Usuario? usuario = null)
     {
@@ -493,9 +494,34 @@ public partial class ComprasPage : ContentPage
         LblFormTotal.Text = MonedaHelper.Formatear(neto + iva, conSigno: true);
     }
 
+    private void OnRutProveedorChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoRut)
+            return;
+
+        _formateandoRut = true;
+        try
+        {
+            TxtFormRut.Text = RutHelper.FormatearEnVivo(e.NewTextValue);
+            TxtFormRut.CursorPosition = TxtFormRut.Text?.Length ?? 0;
+        }
+        finally
+        {
+            _formateandoRut = false;
+        }
+    }
+
     private async void OnGuardarCompraClicked(object? sender, EventArgs e)
     {
         LblErrorForm.IsVisible = false;
+
+        string rutProv = TxtFormRut.Text?.Trim() ?? string.Empty;
+        if (!string.IsNullOrWhiteSpace(rutProv) && !RutHelper.EsValido(rutProv))
+        {
+            LblErrorForm.Text = "El RUT del proveedor no es válido.";
+            LblErrorForm.IsVisible = true;
+            return;
+        }
 
         int idxDoc = PkrFormDoc.SelectedIndex >= 0 ? PkrFormDoc.SelectedIndex : 0;
         var docInfo = TiposDocCompra[idxDoc];

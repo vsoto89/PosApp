@@ -6,17 +6,21 @@
              BackgroundColor="#990F172A"
              NavigationPage.HasNavigationBar="False">
 
-    <Border WidthRequest="420"
-            MaximumWidthRequest="430"
-            HorizontalOptions="Center"
-            VerticalOptions="Center"
-            StrokeThickness="1"
-            StrokeShape="RoundRectangle 16"
-            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
-            BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardOscuro}}"
-            Padding="20,18">
+    <Grid VerticalOptions="Center"
+          HorizontalOptions="Center"
+          Padding="16">
+        <ScrollView MaximumHeightRequest="720"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+            <Border WidthRequest="440"
+                    MaximumWidthRequest="450"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                    BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardOscuro}}"
+                    Padding="20,18,20,28">
 
-        <VerticalStackLayout Spacing="14">
+                <VerticalStackLayout Spacing="12">
 
             <!-- Cabecera de éxito -->
             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
@@ -135,10 +139,11 @@
             </Border>
 
             <!-- Botones -->
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,6">
                 <Button Grid.Column="0"
                         Text="REIMPRIMIR"
-                        HeightRequest="42"
+                        HeightRequest="44"
+                        Padding="14,0"
                         CornerRadius="10"
                         FontSize="12"
                         FontAttributes="Bold"
@@ -157,7 +162,8 @@
 
                 <Button Grid.Column="1"
                         Text="ENTENDIDO"
-                        HeightRequest="42"
+                        HeightRequest="44"
+                        Padding="14,0"
                         CornerRadius="10"
                         FontSize="12"
                         FontAttributes="Bold"
@@ -174,5 +180,7 @@
             </Grid>
 
         </VerticalStackLayout>
-    </Border>
+            </Border>
+        </ScrollView>
+    </Grid>
 </ContentPage>

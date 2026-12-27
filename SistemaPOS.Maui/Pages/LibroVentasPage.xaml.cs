@@ -267,6 +267,9 @@ public partial class LibroVentasPage : ContentPage
         BtnNotaDebito.IsEnabled = puedeNotaDebito;
         BtnNotaDebito.Opacity = puedeNotaDebito ? 1.0 : 0.45;
 
+        BtnVistaPreviaDoc.IsEnabled = true;
+        BtnVistaPreviaDoc.Opacity = 1.0;
+
         try
         {
             var services = Application.Current?.Handler?.MauiContext?.Services
@@ -315,6 +318,8 @@ public partial class LibroVentasPage : ContentPage
         BtnNotaCredito.Opacity = 0.45;
         BtnNotaDebito.IsEnabled = false;
         BtnNotaDebito.Opacity = 0.45;
+        BtnVistaPreviaDoc.IsEnabled = false;
+        BtnVistaPreviaDoc.Opacity = 0.45;
     }
 
     private async void OnVentaSeleccionadaChanged(object? sender, SelectionChangedEventArgs e)
@@ -416,6 +421,34 @@ public partial class LibroVentasPage : ContentPage
     private async void OnRecargarClicked(object? sender, EventArgs e)
     {
         await CargarDatosAsync();
+    }
+
+    private async void OnVistaPreviaDocClicked(object? sender, EventArgs e)
+    {
+        if (_seleccionado is null)
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+
+            ConfiguracionPos config = new();
+            if (scopeFactory is not null)
+            {
+                using var scope = scopeFactory.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                config = await cfgService.ObtenerConfiguracionAsync();
+            }
+
+            await pagina.Navigation.PushModalAsync(new BoletaPreviewModal(config, _seleccionado.Origen, _detallesActuales));
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Vista Previa", $"No se pudo abrir la vista previa: {ex.Message}", "Aceptar");
+        }
     }
 
     private async void OnNotaCreditoClicked(object? sender, EventArgs e)
