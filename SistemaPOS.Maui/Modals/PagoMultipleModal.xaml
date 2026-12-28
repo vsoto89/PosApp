@@ -1,0 +1,320 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.PagoMultipleModal"
+             BackgroundColor="#80000000">
+
+    <Grid VerticalOptions="Fill"
+          HorizontalOptions="Fill"
+          Padding="16">
+        <ScrollView VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    MaximumHeightRequest="760">
+            <Border WidthRequest="520"
+                    MaximumWidthRequest="540"
+                    StrokeThickness="1.5"
+                    Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Padding="20,18,20,22">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <!-- Encabezado -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
+                            <Border WidthRequest="36"
+                                    HeightRequest="36"
+                                    BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                    StrokeThickness="0"
+                                    VerticalOptions="Center">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Label Text="{x:Static helpers:IconosPos.PagoMultiple}"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="20"
+                                       TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                <Label Text="Pago Múltiple"
+                                       FontFamily="Segoe UI"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                <Label Text="Combina 2 o más medios de pago hasta cubrir el total"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11.5"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                Padding="0"
+                                CornerRadius="8"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                                Clicked="OnCancelarClicked" />
+                    </Grid>
+
+                    <!-- Resumen de Montos (3 KPIs) -->
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Border Grid.Column="0"
+                                Padding="10,8"
+                                StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light=#DDD6FE, Dark=#5B21B6}"
+                                BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="TOTAL A PAGAR"
+                                       FontSize="10"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#6D28D9, Dark=#C4B5FD}" />
+                                <Label x:Name="LblTotalPagar"
+                                       Text="$ 0"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#5B21B6, Dark=#EDE9FE}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                Padding="10,8"
+                                StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
+                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="INGRESADO"
+                                       FontSize="10"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}" />
+                                <Label x:Name="LblTotalIngresado"
+                                       Text="$ 0"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#1E3A8A, Dark=#DBEAFE}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border x:Name="CardFaltaOVuelto"
+                                Grid.Column="2"
+                                Padding="10,8"
+                                StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light=#FCD34D, Dark=#B45309}"
+                                BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+                            <VerticalStackLayout Spacing="2">
+                                <Label x:Name="LblTituloFaltaOVuelto"
+                                       Text="FALTA POR CUBRIR"
+                                       FontSize="10"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#B45309, Dark=#FCD34D}" />
+                                <Label x:Name="LblValorFaltaOVuelto"
+                                       Text="$ 0"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#92400E, Dark=#FEF3C7}" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </Grid>
+
+                    <!-- Selección de Medio de Pago -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="1. SELECCIONA EL MEDIO DE PAGO"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                        <Grid ColumnDefinitions="*,*,*"
+                              RowDefinitions="Auto,Auto"
+                              ColumnSpacing="8"
+                              RowSpacing="8">
+                            <Button x:Name="BtnMedioEfectivo"
+                                    Grid.Row="0" Grid.Column="0"
+                                    Text="Efectivo"
+                                    HeightRequest="38"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    CornerRadius="8"
+                                    BorderWidth="1"
+                                    Clicked="OnSeleccionarMedioClicked" />
+
+                            <Button x:Name="BtnMedioDebito"
+                                    Grid.Row="0" Grid.Column="1"
+                                    Text="Débito"
+                                    HeightRequest="38"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    CornerRadius="8"
+                                    BorderWidth="1"
+                                    Clicked="OnSeleccionarMedioClicked" />
+
+                            <Button x:Name="BtnMedioCredito"
+                                    Grid.Row="0" Grid.Column="2"
+                                    Text="Crédito"
+                                    HeightRequest="38"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    CornerRadius="8"
+                                    BorderWidth="1"
+                                    Clicked="OnSeleccionarMedioClicked" />
+
+                            <Button x:Name="BtnMedioTransferencia"
+                                    Grid.Row="1" Grid.Column="0"
+                                    Text="Transferencia"
+                                    HeightRequest="38"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    CornerRadius="8"
+                                    BorderWidth="1"
+                                    Clicked="OnSeleccionarMedioClicked" />
+
+                            <Button x:Name="BtnMedioCreditoComercial"
+                                    Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                                    Text="A Plazo (Crédito Local)"
+                                    HeightRequest="38"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    CornerRadius="8"
+                                    BorderWidth="1"
+                                    Clicked="OnSeleccionarMedioClicked" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Monto a Agregar -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label x:Name="LblInstruccionMonto"
+                               Text="2. MONTO PARA EFECTIVO (PERMITIDO DAR VUELTO)"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Border Grid.Column="0"
+                                    HeightRequest="44"
+                                    StrokeThickness="1"
+                                    Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                    Padding="12,0">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="8" />
+                                </Border.StrokeShape>
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                    <Label Grid.Column="0"
+                                           Text="$"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtMontoTramo"
+                                           Grid.Column="1"
+                                           Placeholder="0"
+                                           Keyboard="Numeric"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           BackgroundColor="Transparent"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                           TextChanged="OnMontoTramoChanged"
+                                           Completed="OnAgregarTramoClicked" />
+                                </Grid>
+                            </Border>
+
+                            <Button x:Name="BtnAgregarTramo"
+                                    Grid.Column="1"
+                                    Text="+ Agregar"
+                                    HeightRequest="44"
+                                    Padding="18,0"
+                                    CornerRadius="8"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#2563EB"
+                                    TextColor="White"
+                                    Clicked="OnAgregarTramoClicked" />
+                        </Grid>
+
+                        <Label x:Name="LblAvisoValidacion"
+                               Text=""
+                               IsVisible="False"
+                               FontSize="11.5"
+                               FontAttributes="Bold"
+                               TextColor="#EF4444" />
+                    </VerticalStackLayout>
+
+                    <!-- Lista de Pagos Agregados -->
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="DESGLOSE INGRESADO"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                        <Border StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark={StaticResource SubCardOscuro}}"
+                                Padding="10"
+                                MinimumHeightRequest="110"
+                                MaximumHeightRequest="180">
+                            <Border.StrokeShape>
+                                <RoundRectangle CornerRadius="10" />
+                            </Border.StrokeShape>
+
+                            <ScrollView>
+                                <VerticalStackLayout x:Name="ListaTramosContainer" Spacing="6">
+                                    <Label x:Name="LblListaVacia"
+                                           Text="Aún no has agregado medios de pago."
+                                           FontSize="12"
+                                           HorizontalTextAlignment="Center"
+                                           Margin="0,24,0,0"
+                                           TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                                </VerticalStackLayout>
+                            </ScrollView>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Botones Finales -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button Grid.Column="0"
+                                Text="Cancelar"
+                                HeightRequest="44"
+                                CornerRadius="10"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
+                                Clicked="OnCancelarClicked" />
+
+                        <Button x:Name="BtnConfirmar"
+                                Grid.Column="1"
+                                Text="Confirmar Pago"
+                                HeightRequest="44"
+                                CornerRadius="10"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                BackgroundColor="#10B981"
+                                TextColor="White"
+                                IsEnabled="False"
+                                Clicked="OnConfirmarClicked" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+        </ScrollView>
+    </Grid>
+</ContentPage>

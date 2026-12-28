@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Pages.ClientesPage"
+             BackgroundColor="{AppThemeBinding Light={StaticResource FondoClaro}, Dark={StaticResource FondoOscuro}}">
+
+    <Grid RowDefinitions="Auto,*"
+          Padding="16"
+          RowSpacing="14">
+
+        <!-- KPIs SUPERIORES -->
+        <Grid Grid.Row="0"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="12">
+            <Border Grid.Column="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,10">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="TOTAL CLIENTES"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label x:Name="LblKpiTotal"
+                           Text="0"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Grid.Column="1"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,10">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="CLIENTES ACTIVOS"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label x:Name="LblKpiActivos"
+                           Text="0"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#10B981" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Grid.Column="2"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 12"
+                    Padding="14,10">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="CON CRÉDITO LOCAL"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Label x:Name="LblKpiConCredito"
+                           Text="0"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="#F59E0B" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- CUERPO PRINCIPAL: LISTADO + FORMULARIO -->
+        <Grid Grid.Row="1"
+              ColumnDefinitions="*,420"
+              ColumnSpacing="14">
+
+            <!-- LISTADO DE CLIENTES -->
+            <Border Grid.Column="0"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="14">
+                <Grid RowDefinitions="Auto,*" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <Entry x:Name="TxtBuscar"
+                               Grid.Column="0"
+                               Placeholder="Buscar cliente por nombre, giro o RUT..."
+                               ClearButtonVisibility="WhileEditing"
+                               HeightRequest="40"
+                               TextChanged="OnBuscarTextChanged" />
+
+                        <Picker x:Name="PkrFiltroEstado"
+                                Grid.Column="1"
+                                WidthRequest="165"
+                                HeightRequest="40"
+                                SelectedIndexChanged="OnFiltroEstadoChanged" />
+
+                        <Button Grid.Column="2"
+                                Text="+ Nuevo"
+                                HeightRequest="40"
+                                Padding="14,0"
+                                CornerRadius="8"
+                                FontSize="12.5"
+                                FontAttributes="Bold"
+                                BackgroundColor="#2563EB"
+                                TextColor="White"
+                                Clicked="OnNuevoClicked" />
+                    </Grid>
+
+                    <CollectionView x:Name="LstClientes"
+                                    Grid.Row="1"
+                                    SelectionMode="Single"
+                                    SelectionChanged="OnClienteSeleccionadoChanged">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,3"
+                                        Padding="12,10"
+                                        StrokeThickness="1"
+                                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                        BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark={StaticResource SubCardOscuro}}"
+                                        StrokeShape="RoundRectangle 10">
+                                    <VisualStateManager.VisualStateGroups>
+                                        <VisualStateGroupList>
+                                            <VisualStateGroup x:Name="CommonStates">
+                                                <VisualState x:Name="Normal">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}" />
+                                                        <Setter Property="Stroke" Value="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                                <VisualState x:Name="Selected">
+                                                    <VisualState.Setters>
+                                                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#DBEAFE, Dark=#1E3A8A}" />
+                                                        <Setter Property="Stroke" Value="#3B82F6" />
+                                                    </VisualState.Setters>
+                                                </VisualState>
+                                            </VisualStateGroup>
+                                        </VisualStateGroupList>
+                                    </VisualStateManager.VisualStateGroups>
+
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                        <Border Grid.Column="0"
+                                                Padding="8,4"
+                                                StrokeThickness="0"
+                                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                                StrokeShape="RoundRectangle 6"
+                                                VerticalOptions="Center">
+                                            <Label Text="{Binding Rut}"
+                                                   FontSize="12"
+                                                   FontAttributes="Bold"
+                                                   TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}" />
+                                        </Border>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                                            <Label Text="{Binding Nombre}"
+                                                   FontSize="13.5"
+                                                   FontAttributes="Bold"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                            <Label Text="{Binding Subtitulo}"
+                                                   FontSize="11.5"
+                                                   LineBreakMode="TailTruncation"
+                                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                        </VerticalStackLayout>
+
+                                        <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                                            <Border IsVisible="{Binding TieneCredito}"
+                                                    Padding="7,3"
+                                                    StrokeThickness="0"
+                                                    BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
+                                                    StrokeShape="RoundRectangle 6">
+                                                <Label Text="{Binding CreditoBadge}"
+                                                       FontSize="10.5"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light=#B45309, Dark=#FCD34D}" />
+                                            </Border>
+
+                                            <Border Padding="7,3"
+                                                    StrokeThickness="0"
+                                                    BackgroundColor="{Binding EstadoBg}"
+                                                    StrokeShape="RoundRectangle 6">
+                                                <Label Text="{Binding EstadoTexto}"
+                                                       FontSize="10.5"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{Binding EstadoTextColor}" />
+                                            </Border>
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+                        <CollectionView.EmptyView>
+                            <Label Text="No hay clientes registrados con el filtro actual."
+                                   FontSize="13"
+                                   HorizontalTextAlignment="Center"
+                                   VerticalOptions="Center"
+                                   Margin="0,60,0,0"
+                                   TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </Grid>
+            </Border>
+
+            <!-- FORMULARIO DE CLIENTE -->
+            <Border Grid.Column="1"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="16">
+                <ScrollView>
+                    <VerticalStackLayout Spacing="10">
+                        <HorizontalStackLayout Spacing="8">
+                            <Label Text="{x:Static helpers:IconosPos.GrupoUsuarios}"
+                                   FontFamily="MaterialIcons"
+                                   FontSize="20"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}" />
+                            <Label x:Name="LblTituloForm"
+                                   Text="Nuevo Cliente"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                        </HorizontalStackLayout>
+
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="RUT *" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtRut"
+                                   Placeholder="12.345.678-9"
+                                   MaxLength="12"
+                                   TextChanged="OnRutTextChanged" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="NOMBRE / RAZÓN SOCIAL *" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtNombre"
+                                   Placeholder="Ej: Comercial Andes SpA"
+                                   MaxLength="150" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="GIRO COMERCIAL (PARA FACTURAS)" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtGiro"
+                                   Placeholder="Ej: Venta al por menor..."
+                                   MaxLength="150" />
+                        </VerticalStackLayout>
+
+                        <Grid ColumnDefinitions="*,140" ColumnSpacing="8">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="DIRECCIÓN" FontSize="11" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtDireccion"
+                                       Placeholder="Av. Principal 123"
+                                       MaxLength="200" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                <Label Text="COMUNA" FontSize="11" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtComuna"
+                                       Placeholder="Santiago"
+                                       MaxLength="100" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="150,*" ColumnSpacing="8">
+                            <VerticalStackLayout Grid.Column="0" Spacing="3">
+                                <Label Text="TELÉFONO" FontSize="11" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtTelefono"
+                                       Placeholder="+56 9..."
+                                       Keyboard="Telephone"
+                                       MaxLength="30" />
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                <Label Text="EMAIL" FontSize="11" FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtEmail"
+                                       Placeholder="contacto@empresa.cl"
+                                       Keyboard="Email"
+                                       MaxLength="100" />
+                            </VerticalStackLayout>
+                        </Grid>
+
+                        <Border StrokeThickness="1"
+                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark={StaticResource SubCardOscuro}}"
+                                StrokeShape="RoundRectangle 10"
+                                Padding="12,10">
+                            <VerticalStackLayout Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <VerticalStackLayout Grid.Column="0" Spacing="1">
+                                        <Label Text="Habilitar Crédito Local (A Plazo)"
+                                               FontSize="12.5"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                        <Label Text="Permite fiado / cuentas por cobrar"
+                                               FontSize="11"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    </VerticalStackLayout>
+                                    <Switch x:Name="SwTieneCredito"
+                                            Grid.Column="1"
+                                            OnColor="#10B981"
+                                            Toggled="OnTieneCreditoToggled" />
+                                </Grid>
+
+                                <VerticalStackLayout Spacing="3">
+                                    <Label Text="LÍMITE DE CRÉDITO ($)" FontSize="11" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Entry x:Name="TxtLimiteCredito"
+                                           Placeholder="0"
+                                           Keyboard="Numeric"
+                                           IsEnabled="False"
+                                           TextChanged="OnLimiteCreditoChanged" />
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                            <Button x:Name="BtnGuardar"
+                                    Grid.Column="0"
+                                    Text="Guardar Cliente"
+                                    HeightRequest="42"
+                                    CornerRadius="8"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#10B981"
+                                    TextColor="White"
+                                    Clicked="OnGuardarClicked" />
+
+                            <Button x:Name="BtnLimpiar"
+                                    Grid.Column="1"
+                                    Text="Limpiar"
+                                    HeightRequest="42"
+                                    CornerRadius="8"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                    TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
+                                    Clicked="OnNuevoClicked" />
+                        </Grid>
+
+                        <Button x:Name="BtnCambiarEstado"
+                                Text="Desactivar Cliente"
+                                IsVisible="False"
+                                HeightRequest="38"
+                                CornerRadius="8"
+                                FontSize="12.5"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}"
+                                TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}"
+                                Clicked="OnCambiarEstadoClicked" />
+                    </VerticalStackLayout>
+                </ScrollView>
+            </Border>
+        </Grid>
+    </Grid>
+</ContentPage>

@@ -21,6 +21,7 @@ public partial class VentaPage : ContentPage
     private List<Producto> _productos = [];
     private readonly List<CarritoItem> _carrito = [];
     private int? _ventaEnEsperaId;
+    private Cliente? _clienteSeleccionado;
 
     public VentaPage(Usuario? usuario = null)
     {
@@ -803,6 +804,28 @@ public partial class VentaPage : ContentPage
         ActualizarCarritoUI();
     }
 
+    private async void OnSeleccionarClienteClicked(object? sender, EventArgs e)
+    {
+        if (_services is null)
+            return;
+
+        var modal = new Modals.SeleccionarClienteModal(_services, permitirConsumidorFinal: true);
+        await AbrirModalAsync(modal);
+        var resultado = await modal.EsperarResultadoAsync();
+        if (resultado is null)
+            return;
+
+        _clienteSeleccionado = resultado.EsConsumidorFinal ? null : resultado.Cliente;
+        ActualizarBotonCliente();
+    }
+
+    private void ActualizarBotonCliente()
+    {
+        BtnClienteVenta.Text = _clienteSeleccionado is null
+            ? "Cliente: Consumidor Final"
+            : $"Cliente: {_clienteSeleccionado.Nombre} ({_clienteSeleccionado.Rut})";
+    }
+
     private async void OnGenerarTicketClicked(object? sender, EventArgs e)
     {
         if (_carrito.Count == 0)
@@ -841,9 +864,14 @@ public partial class VentaPage : ContentPage
                 items,
                 vendedor,
                 usuarioOperador,
-                ventaEnEsperaId: _ventaEnEsperaId);
+                clienteNombre: _clienteSeleccionado?.Nombre ?? "Consumidor Final",
+                clienteRut: _clienteSeleccionado?.Rut ?? string.Empty,
+                ventaEnEsperaId: _ventaEnEsperaId,
+                clienteId: _clienteSeleccionado?.ClienteID);
 
             _ventaEnEsperaId = null;
+            _clienteSeleccionado = null;
+            ActualizarBotonCliente();
             _carrito.Clear();
             ActualizarCarritoUI();
             await CargarCatalogoAsync();
@@ -894,7 +922,9 @@ public partial class VentaPage : ContentPage
                 Iva = iva,
                 Total = total,
                 Vendedor = PkrVendedor.SelectedItem as string ?? "Vendedor",
-                ClienteNombre = "Consumidor Final",
+                ClienteID = _clienteSeleccionado?.ClienteID,
+                ClienteNombre = _clienteSeleccionado?.Nombre ?? "Consumidor Final",
+                ClienteRut = _clienteSeleccionado?.Rut ?? string.Empty,
                 MedioPago = "Por definir en Caja"
             };
 

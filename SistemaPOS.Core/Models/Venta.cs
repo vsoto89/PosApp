@@ -47,6 +47,8 @@ public class Venta
     [MaxLength(100)]
     public string Vendedor { get; set; } = string.Empty;
 
+    public int? ClienteID { get; set; }
+
     [Required]
     [MaxLength(150)]
     public string ClienteNombre { get; set; } = "Consumidor Final";

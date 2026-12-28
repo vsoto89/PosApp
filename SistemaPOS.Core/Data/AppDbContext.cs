@@ -19,6 +19,7 @@ namespace SistemaPOS.Core.Data
         public DbSet<Compra> Compras => Set<Compra>();
         public DbSet<CompraDetalle> CompraDetalles => Set<CompraDetalle>();
         public DbSet<ConfiguracionPos> ConfiguracionesPos => Set<ConfiguracionPos>();
+        public DbSet<Cliente> Clientes => Set<Cliente>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -81,6 +82,15 @@ namespace SistemaPOS.Core.Data
             {
                 entity.HasIndex(d => d.CompraID)
                       .HasDatabaseName("idx_compradetalles_compraid");
+            });
+
+            modelBuilder.Entity<Cliente>(entity =>
+            {
+                entity.HasIndex(c => c.Rut)
+                      .HasDatabaseName("idx_clientes_rut");
+
+                entity.HasIndex(c => c.Nombre)
+                      .HasDatabaseName("idx_clientes_nombre");
             });
         }
     }

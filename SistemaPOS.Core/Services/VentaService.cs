@@ -54,7 +54,8 @@ public sealed class VentaService
         string clienteNombre = "Consumidor Final",
         string clienteRut = "",
         int descuento = 0,
-        int? ventaEnEsperaId = null)
+        int? ventaEnEsperaId = null,
+        int? clienteId = null)
     {
         if (carrito.Count == 0)
             throw new InvalidOperationException("El carrito no puede estar vacío.");
@@ -109,6 +110,7 @@ public sealed class VentaService
             venta.Total = total;
             venta.UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? vendedor : usuarioOperador.Trim();
             venta.Vendedor = string.IsNullOrWhiteSpace(vendedor) ? "Vendedor" : vendedor.Trim();
+            venta.ClienteID = clienteId;
             venta.ClienteNombre = string.IsNullOrWhiteSpace(clienteNombre) ? "Consumidor Final" : clienteNombre.Trim();
             venta.ClienteRut = (clienteRut ?? string.Empty).Trim();
             venta.Estado = "Pendiente";
@@ -311,7 +313,7 @@ public sealed class VentaService
             venta.NroDTE = nroDte;
             venta.FecDoc = DateTime.Now;
             venta.Estado = "Emitido";
-            venta.MedioPago = medioLimpio;
+            venta.MedioPago = NormalizarMedioPago(medioLimpio);
             venta.Vuelto = vuelto;
 
             await _db.SaveChangesAsync();
@@ -878,6 +880,18 @@ public sealed class VentaService
         return (true, "OK", venta, detalles);
     }
 
+    public async Task ActualizarClienteVentaAsync(int ventaId, int? clienteId, string clienteNombre, string clienteRut)
+    {
+        var venta = await _db.Ventas.FirstOrDefaultAsync(v => v.VentaID == ventaId);
+        if (venta is null)
+            return;
+
+        venta.ClienteID = clienteId;
+        venta.ClienteNombre = string.IsNullOrWhiteSpace(clienteNombre) ? "Consumidor Final" : clienteNombre.Trim();
+        venta.ClienteRut = (clienteRut ?? string.Empty).Trim();
+        await _db.SaveChangesAsync();
+    }
+
     public async Task DescartarVentaEnEsperaAsync(int ventaId)
     {
         var venta = await _db.Ventas.FirstOrDefaultAsync(v => v.VentaID == ventaId);
@@ -889,5 +903,23 @@ public sealed class VentaService
             venta.Estado = "Anulado";
             await _db.SaveChangesAsync();
         }
+    }
+
+    private static string NormalizarMedioPago(string? raw)
+    {
+        string limpio = (raw ?? string.Empty).Trim();
+        if (limpio.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase))
+            return "Efectivo";
+        if (limpio.Contains("DÉBITO", StringComparison.OrdinalIgnoreCase) || limpio.Contains("DEBITO", StringComparison.OrdinalIgnoreCase))
+            return "Débito";
+        if (limpio.Contains("PLAZO", StringComparison.OrdinalIgnoreCase) || limpio.Contains("COMERCIAL", StringComparison.OrdinalIgnoreCase))
+            return "A Plazo";
+        if (limpio.Contains("CRÉDITO", StringComparison.OrdinalIgnoreCase) || limpio.Contains("CREDITO", StringComparison.OrdinalIgnoreCase))
+            return "Crédito";
+        if (limpio.Contains("TRANSFER", StringComparison.OrdinalIgnoreCase))
+            return "Transferencia";
+        if (limpio.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase) || limpio.Contains("MULTIPLE", StringComparison.OrdinalIgnoreCase))
+            return "Múltiple";
+        return string.IsNullOrWhiteSpace(limpio) ? "Efectivo" : limpio;
     }
 }

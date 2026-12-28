@@ -18,6 +18,7 @@ public partial class CajaPage : ContentPage
     private string _tipoDocSeleccionado = "Boleta Electrónica";
     private string _medioPagoSeleccionado = "Efectivo";
     private int _totalCobrarActual = 0;
+    private Modals.PagoMultipleResultado? _pagoMultipleResultado;
 
     public event Func<Task<int?>>? AbrirCajaSolicitada;
     public event Func<CajaTurno, Task<bool>>? ExtenderTurnoSolicitada;
@@ -505,7 +506,7 @@ public partial class CajaPage : ContentPage
         }
     }
 
-    private void OnSeleccionarPagoClicked(object? sender, EventArgs e)
+    private async void OnSeleccionarPagoClicked(object? sender, EventArgs e)
     {
         if (sender is not Button btn)
         {
@@ -522,15 +523,49 @@ public partial class CajaPage : ContentPage
             BtnPagoMultiple
         ];
 
-        _medioPagoSeleccionado = btn.Text ?? "Efectivo";
+        if (btn == BtnPagoMultiple)
+        {
+            if (_ticketSeleccionado is null)
+            {
+                await DisplayAlertAsync("Pago Múltiple", "Primero selecciona un ticket pendiente para ingresar el desglose.", "Aceptar");
+                return;
+            }
+
+            var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            var modal = new Modals.PagoMultipleModal(_ticketSeleccionado.Total, _pagoMultipleResultado?.Desglose);
+            await pagina.Navigation.PushModalAsync(modal);
+            var resultado = await modal.EsperarResultadoAsync();
+            if (resultado is null)
+            {
+                return;
+            }
+
+            _pagoMultipleResultado = resultado;
+            _medioPagoSeleccionado = "Múltiple";
+
+            foreach (var item in botonesPago)
+            {
+                EstilizarBotonPago(item, item == btn);
+            }
+
+            TxtPagaCon.IsEnabled = false;
+            _formateandoPagaCon = true;
+            TxtPagaCon.Text = MonedaHelper.Formatear(resultado.TotalIngresado, conSigno: false);
+            _formateandoPagaCon = false;
+
+            RecalcularVuelto();
+            return;
+        }
+
+        _pagoMultipleResultado = null;
+        _medioPagoSeleccionado = NormalizarNombreMedioPago(btn.Text);
 
         foreach (var item in botonesPago)
         {
             EstilizarBotonPago(item, item == btn);
         }
 
-        TxtPagaCon.IsEnabled = _medioPagoSeleccionado.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase)
-                            || _medioPagoSeleccionado.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase);
+        TxtPagaCon.IsEnabled = _medioPagoSeleccionado.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase);
 
         RecalcularVuelto();
     }
@@ -627,6 +662,7 @@ public partial class CajaPage : ContentPage
     private void LimpiarSeleccionTicket()
     {
         _ticketSeleccionado = null;
+        _pagoMultipleResultado = null;
         LstTicketsPendientes.SelectedItem = null;
         LstDetalleTicket.ItemsSource = null;
         _totalCobrarActual = 0;
@@ -634,6 +670,20 @@ public partial class CajaPage : ContentPage
         BtnCobrarTicket.IsEnabled = false;
         BtnAnularTicket.IsEnabled = false;
         BtnVistaPrevia.IsEnabled = false;
+
+        if (_medioPagoSeleccionado.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase))
+        {
+            _medioPagoSeleccionado = BtnPagoEfectivo.Text ?? "Efectivo";
+            Button[] botonesPago =
+            [
+                BtnPagoEfectivo, BtnPagoDebito, BtnPagoCredito,
+                BtnPagoCreditoComercial, BtnPagoTransferencia, BtnPagoMultiple
+            ];
+            foreach (var item in botonesPago)
+                EstilizarBotonPago(item, item == BtnPagoEfectivo);
+            TxtPagaCon.IsEnabled = true;
+        }
+
         RecalcularVuelto();
     }
 
@@ -688,13 +738,26 @@ public partial class CajaPage : ContentPage
         if (_ticketSeleccionado is null || _turnoActual is null || _services is null)
             return;
 
-        if (_medioPagoSeleccionado.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase))
+        bool esMultiple = _medioPagoSeleccionado.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase);
+        if (esMultiple && _pagoMultipleResultado is null)
         {
-            await DisplayAlertAsync("Pago Múltiple", "El modal de desglose de pago múltiple se conectará en el siguiente paso. Selecciona un medio de pago directo para cobrar.", "Entendido");
-            return;
+            var paginaModal = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            var modal = new Modals.PagoMultipleModal(_ticketSeleccionado.Total);
+            await paginaModal.Navigation.PushModalAsync(modal);
+            var resultado = await modal.EsperarResultadoAsync();
+            if (resultado is null)
+                return;
+
+            _pagoMultipleResultado = resultado;
+            _formateandoPagaCon = true;
+            TxtPagaCon.Text = MonedaHelper.Formatear(resultado.TotalIngresado, conSigno: false);
+            _formateandoPagaCon = false;
+            RecalcularVuelto();
         }
 
-        int pagaCon = MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
+        int pagaCon = esMultiple && _pagoMultipleResultado is not null
+            ? _pagoMultipleResultado.TotalIngresado
+            : MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
         if (_medioPagoSeleccionado.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase) &&
             pagaCon > 0 && pagaCon < _ticketSeleccionado.Total)
         {
@@ -703,6 +766,31 @@ public partial class CajaPage : ContentPage
         }
 
         int tipoDoc = _tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase) ? 33 : 39;
+
+        if (tipoDoc == 33 && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
+        {
+            var paginaCliente = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            var modalCliente = new Modals.SeleccionarClienteModal(_services, permitirConsumidorFinal: false);
+            await paginaCliente.Navigation.PushModalAsync(modalCliente);
+            var sel = await modalCliente.EsperarResultadoAsync();
+            if (sel?.Cliente is null)
+            {
+                await DisplayAlertAsync("Factura Electrónica", "Para emitir Factura Electrónica debes seleccionar o crear un cliente con RUT.", "Aceptar");
+                return;
+            }
+
+            using var scopeCli = _services.CreateScope();
+            var ventaSvcCli = scopeCli.ServiceProvider.GetRequiredService<VentaService>();
+            await ventaSvcCli.ActualizarClienteVentaAsync(
+                _ticketSeleccionado.VentaID,
+                sel.Cliente.ClienteID,
+                sel.Cliente.Nombre,
+                sel.Cliente.Rut);
+
+            _ticketSeleccionado.Origen.ClienteID = sel.Cliente.ClienteID;
+            _ticketSeleccionado.Origen.ClienteNombre = sel.Cliente.Nombre;
+            _ticketSeleccionado.Origen.ClienteRut = sel.Cliente.Rut;
+        }
 
         BtnCobrarTicket.IsEnabled = false;
         BtnAnularTicket.IsEnabled = false;
@@ -714,12 +802,14 @@ public partial class CajaPage : ContentPage
             var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
             var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
 
+            var resumenMultiple = _pagoMultipleResultado?.ResumenTexto;
             var emitida = await ventaService.CobrarTicketAsync(
                 _ticketSeleccionado.VentaID,
                 _turnoActual.CajaTurnoID,
                 tipoDoc,
-                _medioPagoSeleccionado,
-                pagaCon);
+                esMultiple ? "Múltiple" : _medioPagoSeleccionado,
+                pagaCon,
+                esMultiple ? _pagoMultipleResultado?.Desglose : null);
 
             var config = await cfgService.ObtenerConfiguracionAsync();
             var detallesEmitidos = config.ImprimirAutomatico
@@ -739,9 +829,12 @@ public partial class CajaPage : ContentPage
             }
             else
             {
+                string detalleMedio = string.IsNullOrWhiteSpace(resumenMultiple)
+                    ? emitida.MedioPago
+                    : $"{emitida.MedioPago} ({resumenMultiple})";
                 await MostrarAlertaAsync(
                     "Cobro registrado",
-                    $"{emitida.Documento} N° {emitida.NroDTE}\nMedio: {emitida.MedioPago}\nTotal: {MonedaHelper.Formatear(emitida.Total, conSigno: true)}\nVuelto: {MonedaHelper.Formatear(emitida.Vuelto, conSigno: true)}");
+                    $"{emitida.Documento} N° {emitida.NroDTE}\nMedio: {detalleMedio}\nTotal: {MonedaHelper.Formatear(emitida.Total, conSigno: true)}\nVuelto: {MonedaHelper.Formatear(emitida.Vuelto, conSigno: true)}");
             }
         }
         catch (Exception ex)
@@ -766,7 +859,59 @@ public partial class CajaPage : ContentPage
             var config = await cfgService.ObtenerConfiguracionAsync();
             var detalles = await ventaService.ObtenerDetallesAsync(_ticketSeleccionado.VentaID);
 
-            var ventaPreview = _ticketSeleccionado.Origen;
+            var origen = _ticketSeleccionado.Origen;
+            int tipoDoc = _tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase) ? 33 : 39;
+
+        if (tipoDoc == 33 && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
+        {
+            var paginaCliente = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            var modalCliente = new Modals.SeleccionarClienteModal(_services, permitirConsumidorFinal: false);
+            await paginaCliente.Navigation.PushModalAsync(modalCliente);
+            var sel = await modalCliente.EsperarResultadoAsync();
+            if (sel?.Cliente is null)
+            {
+                await DisplayAlertAsync("Factura Electrónica", "Para emitir Factura Electrónica debes seleccionar o crear un cliente con RUT.", "Aceptar");
+                return;
+            }
+
+            using var scopeCli = _services.CreateScope();
+            var ventaSvcCli = scopeCli.ServiceProvider.GetRequiredService<VentaService>();
+            await ventaSvcCli.ActualizarClienteVentaAsync(
+                _ticketSeleccionado.VentaID,
+                sel.Cliente.ClienteID,
+                sel.Cliente.Nombre,
+                sel.Cliente.Rut);
+
+            _ticketSeleccionado.Origen.ClienteID = sel.Cliente.ClienteID;
+            _ticketSeleccionado.Origen.ClienteNombre = sel.Cliente.Nombre;
+            _ticketSeleccionado.Origen.ClienteRut = sel.Cliente.Rut;
+        }
+            int pagaCon = _medioPagoSeleccionado.Contains("Múltiple", StringComparison.OrdinalIgnoreCase) && _pagoMultipleResultado is not null
+                ? _pagoMultipleResultado.TotalIngresado
+                : MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
+            int vuelto = pagaCon > origen.Total ? pagaCon - origen.Total : 0;
+
+            var ventaPreview = new SistemaPOS.Core.Models.Venta
+            {
+                VentaID = origen.VentaID,
+                NroTicket = origen.NroTicket,
+                NroDTE = origen.NroDTE,
+                TipoDocumento = tipoDoc,
+                Documento = tipoDoc == 33 ? "Factura Electrónica" : "Boleta Electrónica",
+                FecDoc = DateTime.Now,
+                SubTotal = origen.SubTotal,
+                Descuento = origen.Descuento,
+                Neto = origen.Neto,
+                Iva = origen.Iva,
+                Total = origen.Total,
+                ClienteNombre = origen.ClienteNombre,
+                ClienteRut = origen.ClienteRut,
+                Vendedor = origen.Vendedor,
+                UsuarioOperador = origen.UsuarioOperador,
+                MedioPago = _medioPagoSeleccionado,
+                Vuelto = vuelto
+            };
+
             var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
             await pagina.Navigation.PushModalAsync(new Modals.BoletaPreviewModal(config, ventaPreview, detalles));
         }
@@ -774,6 +919,24 @@ public partial class CajaPage : ContentPage
         {
             await MostrarAlertaAsync("Vista Previa", $"No se pudo abrir la vista previa: {ex.Message}");
         }
+    }
+
+    private static string NormalizarNombreMedioPago(string? raw)
+    {
+        string limpio = (raw ?? string.Empty).Trim();
+        if (limpio.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase))
+            return "Efectivo";
+        if (limpio.Contains("DÉBITO", StringComparison.OrdinalIgnoreCase) || limpio.Contains("DEBITO", StringComparison.OrdinalIgnoreCase))
+            return "Débito";
+        if (limpio.Contains("PLAZO", StringComparison.OrdinalIgnoreCase) || limpio.Contains("COMERCIAL", StringComparison.OrdinalIgnoreCase))
+            return "A Plazo";
+        if (limpio.Contains("CRÉDITO", StringComparison.OrdinalIgnoreCase) || limpio.Contains("CREDITO", StringComparison.OrdinalIgnoreCase))
+            return "Crédito";
+        if (limpio.Contains("TRANSFER", StringComparison.OrdinalIgnoreCase))
+            return "Transferencia";
+        if (limpio.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase) || limpio.Contains("MULTIPLE", StringComparison.OrdinalIgnoreCase))
+            return "Múltiple";
+        return string.IsNullOrWhiteSpace(limpio) ? "Efectivo" : limpio;
     }
 
     private async void OnAnularTicketClicked(object? sender, EventArgs e)
