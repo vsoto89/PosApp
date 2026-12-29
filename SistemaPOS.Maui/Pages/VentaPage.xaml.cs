@@ -954,7 +954,73 @@ public partial class VentaPage : ContentPage
             return;
         }
 
-        await DisplayAlertAsync("Reservar / Encargo", "Flujo de reserva o pedido por encargo pendiente de conectar.", "Entendido");
+        if (_services is null)
+        {
+            await DisplayAlertAsync("Error", "No se pudo resolver el contenedor de servicios.", "Aceptar");
+            return;
+        }
+
+        int total = _carrito.Sum(i => (int)Math.Round(i.PrecioUnitario * i.Cantidad, MidpointRounding.AwayFromZero));
+        var modal = new Modals.ReservarPedidoModal(_services, _carrito.Count, total, _clienteSeleccionado);
+        await AbrirModalAsync(modal);
+        var res = await modal.EsperarResultadoAsync();
+        if (res is null)
+            return;
+
+        string vendedor = PkrVendedor.SelectedItem?.ToString()
+            ?? _usuarioActual?.NombreCompleto
+            ?? _usuarioActual?.NombreUsuario
+            ?? "Vendedor";
+        string usuarioOperador = _usuarioActual?.NombreUsuario ?? vendedor;
+
+        var items = _carrito.Select(c => new ItemCarritoVenta
+        {
+            ProductoID = c.ProductoId,
+            Nombre = c.Nombre,
+            Cantidad = c.Cantidad,
+            PrecioUnitario = c.PrecioUnitario,
+            EsPesable = c.EsPesable
+        }).ToList();
+
+        BtnReservarPedido.IsEnabled = false;
+        try
+        {
+            using var scope = _services.CreateScope();
+            var pedidoService = scope.ServiceProvider.GetRequiredService<PedidoService>();
+            var pedido = await pedidoService.CrearPedidoAsync(
+                carrito: items,
+                vendedor: vendedor,
+                usuarioOperador: usuarioOperador,
+                clienteId: res.Cliente?.ClienteID,
+                clienteNombre: res.Cliente?.Nombre ?? "Consumidor Final",
+                clienteRut: res.Cliente?.Rut ?? string.Empty,
+                fechaEntrega: res.FechaEntrega,
+                requiereDespacho: res.RequiereDespacho,
+                direccionDespacho: res.DireccionDespacho,
+                telefonoContacto: res.TelefonoContacto,
+                abono: res.Abono,
+                observacion: res.Observacion);
+
+            _ventaEnEsperaId = null;
+            _clienteSeleccionado = null;
+            ActualizarBotonCliente();
+            _carrito.Clear();
+            ActualizarCarritoUI();
+            await CargarCatalogoAsync();
+
+            await DisplayAlertAsync(
+                "Pedido Registrado",
+                $"Pedido #{pedido.NroPedido:0000} creado para {pedido.ClienteNombre}.\nEntrega: {pedido.FechaEntrega:dd/MM/yyyy}\nSaldo pendiente: {MonedaHelper.Formatear(pedido.SaldoPendiente, conSigno: true)}",
+                "Aceptar");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Error al reservar", ex.Message, "Aceptar");
+        }
+        finally
+        {
+            BtnReservarPedido.IsEnabled = true;
+        }
     }
 
     private sealed class CarritoItem

@@ -45,6 +45,7 @@ public partial class FoliosPage : ContentPage
     [
         (39, "39 - Boleta Electrónica"),
         (33, "33 - Factura Electrónica"),
+        (52, "52 - Guía de Despacho Electrónica"),
         (61, "61 - Nota de Crédito Electrónica"),
         (56, "56 - Nota de Débito Electrónica"),
         (52, "52 - Guía de Despacho Electrónica")

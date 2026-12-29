@@ -11,7 +11,7 @@ public partial class ClientesPage : ContentPage
         public string Rut => Origen.Rut;
         public string Nombre => Origen.Nombre;
         public bool TieneCredito => Origen.TieneCredito;
-        public string CreditoBadge => $"Crédito {MonedaHelper.Formatear(Origen.LimiteCredito, conSigno: true)}";
+        public string CreditoBadge => $"Crédito {MonedaHelper.Formatear(Origen.LimiteCredito, conSigno: true)} · {Origen.DiasPlazo}d";
         public string EstadoTexto => Origen.Activo ? "Activo" : "Inactivo";
         public Color EstadoBg => Origen.Activo ? Color.FromArgb("#DCFCE7") : Color.FromArgb("#FEE2E2");
         public Color EstadoTextColor => Origen.Activo ? Color.FromArgb("#166534") : Color.FromArgb("#B91C1C");
@@ -35,7 +35,11 @@ public partial class ClientesPage : ContentPage
     private readonly Usuario? _usuarioActual;
     private readonly IServiceProvider? _services;
     private Cliente? _clienteEditando;
+    private bool _modoEdicion;
+    private bool _modoCreacion;
+    private bool _enModoFormulario => _modoEdicion || _modoCreacion;
     private bool _formateandoRut;
+    private bool _formateandoTelefono;
     private bool _formateandoCredito;
     private bool _cargando;
 
@@ -48,6 +52,7 @@ public partial class ClientesPage : ContentPage
         InitializeComponent();
         PkrFiltroEstado.ItemsSource = new List<string> { "Activos", "Con Crédito", "Inactivos", "Todos" };
         PkrFiltroEstado.SelectedIndex = 0;
+        ConfigurarModoFormulario(activar: false, esCreacion: false);
     }
 
     public async Task CargarDatosAsync()
@@ -101,59 +106,136 @@ public partial class ClientesPage : ContentPage
         _ = CargarDatosAsync();
     }
 
+    private void OnRecargarClicked(object? sender, EventArgs e)
+    {
+        _ = CargarDatosAsync();
+    }
+
     private void OnClienteSeleccionadoChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.FirstOrDefault() is not ClienteVm vm)
             return;
 
         CargarEnFormulario(vm.Origen);
+        ConfigurarModoFormulario(activar: false, esCreacion: false);
     }
 
     private void CargarEnFormulario(Cliente cliente)
     {
         _clienteEditando = cliente;
-        LblTituloForm.Text = $"Editar: {cliente.Nombre}";
-        BtnGuardar.Text = "Actualizar Cliente";
 
         _formateandoRut = true;
         TxtRut.Text = cliente.Rut;
         _formateandoRut = false;
+        ActualizarFeedbackRut(cliente.Rut);
 
         TxtNombre.Text = cliente.Nombre;
         TxtGiro.Text = cliente.Giro;
         TxtDireccion.Text = cliente.Direccion;
         TxtComuna.Text = cliente.Comuna;
+
+        _formateandoTelefono = true;
         TxtTelefono.Text = cliente.Telefono;
+        _formateandoTelefono = false;
+
         TxtEmail.Text = cliente.Email;
 
         SwTieneCredito.IsToggled = cliente.TieneCredito;
-        TxtLimiteCredito.IsEnabled = cliente.TieneCredito;
         _formateandoCredito = true;
         TxtLimiteCredito.Text = cliente.LimiteCredito > 0
             ? MonedaHelper.Formatear(cliente.LimiteCredito, conSigno: false)
             : string.Empty;
         _formateandoCredito = false;
+        TxtDiasPlazo.Text = (cliente.DiasPlazo > 0 ? cliente.DiasPlazo : 30).ToString();
+    }
 
-        BtnCambiarEstado.IsVisible = true;
-        BtnCambiarEstado.Text = cliente.Activo ? "Desactivar Cliente" : "Reactivar Cliente";
+    private void ConfigurarModoFormulario(bool activar, bool esCreacion)
+    {
+        _modoEdicion = activar && !esCreacion;
+        _modoCreacion = activar && esCreacion;
+
+        BtnNuevo.IsEnabled = !activar;
+        BtnNuevo.Opacity = activar ? 0.45 : 1;
+
+        TxtRut.IsEnabled = activar;
+        TxtNombre.IsEnabled = activar;
+        TxtGiro.IsEnabled = activar;
+        TxtDireccion.IsEnabled = activar;
+        TxtComuna.IsEnabled = activar;
+        TxtTelefono.IsEnabled = activar;
+        TxtEmail.IsEnabled = activar;
+        SwTieneCredito.IsEnabled = activar;
+        TxtLimiteCredito.IsEnabled = activar && SwTieneCredito.IsToggled;
+        ActualizarEstadoControlesPlazo();
+
+        if (_modoCreacion)
+        {
+            LblTituloForm.Text = "Registrar Cliente";
+            LblSubtituloForm.Text = "Completa los datos del nuevo cliente";
+        }
+        else if (_modoEdicion && _clienteEditando is not null)
+        {
+            LblTituloForm.Text = $"Editando: {_clienteEditando.Nombre}";
+            LblSubtituloForm.Text = "Modifica los datos y presiona Guardar";
+        }
+        else if (_clienteEditando is not null)
+        {
+            LblTituloForm.Text = _clienteEditando.Nombre;
+            LblSubtituloForm.Text = "Presiona 'Editar' para modificar este cliente";
+        }
+        else
+        {
+            LblTituloForm.Text = "Detalles del Cliente";
+            LblSubtituloForm.Text = "Selecciona un cliente o presiona '+ Nuevo Cliente'";
+        }
+
+        if (_enModoFormulario)
+        {
+            BtnEditarGuardar.Text = "Guardar";
+            BtnEditarGuardar.BackgroundColor = Color.FromArgb("#10B981");
+            BtnEditarGuardar.TextColor = Colors.White;
+            BtnEditarGuardar.IsEnabled = true;
+            BtnEditarGuardar.Opacity = 1;
+
+            BtnCancelarEliminar.Text = "Cancelar";
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#E2E8F0"), Color.FromArgb("#1E293B"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
+            BtnCancelarEliminar.IsEnabled = true;
+            BtnCancelarEliminar.Opacity = 1;
+        }
+        else
+        {
+            bool tieneSeleccion = _clienteEditando is not null;
+            BtnEditarGuardar.Text = "Editar";
+            BtnEditarGuardar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
+            BtnEditarGuardar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#93C5FD"));
+            BtnEditarGuardar.IsEnabled = tieneSeleccion;
+            BtnEditarGuardar.Opacity = tieneSeleccion ? 1 : 0.45;
+
+            BtnCancelarEliminar.Text = _clienteEditando is { Activo: false } ? "Reactivar" : "Desactivar";
+            BtnCancelarEliminar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#FEE2E2"), Color.FromArgb("#450A0A"));
+            BtnCancelarEliminar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#B91C1C"), Color.FromArgb("#FCA5A5"));
+            BtnCancelarEliminar.IsEnabled = tieneSeleccion;
+            BtnCancelarEliminar.Opacity = tieneSeleccion ? 1 : 0.45;
+        }
     }
 
     private void OnNuevoClicked(object? sender, EventArgs e)
     {
-        LimpiarFormulario();
+        LimpiarCamposFormulario();
+        ConfigurarModoFormulario(activar: true, esCreacion: true);
+        TxtRut.Focus();
     }
 
-    private void LimpiarFormulario()
+    private void LimpiarCamposFormulario()
     {
         _clienteEditando = null;
         LstClientes.SelectedItem = null;
-        LblTituloForm.Text = "Nuevo Cliente";
-        BtnGuardar.Text = "Guardar Cliente";
-        BtnCambiarEstado.IsVisible = false;
 
         _formateandoRut = true;
         TxtRut.Text = string.Empty;
         _formateandoRut = false;
+        LblEstadoRut.IsVisible = false;
 
         TxtNombre.Text = string.Empty;
         TxtGiro.Text = string.Empty;
@@ -162,8 +244,63 @@ public partial class ClientesPage : ContentPage
         TxtTelefono.Text = string.Empty;
         TxtEmail.Text = string.Empty;
         SwTieneCredito.IsToggled = false;
-        TxtLimiteCredito.IsEnabled = false;
         TxtLimiteCredito.Text = string.Empty;
+        TxtDiasPlazo.Text = "30";
+    }
+
+    private void ActualizarEstadoControlesPlazo()
+    {
+        bool habilitado = _enModoFormulario && SwTieneCredito.IsToggled;
+        TxtDiasPlazo.IsEnabled = habilitado;
+        BtnPlazo7.IsEnabled = habilitado;
+        BtnPlazo15.IsEnabled = habilitado;
+        BtnPlazo30.IsEnabled = habilitado;
+        BtnPlazo60.IsEnabled = habilitado;
+    }
+
+    private void OnTelefonoTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoTelefono || sender is not Entry entry)
+            return;
+
+        _formateandoTelefono = true;
+        try
+        {
+            string formateado = RutHelper.FormatearTelefonoEnVivo(entry.Text);
+            if (entry.Text != formateado)
+            {
+                entry.Text = formateado;
+                entry.Dispatcher.Dispatch(() =>
+                {
+                    entry.CursorPosition = formateado.Length;
+                    entry.SelectionLength = 0;
+                });
+            }
+        }
+        finally
+        {
+            _formateandoTelefono = false;
+        }
+    }
+
+    private void OnDiasPlazoTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (sender is not Entry entry)
+            return;
+
+        string soloDigitos = new string((entry.Text ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (entry.Text != soloDigitos)
+            entry.Text = soloDigitos;
+    }
+
+    private void OnPlazoRapidoClicked(object? sender, EventArgs e)
+    {
+        if (sender is not Button btn)
+            return;
+
+        string digitos = new string((btn.Text ?? "30").Where(char.IsDigit).ToArray());
+        if (!string.IsNullOrEmpty(digitos))
+            TxtDiasPlazo.Text = digitos;
     }
 
     private void OnRutTextChanged(object? sender, TextChangedEventArgs e)
@@ -184,6 +321,8 @@ public partial class ClientesPage : ContentPage
                     entry.SelectionLength = 0;
                 });
             }
+
+            ActualizarFeedbackRut(formateado);
         }
         finally
         {
@@ -191,11 +330,37 @@ public partial class ClientesPage : ContentPage
         }
     }
 
+    private void ActualizarFeedbackRut(string? rut)
+    {
+        string limpio = RutHelper.Limpiar(rut);
+        if (limpio.Length < 8)
+        {
+            LblEstadoRut.IsVisible = false;
+            return;
+        }
+
+        LblEstadoRut.IsVisible = true;
+        if (RutHelper.EsValido(limpio))
+        {
+            LblEstadoRut.Text = "✓ RUT válido (Módulo 11)";
+            LblEstadoRut.TextColor = Color.FromArgb("#10B981");
+        }
+        else
+        {
+            LblEstadoRut.Text = "✗ Dígito verificador inválido";
+            LblEstadoRut.TextColor = Color.FromArgb("#EF4444");
+        }
+    }
+
     private void OnTieneCreditoToggled(object? sender, ToggledEventArgs e)
     {
-        TxtLimiteCredito.IsEnabled = e.Value;
+        TxtLimiteCredito.IsEnabled = _enModoFormulario && e.Value;
+        ActualizarEstadoControlesPlazo();
         if (!e.Value)
+        {
             TxtLimiteCredito.Text = string.Empty;
+            TxtDiasPlazo.Text = "30";
+        }
     }
 
     private void OnLimiteCreditoChanged(object? sender, TextChangedEventArgs e)
@@ -234,8 +399,18 @@ public partial class ClientesPage : ContentPage
         }
     }
 
-    private async void OnGuardarClicked(object? sender, EventArgs e)
+    private async void OnEditarGuardarClicked(object? sender, EventArgs e)
     {
+        if (!_enModoFormulario)
+        {
+            if (_clienteEditando is null)
+                return;
+
+            ConfigurarModoFormulario(activar: true, esCreacion: false);
+            TxtNombre.Focus();
+            return;
+        }
+
         if (_services is null)
             return;
 
@@ -244,7 +419,7 @@ public partial class ClientesPage : ContentPage
         {
             var modelo = new Cliente
             {
-                ClienteID = _clienteEditando?.ClienteID ?? 0,
+                ClienteID = _modoCreacion ? 0 : (_clienteEditando?.ClienteID ?? 0),
                 Rut = TxtRut.Text ?? string.Empty,
                 Nombre = TxtNombre.Text ?? string.Empty,
                 Giro = TxtGiro.Text ?? string.Empty,
@@ -254,14 +429,16 @@ public partial class ClientesPage : ContentPage
                 Email = TxtEmail.Text ?? string.Empty,
                 TieneCredito = SwTieneCredito.IsToggled,
                 LimiteCredito = MonedaHelper.LimpiarEntero(TxtLimiteCredito.Text),
-                Activo = _clienteEditando?.Activo ?? true
+                DiasPlazo = int.TryParse(TxtDiasPlazo.Text, out int dias) && dias > 0 ? dias : 30,
+                Activo = _modoCreacion || (_clienteEditando?.Activo ?? true)
             };
 
             using var scope = _services.CreateScope();
             var clienteService = scope.ServiceProvider.GetRequiredService<ClienteService>();
             await clienteService.GuardarClienteAsync(modelo);
 
-            LimpiarFormulario();
+            LimpiarCamposFormulario();
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
             await CargarDatosAsync();
             await pagina.DisplayAlertAsync("Clientes", "Cliente guardado correctamente.", "Aceptar");
         }
@@ -271,8 +448,23 @@ public partial class ClientesPage : ContentPage
         }
     }
 
-    private async void OnCambiarEstadoClicked(object? sender, EventArgs e)
+    private async void OnCancelarEliminarClicked(object? sender, EventArgs e)
     {
+        if (_enModoFormulario)
+        {
+            if (_modoCreacion)
+            {
+                LimpiarCamposFormulario();
+            }
+            else if (_clienteEditando is not null)
+            {
+                CargarEnFormulario(_clienteEditando);
+            }
+
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
+            return;
+        }
+
         if (_clienteEditando is null || _services is null)
             return;
 
@@ -295,7 +487,8 @@ public partial class ClientesPage : ContentPage
             var clienteService = scope.ServiceProvider.GetRequiredService<ClienteService>();
             await clienteService.CambiarEstadoAsync(_clienteEditando.ClienteID, nuevoEstado);
 
-            LimpiarFormulario();
+            LimpiarCamposFormulario();
+            ConfigurarModoFormulario(activar: false, esCreacion: false);
             await CargarDatosAsync();
         }
         catch (Exception ex)

@@ -85,6 +85,7 @@ public sealed class ClienteService
                 Email = (modelo.Email ?? string.Empty).Trim(),
                 TieneCredito = modelo.TieneCredito,
                 LimiteCredito = modelo.TieneCredito ? Math.Max(0, modelo.LimiteCredito) : 0,
+                DiasPlazo = modelo.TieneCredito ? Math.Clamp(modelo.DiasPlazo <= 0 ? 30 : modelo.DiasPlazo, 1, 365) : 30,
                 Activo = true,
                 FechaRegistro = DateTime.Now
             };
@@ -107,6 +108,7 @@ public sealed class ClienteService
         existente.Email = (modelo.Email ?? string.Empty).Trim();
         existente.TieneCredito = modelo.TieneCredito;
         existente.LimiteCredito = modelo.TieneCredito ? Math.Max(0, modelo.LimiteCredito) : 0;
+        existente.DiasPlazo = modelo.TieneCredito ? Math.Clamp(modelo.DiasPlazo <= 0 ? 30 : modelo.DiasPlazo, 1, 365) : 30;
         existente.Activo = modelo.Activo;
 
         await _db.SaveChangesAsync();

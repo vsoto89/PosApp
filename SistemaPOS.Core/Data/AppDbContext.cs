@@ -20,6 +20,11 @@ namespace SistemaPOS.Core.Data
         public DbSet<CompraDetalle> CompraDetalles => Set<CompraDetalle>();
         public DbSet<ConfiguracionPos> ConfiguracionesPos => Set<ConfiguracionPos>();
         public DbSet<Cliente> Clientes => Set<Cliente>();
+        public DbSet<CuentaPorCobrar> CuentasPorCobrar => Set<CuentaPorCobrar>();
+        public DbSet<AbonoCuentaPorCobrar> AbonosCuentasPorCobrar => Set<AbonoCuentaPorCobrar>();
+        public DbSet<Proveedor> Proveedores => Set<Proveedor>();
+        public DbSet<Pedido> Pedidos => Set<Pedido>();
+        public DbSet<PedidoDetalle> PedidoDetalles => Set<PedidoDetalle>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -91,6 +96,48 @@ namespace SistemaPOS.Core.Data
 
                 entity.HasIndex(c => c.Nombre)
                       .HasDatabaseName("idx_clientes_nombre");
+            });
+
+            modelBuilder.Entity<CuentaPorCobrar>(entity =>
+            {
+                entity.HasIndex(c => c.ClienteID)
+                      .HasDatabaseName("idx_cxc_clienteid");
+
+                entity.HasIndex(c => c.Estado)
+                      .HasDatabaseName("idx_cxc_estado");
+
+                entity.HasIndex(c => c.VentaID)
+                      .HasDatabaseName("idx_cxc_ventaid");
+            });
+
+            modelBuilder.Entity<AbonoCuentaPorCobrar>(entity =>
+            {
+                entity.HasIndex(a => a.CuentaPorCobrarID)
+                      .HasDatabaseName("idx_abonos_cxcid");
+            });
+
+            modelBuilder.Entity<Proveedor>(entity =>
+            {
+                entity.HasIndex(p => p.Rut)
+                      .HasDatabaseName("idx_proveedores_rut");
+
+                entity.HasIndex(p => p.Nombre)
+                      .HasDatabaseName("idx_proveedores_nombre");
+            });
+
+            modelBuilder.Entity<Pedido>(entity =>
+            {
+                entity.HasIndex(p => p.Estado)
+                      .HasDatabaseName("idx_pedidos_estado");
+
+                entity.HasIndex(p => p.FechaEntrega)
+                      .HasDatabaseName("idx_pedidos_fechaentrega");
+            });
+
+            modelBuilder.Entity<PedidoDetalle>(entity =>
+            {
+                entity.HasIndex(d => d.PedidoID)
+                      .HasDatabaseName("idx_pedidodetalles_pedidoid");
             });
         }
     }

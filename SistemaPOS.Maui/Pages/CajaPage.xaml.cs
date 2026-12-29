@@ -419,11 +419,16 @@ public partial class CajaPage : ContentPage
             return;
         }
 
-        bool esBoleta = btn == BtnDocBoleta;
-        _tipoDocSeleccionado = esBoleta ? "Boleta Electrónica" : "Factura Electrónica";
+        if (btn == BtnDocFactura)
+            _tipoDocSeleccionado = "Factura Electrónica";
+        else if (btn == BtnDocGuia)
+            _tipoDocSeleccionado = "Guía de Despacho Electrónica";
+        else
+            _tipoDocSeleccionado = "Boleta Electrónica";
 
-        EstilizarBotonDoc(BtnDocBoleta, esBoleta);
-        EstilizarBotonDoc(BtnDocFactura, !esBoleta);
+        EstilizarBotonDoc(BtnDocBoleta, btn == BtnDocBoleta);
+        EstilizarBotonDoc(BtnDocFactura, btn == BtnDocFactura);
+        EstilizarBotonDoc(BtnDocGuia, btn == BtnDocGuia);
     }
 
     private static bool EsTemaOscuro =>
@@ -434,8 +439,11 @@ public partial class CajaPage : ContentPage
     private void ActualizarColoresDinamicosTema()
     {
         bool esBoleta = _tipoDocSeleccionado.Contains("Boleta", StringComparison.OrdinalIgnoreCase);
+        bool esFactura = _tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase);
+        bool esGuia = _tipoDocSeleccionado.Contains("Guía", StringComparison.OrdinalIgnoreCase);
         EstilizarBotonDoc(BtnDocBoleta, esBoleta);
-        EstilizarBotonDoc(BtnDocFactura, !esBoleta);
+        EstilizarBotonDoc(BtnDocFactura, esFactura);
+        EstilizarBotonDoc(BtnDocGuia, esGuia);
 
         Button[] botonesPago =
         [
@@ -765,9 +773,13 @@ public partial class CajaPage : ContentPage
             return;
         }
 
-        int tipoDoc = _tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase) ? 33 : 39;
+        int tipoDoc = ObtenerTipoDocumentoSeleccionado();
 
-        if (tipoDoc == 33 && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
+        bool requiereClientePorCredito = _medioPagoSeleccionado.Contains("Plazo", StringComparison.OrdinalIgnoreCase)
+            || (esMultiple && (_pagoMultipleResultado?.Desglose.CreditoComercial ?? 0) > 0);
+
+        if (((tipoDoc == 33 || tipoDoc == 52) && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
+            || (requiereClientePorCredito && _ticketSeleccionado.Origen.ClienteID is null))
         {
             var paginaCliente = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
             var modalCliente = new Modals.SeleccionarClienteModal(_services, permitirConsumidorFinal: false);
@@ -775,7 +787,10 @@ public partial class CajaPage : ContentPage
             var sel = await modalCliente.EsperarResultadoAsync();
             if (sel?.Cliente is null)
             {
-                await DisplayAlertAsync("Factura Electrónica", "Para emitir Factura Electrónica debes seleccionar o crear un cliente con RUT.", "Aceptar");
+                string motivo = requiereClientePorCredito
+                    ? "Para vender con A Plazo (Crédito Local) debes seleccionar un cliente registrado."
+                    : "Para emitir Factura Electrónica debes seleccionar o crear un cliente con RUT.";
+                await DisplayAlertAsync("Cliente requerido", motivo, "Aceptar");
                 return;
             }
 
@@ -860,32 +875,7 @@ public partial class CajaPage : ContentPage
             var detalles = await ventaService.ObtenerDetallesAsync(_ticketSeleccionado.VentaID);
 
             var origen = _ticketSeleccionado.Origen;
-            int tipoDoc = _tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase) ? 33 : 39;
-
-        if (tipoDoc == 33 && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
-        {
-            var paginaCliente = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
-            var modalCliente = new Modals.SeleccionarClienteModal(_services, permitirConsumidorFinal: false);
-            await paginaCliente.Navigation.PushModalAsync(modalCliente);
-            var sel = await modalCliente.EsperarResultadoAsync();
-            if (sel?.Cliente is null)
-            {
-                await DisplayAlertAsync("Factura Electrónica", "Para emitir Factura Electrónica debes seleccionar o crear un cliente con RUT.", "Aceptar");
-                return;
-            }
-
-            using var scopeCli = _services.CreateScope();
-            var ventaSvcCli = scopeCli.ServiceProvider.GetRequiredService<VentaService>();
-            await ventaSvcCli.ActualizarClienteVentaAsync(
-                _ticketSeleccionado.VentaID,
-                sel.Cliente.ClienteID,
-                sel.Cliente.Nombre,
-                sel.Cliente.Rut);
-
-            _ticketSeleccionado.Origen.ClienteID = sel.Cliente.ClienteID;
-            _ticketSeleccionado.Origen.ClienteNombre = sel.Cliente.Nombre;
-            _ticketSeleccionado.Origen.ClienteRut = sel.Cliente.Rut;
-        }
+            int tipoDoc = ObtenerTipoDocumentoSeleccionado();
             int pagaCon = _medioPagoSeleccionado.Contains("Múltiple", StringComparison.OrdinalIgnoreCase) && _pagoMultipleResultado is not null
                 ? _pagoMultipleResultado.TotalIngresado
                 : MonedaHelper.LimpiarEntero(TxtPagaCon.Text);
@@ -897,7 +887,12 @@ public partial class CajaPage : ContentPage
                 NroTicket = origen.NroTicket,
                 NroDTE = origen.NroDTE,
                 TipoDocumento = tipoDoc,
-                Documento = tipoDoc == 33 ? "Factura Electrónica" : "Boleta Electrónica",
+                Documento = tipoDoc switch
+                {
+                    33 => "Factura Electrónica",
+                    52 => "Guía de Despacho Electrónica",
+                    _ => "Boleta Electrónica"
+                },
                 FecDoc = DateTime.Now,
                 SubTotal = origen.SubTotal,
                 Descuento = origen.Descuento,
@@ -919,6 +914,15 @@ public partial class CajaPage : ContentPage
         {
             await MostrarAlertaAsync("Vista Previa", $"No se pudo abrir la vista previa: {ex.Message}");
         }
+    }
+
+    private int ObtenerTipoDocumentoSeleccionado()
+    {
+        if (_tipoDocSeleccionado.Contains("Factura", StringComparison.OrdinalIgnoreCase))
+            return 33;
+        if (_tipoDocSeleccionado.Contains("Guía", StringComparison.OrdinalIgnoreCase))
+            return 52;
+        return 39;
     }
 
     private static string NormalizarNombreMedioPago(string? raw)

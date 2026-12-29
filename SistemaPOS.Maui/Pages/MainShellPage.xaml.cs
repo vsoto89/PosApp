@@ -19,6 +19,8 @@ public partial class MainShellPage : ContentPage
     private ReportesPage? _reportesPage;
     private ConfiguracionPage? _configuracionPage;
     private ClientesPage? _clientesPage;
+    private CuentasPorCobrarPage? _cuentasPorCobrarPage;
+    private PedidosPage? _pedidosPage;
     private ProductosPage? _productosPage;
     private UsuariosPage? _usuariosPage;
 
@@ -393,6 +395,44 @@ public partial class MainShellPage : ContentPage
         await _clientesPage.CargarDatosAsync();
     }
 
+    private void OnNavegarCuentasPorCobrarClicked(object? sender, EventArgs e)
+    {
+        AbrirCuentasPorCobrar();
+    }
+
+    private async void AbrirCuentasPorCobrar()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavCobrar) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavCobrar);
+        LblTituloVista.Text = "Cuentas por Cobrar";
+        await Task.Yield();
+
+        _cuentasPorCobrarPage ??= new CuentasPorCobrarPage(_usuarioActual);
+        ContentArea.Content = _cuentasPorCobrarPage.Content;
+        await _cuentasPorCobrarPage.CargarDatosAsync();
+    }
+
+    private void OnNavegarPedidosClicked(object? sender, EventArgs e)
+    {
+        AbrirPedidos();
+    }
+
+    private async void AbrirPedidos()
+    {
+        if (ReferenceEquals(_itemActivo, ItemNavPedidos) && ContentArea.Content is not null)
+            return;
+
+        ResaltarBoton(ItemNavPedidos);
+        LblTituloVista.Text = "Pedidos / Reservas";
+        await Task.Yield();
+
+        _pedidosPage ??= new PedidosPage(_usuarioActual);
+        ContentArea.Content = _pedidosPage.Content;
+        await _pedidosPage.CargarDatosAsync();
+    }
+
     private async void OnNavegarSeccionClicked(object? sender, EventArgs e)
     {
         string titulo = "Sección";
@@ -507,8 +547,8 @@ public partial class MainShellPage : ContentPage
             new("FOLIOS", ItemNavFolios, AbrirControlFolios),
             new("COMPRAS", ItemNavCompras, AbrirRecepcionCompras),
             new("CLIENTES", ItemNavClientes, AbrirClientes),
-            new("COBRAR", ItemNavCobrar, () => OnNavegarSeccionClicked(ItemNavCobrar, EventArgs.Empty)),
-            new("PEDIDOS", ItemNavPedidos, () => OnNavegarSeccionClicked(ItemNavPedidos, EventArgs.Empty)),
+            new("COBRAR", ItemNavCobrar, AbrirCuentasPorCobrar),
+            new("PEDIDOS", ItemNavPedidos, AbrirPedidos),
             new("PRODUCTOS", ItemNavProductos, AbrirProductos),
             new("USUARIOS", ItemNavUsuarios, () => OnNavegarUsuariosClicked(ItemNavUsuarios, EventArgs.Empty)),
             new("REPORTES", ItemNavReportes, AbrirReportes),

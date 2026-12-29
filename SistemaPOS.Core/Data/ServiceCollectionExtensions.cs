@@ -23,6 +23,8 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ReporteService>();
         services.AddScoped<ConfiguracionService>();
         services.AddScoped<ClienteService>();
+        services.AddScoped<CuentaPorCobrarService>();
+        services.AddScoped<PedidoService>();
 
         services.AddHttpClient<JumboScraperService>(client =>
         {

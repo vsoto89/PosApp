@@ -560,48 +560,71 @@
                                     </VerticalStackLayout>
                                 </HorizontalStackLayout>
 
-                                <Grid ColumnDefinitions="*,*"
-                                      ColumnSpacing="8">
+                                <Grid ColumnDefinitions="*,*,*"
+                                      ColumnSpacing="6">
                                     <Button x:Name="BtnDocBoleta"
                                             Grid.Column="0"
-                                            Text=" BOLETA ELECTRÓNICA"
+                                            Text=" BOLETA"
                                             FontFamily="Segoe UI"
                                             HeightRequest="40"
-                                            Padding="6,2"
+                                            Padding="4,2"
                                             BackgroundColor="#7C3AED"
                                             TextColor="White"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10.5"
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             Clicked="OnSeleccionarDocClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Boleta}"
                                                              FontFamily="MaterialIcons"
-                                                             Size="14"
+                                                             Size="13"
                                                              Color="White" />
                                         </Button.ImageSource>
                                     </Button>
 
                                     <Button x:Name="BtnDocFactura"
                                             Grid.Column="1"
-                                            Text=" FACTURA ELECTRÓNICA"
+                                            Text=" FACTURA"
                                             FontFamily="Segoe UI"
                                             HeightRequest="40"
-                                            Padding="6,2"
+                                            Padding="4,2"
                                             BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
                                             TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
                                             BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
                                             BorderWidth="1"
                                             CornerRadius="8"
-                                            FontSize="11"
+                                            FontSize="10.5"
                                             FontAttributes="Bold"
                                             LineBreakMode="NoWrap"
                                             Clicked="OnSeleccionarDocClicked">
                                         <Button.ImageSource>
                                             <FontImageSource Glyph="{x:Static helpers:IconosPos.Factura}"
                                                              FontFamily="MaterialIcons"
-                                                             Size="14"
+                                                             Size="13"
+                                                             Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
+                                        </Button.ImageSource>
+                                    </Button>
+
+                                    <Button x:Name="BtnDocGuia"
+                                            Grid.Column="2"
+                                            Text=" GUÍA 52"
+                                            FontFamily="Segoe UI"
+                                            HeightRequest="40"
+                                            Padding="4,2"
+                                            BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                            TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                            BorderColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                                            BorderWidth="1"
+                                            CornerRadius="8"
+                                            FontSize="10.5"
+                                            FontAttributes="Bold"
+                                            LineBreakMode="NoWrap"
+                                            Clicked="OnSeleccionarDocClicked">
+                                        <Button.ImageSource>
+                                            <FontImageSource Glyph="{x:Static helpers:IconosPos.APlazo}"
+                                                             FontFamily="MaterialIcons"
+                                                             Size="13"
                                                              Color="{AppThemeBinding Light=#0F172A, Dark=#F1F5F9}" />
                                         </Button.ImageSource>
                                     </Button>

@@ -23,10 +23,11 @@ public partial class PagoMultipleModal : ContentPage
     private bool _formateandoMonto;
     private bool _cerrando;
 
-    public PagoMultipleModal(int totalAPagar, DesglosePagoMultiple? desgloseInicial = null)
+    public PagoMultipleModal(int totalAPagar, DesglosePagoMultiple? desgloseInicial = null, bool permitirCreditoLocal = true)
     {
         InitializeComponent();
         _totalAPagar = Math.Max(0, totalAPagar);
+        BtnMedioCreditoComercial.IsVisible = permitirCreditoLocal;
 
         if (desgloseInicial is not null)
         {

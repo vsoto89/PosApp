@@ -246,6 +246,7 @@ public sealed class VentaService
                 throw new InvalidOperationException("No hay un turno de caja abierto para registrar el cobro.");
 
             int vuelto = 0;
+            int montoACredito = 0;
             string medioLimpio = (medioPago ?? "Efectivo").Trim();
 
             if (medioLimpio.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase))
@@ -261,6 +262,7 @@ public sealed class VentaService
                      medioLimpio.Contains("CREDITO COMERCIAL", StringComparison.OrdinalIgnoreCase) ||
                      medioLimpio.Contains("PLAZO", StringComparison.OrdinalIgnoreCase))
             {
+                montoACredito = venta.Total;
                 turno.MontoCreditoComercial += venta.Total;
             }
             else if (medioLimpio.Contains("DÉBITO", StringComparison.OrdinalIgnoreCase) ||
@@ -288,6 +290,7 @@ public sealed class VentaService
                 vuelto = sumaMultiple - venta.Total;
                 int efectivoNeto = Math.Max(0, pagoMultiple.Efectivo - vuelto);
 
+                montoACredito = pagoMultiple.CreditoComercial;
                 turno.MontoEfectivoVentas += efectivoNeto;
                 turno.MontoTarjetaVentas += pagoMultiple.Tarjeta;
                 turno.MontoTransferenciaVentas += pagoMultiple.Transferencia;
@@ -298,6 +301,45 @@ public sealed class VentaService
                 turno.MontoEfectivoVentas += venta.Total;
             }
 
+            if (montoACredito > 0)
+            {
+                if (venta.ClienteID is not > 0)
+                    throw new InvalidOperationException("Para vender con A Plazo (Crédito Local), debes asociar un cliente registrado.");
+
+                var cliente = await _db.Clientes.FirstOrDefaultAsync(c => c.ClienteID == venta.ClienteID.Value);
+                if (cliente is null || !cliente.Activo)
+                    throw new InvalidOperationException("El cliente asociado no existe o está inactivo.");
+
+                if (!cliente.TieneCredito)
+                    throw new InvalidOperationException($"El cliente '{cliente.Nombre}' no tiene Crédito Local habilitado en su ficha.");
+
+                int deudaActual = await _db.CuentasPorCobrar
+                    .Where(c => c.ClienteID == cliente.ClienteID && (c.Estado == "Pendiente" || c.Estado == "Parcial"))
+                    .SumAsync(c => (int?)c.SaldoPendiente) ?? 0;
+
+                if (cliente.LimiteCredito > 0 && (deudaActual + montoACredito) > cliente.LimiteCredito)
+                {
+                    int disponible = Math.Max(0, cliente.LimiteCredito - deudaActual);
+                    throw new InvalidOperationException(
+                        $"El monto a crédito ({MonedaHelper.Formatear(montoACredito, conSigno: true)}) supera el cupo disponible de '{cliente.Nombre}'.\n" +
+                        $"Límite: {MonedaHelper.Formatear(cliente.LimiteCredito, conSigno: true)} | Deuda actual: {MonedaHelper.Formatear(deudaActual, conSigno: true)} | Disponible: {MonedaHelper.Formatear(disponible, conSigno: true)}.");
+                }
+
+                int diasPlazo = cliente.DiasPlazo > 0 ? cliente.DiasPlazo : 30;
+                _db.CuentasPorCobrar.Add(new CuentaPorCobrar
+                {
+                    ClienteID = cliente.ClienteID,
+                    VentaID = venta.VentaID,
+                    FechaEmision = DateTime.Now,
+                    FechaVencimiento = DateTime.Now.AddDays(diasPlazo),
+                    MontoOriginal = montoACredito,
+                    MontoPagado = 0,
+                    SaldoPendiente = montoACredito,
+                    Estado = "Pendiente",
+                    Observacion = $"Generada desde Caja ({NormalizarMedioPago(medioLimpio)})"
+                });
+            }
+
             int nroDte = await ObtenerSiguienteNroDteAsync(tipoDocumento);
 
             venta.CajaTurnoID = cajaTurnoId;
@@ -306,6 +348,7 @@ public sealed class VentaService
             {
                 33 => "Factura Electrónica",
                 39 => "Boleta Electrónica",
+                52 => "Guía de Despacho Electrónica",
                 61 => "Nota de Crédito Electrónica",
                 56 => "Nota de Débito Electrónica",
                 _ => "Ticket de Atención"
@@ -433,7 +476,7 @@ public sealed class VentaService
         var query = _db.Ventas
             .AsNoTracking()
             .Where(v => v.FecDoc >= inicio && v.FecDoc < fin)
-            .Where(v => v.TipoDocumento == 39 || v.TipoDocumento == 33 || v.TipoDocumento == 61 || v.TipoDocumento == 56)
+            .Where(v => v.TipoDocumento == 39 || v.TipoDocumento == 33 || v.TipoDocumento == 52 || v.TipoDocumento == 61 || v.TipoDocumento == 56)
             .Where(v => v.Estado == "Emitido" || (v.Estado == "Anulado" && v.NroDTE > 0));
 
         if (tipoDocumento.HasValue)
@@ -584,6 +627,16 @@ public sealed class VentaService
                 descuentoNota = origen.Descuento;
 
                 origen.Estado = "Anulado";
+
+                var cxcAbierta = await _db.CuentasPorCobrar
+                    .Where(c => c.VentaID == origen.VentaID && (c.Estado == "Pendiente" || c.Estado == "Parcial"))
+                    .ToListAsync();
+                foreach (var cxc in cxcAbierta)
+                {
+                    cxc.Estado = "Anulada";
+                    cxc.SaldoPendiente = 0;
+                    cxc.Observacion = "Anulada por Nota de Crédito (CodRef 1)";
+                }
 
                 if (tipoDocumentoNota == 61 && devolverStock && origen.Detalles.Count > 0)
                 {

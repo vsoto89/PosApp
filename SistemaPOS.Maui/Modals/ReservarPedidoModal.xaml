@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.ReservarPedidoModal"
+             BackgroundColor="#80000000">
+
+    <Grid VerticalOptions="Fill"
+          HorizontalOptions="Fill"
+          Padding="16">
+        <ScrollView VerticalOptions="Center"
+                    HorizontalOptions="Center"
+                    MaximumHeightRequest="760">
+            <Border WidthRequest="520"
+                    MaximumWidthRequest="540"
+                    StrokeThickness="1.5"
+                    Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Padding="20,18,20,22">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="16" />
+                </Border.StrokeShape>
+
+                <VerticalStackLayout Spacing="12">
+
+                    <!-- Encabezado -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <HorizontalStackLayout Grid.Column="0" Spacing="10" VerticalOptions="Center">
+                            <Border WidthRequest="36"
+                                    HeightRequest="36"
+                                    BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#2E1065}"
+                                    StrokeThickness="0"
+                                    VerticalOptions="Center">
+                                <Border.StrokeShape>
+                                    <RoundRectangle CornerRadius="10" />
+                                </Border.StrokeShape>
+                                <Label Text="{x:Static helpers:IconosPos.Boleta}"
+                                       FontFamily="MaterialIcons"
+                                       FontSize="20"
+                                       TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center" />
+                            </Border>
+                            <VerticalStackLayout Spacing="1" VerticalOptions="Center">
+                                <Label Text="Reservar / Pedido por Encargo"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                <Label x:Name="LblResumenCarrito"
+                                       Text="0 producto(s) · Total $ 0"
+                                       FontSize="11.5"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </VerticalStackLayout>
+                        </HorizontalStackLayout>
+
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                WidthRequest="34"
+                                HeightRequest="34"
+                                Padding="0"
+                                CornerRadius="8"
+                                FontSize="14"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                                Clicked="OnCancelarClicked" />
+                    </Grid>
+
+                    <!-- Cliente -->
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="CLIENTE" FontSize="11" FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Border Grid.Column="0"
+                                    StrokeThickness="1"
+                                    Stroke="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                    StrokeShape="RoundRectangle 8"
+                                    Padding="10,8">
+                                <Label x:Name="LblClientePedido"
+                                       Text="Consumidor Final"
+                                       FontSize="13"
+                                       FontAttributes="Bold"
+                                       LineBreakMode="TailTruncation"
+                                       VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                            </Border>
+
+                            <Button Grid.Column="1"
+                                    Text="Elegir Cliente"
+                                    HeightRequest="40"
+                                    Padding="12,0"
+                                    CornerRadius="8"
+                                    FontSize="12"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#2563EB"
+                                    TextColor="White"
+                                    Clicked="OnElegirClienteClicked" />
+                        </Grid>
+                    </VerticalStackLayout>
+
+                    <!-- Fecha Entrega y Teléfono -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label Text="FECHA DE ENTREGA" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <DatePicker x:Name="DpFechaEntrega"
+                                        Format="dd/MM/yyyy" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="TELÉFONO CONTACTO" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtTelefono"
+                                   Placeholder="+56 9..."
+                                   Keyboard="Telephone"
+                                   MaxLength="30" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Despacho a Domicilio -->
+                    <Border StrokeThickness="1"
+                            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark={StaticResource SubCardOscuro}}"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="12,10">
+                        <VerticalStackLayout Spacing="8">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <VerticalStackLayout Grid.Column="0" Spacing="1">
+                                    <Label Text="Requiere Despacho / Guía de Despacho"
+                                           FontSize="12.5"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                    <Label Text="Habilita dirección de entrega y envío a domicilio"
+                                           FontSize="11"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                </VerticalStackLayout>
+                                <Switch x:Name="SwRequiereDespacho"
+                                        Grid.Column="1"
+                                        OnColor="#7C3AED"
+                                        Toggled="OnRequiereDespachoToggled" />
+                            </Grid>
+
+                            <Entry x:Name="TxtDireccionDespacho"
+                                   Placeholder="Dirección de despacho..."
+                                   MaxLength="250"
+                                   IsEnabled="False" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Abono Inicial y Observación -->
+                    <Grid ColumnDefinitions="180,*" ColumnSpacing="10">
+                        <VerticalStackLayout Grid.Column="0" Spacing="4">
+                            <Label Text="ABONO INICIAL ($)" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtAbono"
+                                   Placeholder="0"
+                                   Keyboard="Numeric"
+                                   TextChanged="OnAbonoChanged" />
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Grid.Column="1" Spacing="4">
+                            <Label Text="OBSERVACIÓN" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Entry x:Name="TxtObservacion"
+                                   Placeholder="Notas del pedido o retiro..."
+                                   MaxLength="250" />
+                        </VerticalStackLayout>
+                    </Grid>
+
+                    <!-- Botones -->
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                        <Button Grid.Column="0"
+                                Text="Cancelar"
+                                HeightRequest="42"
+                                CornerRadius="8"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
+                                Clicked="OnCancelarClicked" />
+
+                        <Button Grid.Column="1"
+                                Text="Confirmar Reserva"
+                                HeightRequest="42"
+                                CornerRadius="8"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                BackgroundColor="#7C3AED"
+                                TextColor="White"
+                                Clicked="OnConfirmarClicked" />
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Border>
+        </ScrollView>
+    </Grid>
+</ContentPage>

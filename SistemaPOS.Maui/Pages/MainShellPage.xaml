@@ -130,7 +130,7 @@
 
                     <Border x:Name="ItemNavCobrar" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarCuentasPorCobrarClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.Ticket}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />
@@ -140,7 +140,7 @@
 
                     <Border x:Name="ItemNavPedidos" Style="{StaticResource NavItemBorderStyle}">
                         <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnNavegarSeccionClicked" />
+                            <TapGestureRecognizer Tapped="OnNavegarPedidosClicked" />
                         </Border.GestureRecognizers>
                         <HorizontalStackLayout Spacing="12" VerticalOptions="Center" InputTransparent="True">
                             <Label Text="{x:Static helpers:IconosPos.APlazo}" FontFamily="MaterialIcons" FontSize="15" TextColor="#E0E7FF" VerticalOptions="Center" />

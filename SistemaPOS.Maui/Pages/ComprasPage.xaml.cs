@@ -220,7 +220,8 @@ public partial class ComprasPage : ContentPage
     {
         PanelFormulario.IsVisible = false;
         PanelLectura.IsVisible = true;
-        OverlayGrillaBloqueada.IsVisible = false;
+        PanelNuevaCompraIzquierda.IsVisible = false;
+        PanelGrilla.IsVisible = true;
         BtnNuevaRecepcion.IsEnabled = true;
 
         _compraSeleccionada = fila;
@@ -319,7 +320,8 @@ public partial class ComprasPage : ContentPage
 
         PanelLectura.IsVisible = false;
         PanelFormulario.IsVisible = true;
-        OverlayGrillaBloqueada.IsVisible = true;
+        PanelGrilla.IsVisible = false;
+        PanelNuevaCompraIzquierda.IsVisible = true;
         BtnNuevaRecepcion.IsEnabled = false;
     }
 
@@ -494,7 +496,7 @@ public partial class ComprasPage : ContentPage
         LblFormTotal.Text = MonedaHelper.Formatear(neto + iva, conSigno: true);
     }
 
-    private void OnRutProveedorChanged(object? sender, TextChangedEventArgs e)
+    private async void OnRutProveedorChanged(object? sender, TextChangedEventArgs e)
     {
         if (_formateandoRut)
             return;
@@ -509,6 +511,69 @@ public partial class ComprasPage : ContentPage
         {
             _formateandoRut = false;
         }
+
+        string rutActual = TxtFormRut.Text ?? string.Empty;
+        if (RutHelper.EsValido(rutActual))
+        {
+            try
+            {
+                var services = Application.Current?.Handler?.MauiContext?.Services
+                    ?? IPlatformApplication.Current?.Services;
+                var scopeFactory = services?.GetService<IServiceScopeFactory>();
+                if (scopeFactory is not null)
+                {
+                    using var scope = scopeFactory.CreateScope();
+                    var compraService = scope.ServiceProvider.GetRequiredService<CompraService>();
+                    var prov = await compraService.BuscarProveedorPorRutAsync(rutActual);
+                    if (prov is not null && string.Equals(TxtFormRut.Text, rutActual, StringComparison.OrdinalIgnoreCase))
+                    {
+                        TxtFormProveedor.Text = prov.Nombre;
+                        PanelSugerenciasProveedor.IsVisible = false;
+                    }
+                }
+            }
+            catch
+            {
+            }
+        }
+    }
+
+    private async void OnProveedoresGuardadosClicked(object? sender, EventArgs e)
+    {
+        PanelSugerenciasProveedor.IsVisible = !PanelSugerenciasProveedor.IsVisible;
+        if (!PanelSugerenciasProveedor.IsVisible)
+            return;
+
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is null)
+                return;
+
+            using var scope = scopeFactory.CreateScope();
+            var compraService = scope.ServiceProvider.GetRequiredService<CompraService>();
+            var lista = await compraService.ObtenerProveedoresAsync(TxtFormProveedor.Text);
+            LstProveedoresGuardados.ItemsSource = lista;
+        }
+        catch
+        {
+            LstProveedoresGuardados.ItemsSource = Array.Empty<Proveedor>();
+        }
+    }
+
+    private void OnProveedorGuardadoSeleccionado(object? sender, SelectionChangedEventArgs e)
+    {
+        if (e.CurrentSelection.FirstOrDefault() is not Proveedor prov)
+            return;
+
+        _formateandoRut = true;
+        TxtFormRut.Text = prov.Rut;
+        _formateandoRut = false;
+        TxtFormProveedor.Text = prov.Nombre;
+        LstProveedoresGuardados.SelectedItem = null;
+        PanelSugerenciasProveedor.IsVisible = false;
     }
 
     private async void OnGuardarCompraClicked(object? sender, EventArgs e)

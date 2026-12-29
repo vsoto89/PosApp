@@ -14,6 +14,39 @@ public sealed class CompraService
         _db = db;
     }
 
+    public async Task<List<Proveedor>> ObtenerProveedoresAsync(string? filtro = null)
+    {
+        var lista = await _db.Proveedores
+            .AsNoTracking()
+            .Where(p => p.Activo)
+            .OrderBy(p => p.Nombre)
+            .ToListAsync();
+
+        if (!string.IsNullOrWhiteSpace(filtro))
+        {
+            string f = filtro.Trim();
+            string fRut = RutHelper.Limpiar(f);
+            lista = lista.Where(p =>
+                BuscadorHelper.CoincidePorInicioDePalabra(f, p.Nombre, p.Giro) ||
+                (!string.IsNullOrWhiteSpace(fRut) &&
+                 RutHelper.Limpiar(p.Rut).Contains(fRut, StringComparison.OrdinalIgnoreCase))
+            ).ToList();
+        }
+
+        return lista;
+    }
+
+    public async Task<Proveedor?> BuscarProveedorPorRutAsync(string rut)
+    {
+        string rutFormateado = RutHelper.FormatearEnVivo(rut);
+        if (string.IsNullOrWhiteSpace(rutFormateado))
+            return null;
+
+        return await _db.Proveedores
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Rut == rutFormateado && p.Activo);
+    }
+
     public async Task<List<Compra>> ObtenerComprasAsync(
         DateTime? fechaDesde = null,
         DateTime? fechaHasta = null,
@@ -148,12 +181,34 @@ public sealed class CompraService
         compra.Estado = "Recibida";
         compra.Fecha = DateTime.Now;
         compra.ProveedorNombre = compra.ProveedorNombre.Trim();
-        compra.ProveedorRut = compra.ProveedorRut?.Trim() ?? string.Empty;
+        compra.ProveedorRut = string.IsNullOrWhiteSpace(compra.ProveedorRut)
+            ? string.Empty
+            : RutHelper.FormatearEnVivo(compra.ProveedorRut);
         compra.Observacion = string.IsNullOrWhiteSpace(compra.Observacion) ? null : compra.Observacion.Trim();
 
         await using var tr = await _db.Database.BeginTransactionAsync();
         try
         {
+            if (!string.IsNullOrWhiteSpace(compra.ProveedorRut))
+            {
+                var provExistente = await _db.Proveedores
+                    .FirstOrDefaultAsync(p => p.Rut == compra.ProveedorRut);
+
+                if (provExistente is null)
+                {
+                    _db.Proveedores.Add(new Proveedor
+                    {
+                        Rut = compra.ProveedorRut,
+                        Nombre = compra.ProveedorNombre,
+                        Activo = true,
+                        FechaRegistro = DateTime.Now
+                    });
+                }
+                else if (string.IsNullOrWhiteSpace(provExistente.Nombre))
+                {
+                    provExistente.Nombre = compra.ProveedorNombre;
+                }
+            }
             if (string.Equals(compra.TipoCompra, "Mercaderia", StringComparison.OrdinalIgnoreCase))
             {
                 var ids = detalles

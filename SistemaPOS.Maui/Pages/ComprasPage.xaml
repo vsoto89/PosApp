@@ -111,12 +111,13 @@
 
             <!-- PANEL IZQUIERDO -->
             <Grid Grid.Column="0">
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border x:Name="PanelGrilla"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 16"
                         Padding="14">
-                    <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="10">
+                    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="10">
 
                         <!-- FILA 1 FILTROS -->
                         <Grid Grid.Row="0" ColumnDefinitions="*,195,Auto" ColumnSpacing="10">
@@ -173,36 +174,35 @@
                             </HorizontalStackLayout>
                         </Grid>
 
+                        <!-- ENCABEZADO GRILLA (FUERA DEL COLLECTIONVIEW PARA QUE NO TAPE EL EMPTYVIEW) -->
+                        <Border Grid.Row="2"
+                                BackgroundColor="#4F46E5"
+                                Stroke="#4338CA"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="12,8">
+                            <Grid ColumnDefinitions="1.1*,1.5*,1.9*,1.1*,0.9*,0.9*,1.0*,0.9*"
+                                  ColumnSpacing="8">
+                                <Label Grid.Column="0" Text="FECHA" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                                <Label Grid.Column="1" Text="DOCUMENTO" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                                <Label Grid.Column="2" Text="PROVEEDOR" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                                <Label Grid.Column="3" Text="TIPO" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
+                                <Label Grid.Column="4" Text="NETO" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <Label Grid.Column="5" Text="IVA" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <Label Grid.Column="6" Text="TOTAL" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" VerticalOptions="Center" />
+                                <Label Grid.Column="7" Text="ESTADO" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+
                         <!-- GRILLA -->
                         <CollectionView x:Name="CvCompras"
-                                        Grid.Row="2"
+                                        Grid.Row="3"
                                         SelectionMode="Single"
                                         SelectionChanged="OnCompraSeleccionadaChanged">
-                            <CollectionView.Header>
-                                <Border BackgroundColor="#4F46E5"
-                                        Stroke="#4338CA"
-                                        StrokeThickness="1"
-                                        StrokeShape="RoundRectangle 8"
-                                        Padding="12,8"
-                                        Margin="0,0,0,6">
-                                    <Grid ColumnDefinitions="1.1*,1.5*,1.9*,1.1*,0.9*,0.9*,1.0*,0.9*"
-                                          ColumnSpacing="8">
-                                        <Label Grid.Column="0" Text="FECHA" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
-                                        <Label Grid.Column="1" Text="DOCUMENTO" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
-                                        <Label Grid.Column="2" Text="PROVEEDOR" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
-                                        <Label Grid.Column="3" Text="TIPO" FontSize="11" FontAttributes="Bold" TextColor="White" VerticalOptions="Center" />
-                                        <Label Grid.Column="4" Text="NETO" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" VerticalOptions="Center" />
-                                        <Label Grid.Column="5" Text="IVA" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" VerticalOptions="Center" />
-                                        <Label Grid.Column="6" Text="TOTAL" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="End" VerticalOptions="Center" />
-                                        <Label Grid.Column="7" Text="ESTADO" FontSize="11" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="Center" VerticalOptions="Center" />
-                                    </Grid>
-                                </Border>
-                            </CollectionView.Header>
-
                             <CollectionView.EmptyView>
-                                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6" Padding="24">
-                                    <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="MaterialIcons" FontSize="34" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
-                                    <Label Text="No hay recepciones de compra registradas" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="8" Padding="24">
+                                    <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="MaterialIcons" FontSize="40" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                                    <Label Text="No hay recepciones de compra registradas" FontSize="13.5" FontAttributes="Bold" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
                                 </VerticalStackLayout>
                             </CollectionView.EmptyView>
 
@@ -263,19 +263,157 @@
                         </CollectionView>
 
                         <Label x:Name="LblPieGrilla"
-                               Grid.Row="3"
+                               Grid.Row="4"
                                Text="Mostrando 0 registro(s)"
                                FontSize="11.5"
                                TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
                     </Grid>
                 </Border>
 
-                <Border x:Name="OverlayGrillaBloqueada"
+                <!-- PANEL IZQUIERDO ALTERNO: DETALLE DE PRODUCTOS / GASTO AL CREAR NUEVA RECEPCIÓN -->
+                <Border x:Name="PanelNuevaCompraIzquierda"
                         IsVisible="False"
-                        BackgroundColor="{AppThemeBinding Light=#80EEF3FB, Dark=#990B1220}"
-                        StrokeThickness="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                        Stroke="{AppThemeBinding Light=#10B981, Dark=#059669}"
+                        StrokeThickness="1.5"
                         StrokeShape="RoundRectangle 16"
-                        InputTransparent="False" />
+                        Padding="16">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="12">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                                <Label Text="Detalle de Productos / Gasto de la Recepción" FontSize="15" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                                <Label Text="Agrega todos los productos o completa los datos del gasto interno aquí, mientras configuras el documento a la derecha" FontSize="11.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </VerticalStackLayout>
+                            <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                <Button x:Name="BtnTipoMercaderia" Grid.Column="0" Text="Mercadería (Stock)" HeightRequest="36" Padding="14,0" CornerRadius="8" FontSize="12" FontAttributes="Bold" Clicked="OnTipoMercaderiaClicked" />
+                                <Button x:Name="BtnTipoGasto" Grid.Column="1" Text="Gasto Interno" HeightRequest="36" Padding="14,0" CornerRadius="8" FontSize="12" FontAttributes="Bold" Clicked="OnTipoGastoClicked" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- BLOQUE MERCADERÍA AMPLIO -->
+                        <Grid x:Name="PanelFormMercaderia"
+                              Grid.Row="1"
+                              RowDefinitions="Auto,*,Auto"
+                              RowSpacing="10">
+                            <Border Grid.Row="0"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="12">
+                                <VerticalStackLayout Spacing="8">
+                                    <Grid ColumnDefinitions="*,140,150,Auto" ColumnSpacing="8">
+                                        <Entry x:Name="TxtBuscarProd"
+                                               Grid.Column="0"
+                                               Placeholder="Buscar producto por nombre o SKU..."
+                                               FontSize="13"
+                                               BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                               HeightRequest="38"
+                                               ClearButtonVisibility="WhileEditing"
+                                               TextChanged="OnBuscarProdChanged" />
+                                        <Entry x:Name="TxtItemCantidad"
+                                               Grid.Column="1"
+                                               Keyboard="Numeric"
+                                               Placeholder="Cant. (un. o g)"
+                                               FontSize="13"
+                                               BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                               HeightRequest="38" />
+                                        <Entry x:Name="TxtItemCosto"
+                                               Grid.Column="2"
+                                               Keyboard="Numeric"
+                                               Placeholder="Costo neto unit."
+                                               FontSize="13"
+                                               BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                                               HeightRequest="38" />
+                                        <Button Grid.Column="3"
+                                                Text="+ Agregar"
+                                                HeightRequest="38"
+                                                Padding="16,0"
+                                                CornerRadius="8"
+                                                FontSize="12.5"
+                                                FontAttributes="Bold"
+                                                BackgroundColor="#2563EB"
+                                                TextColor="White"
+                                                Clicked="OnAgregarItemMercaderiaClicked" />
+                                    </Grid>
+
+                                    <CollectionView x:Name="CvSugerenciasProd"
+                                                    IsVisible="False"
+                                                    MaximumHeightRequest="130"
+                                                    SelectionMode="Single"
+                                                    SelectionChanged="OnSugerenciaProdSeleccionada">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="*,Auto" Padding="8,5">
+                                                    <Label Grid.Column="0" Text="{Binding Nombre}" FontSize="12.5" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                                    <Label Grid.Column="1" Text="{Binding StockTexto}" FontSize="11.5" TextColor="#10B981" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                    </CollectionView>
+
+                                    <Label x:Name="LblProdSeleccionado" Text="Ningún producto seleccionado" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#4F46E5, Dark=#93C5FD}" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border Grid.Row="1"
+                                    BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="10">
+                                <CollectionView x:Name="CvItemsNuevos">
+                                    <CollectionView.EmptyView>
+                                        <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="6" Padding="20">
+                                            <Label Text="{x:Static helpers:IconosPos.Paquete}" FontFamily="MaterialIcons" FontSize="34" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                                            <Label Text="Aún no has agregado productos a esta recepción" FontSize="13" FontAttributes="Bold" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                        </VerticalStackLayout>
+                                    </CollectionView.EmptyView>
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,2" Padding="10,8" StrokeThickness="1" Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}" BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#0F172A}" StrokeShape="RoundRectangle 8">
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                                    <VerticalStackLayout Grid.Column="0" Spacing="1" VerticalOptions="Center">
+                                                        <Label Text="{Binding Descripcion}" FontSize="13" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                                        <Label Text="{Binding DetalleLinea}" FontSize="11.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                                    </VerticalStackLayout>
+                                                    <Label Grid.Column="1" Text="{Binding SubtotalFormateado}" FontSize="13.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                                                    <Button Grid.Column="2" Text="×" WidthRequest="30" HeightRequest="30" Padding="0" CornerRadius="6" FontSize="14" BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}" TextColor="#EF4444" Clicked="OnQuitarItemClicked" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </Border>
+
+                            <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Padding="4,0">
+                                <Label Grid.Column="0" Text="Actualizar costo neto en catálogo al guardar" FontSize="12.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                <Switch x:Name="SwActualizarCosto" Grid.Column="1" IsToggled="True" OnColor="#10B981" />
+                            </Grid>
+                        </Grid>
+
+                        <!-- BLOQUE GASTO OPERACIONAL / INTERNO AMPLIO -->
+                        <VerticalStackLayout x:Name="PanelFormGasto" Grid.Row="1" IsVisible="False" Spacing="12" Padding="4">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Categoría de Gasto" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Picker x:Name="PkrCategoriaGasto" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="42" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Descripción del Gasto" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtGastoDescripcion" Placeholder="Ej: Torta cumpleaños equipo / Mantención impresora" FontSize="13" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="42" />
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="Monto Neto ($ CLP)" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Entry x:Name="TxtGastoMonto" Keyboard="Numeric" Placeholder="Ej: 25.000" FontSize="15" FontAttributes="Bold" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="44" TextChanged="OnGastoMontoChanged" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
             </Grid>
 
             <!-- PANEL DERECHO: LECTURA O NUEVA RECEPCIÓN -->
@@ -382,12 +520,6 @@
                         <ScrollView Grid.Row="1">
                             <VerticalStackLayout Spacing="9">
 
-                                <!-- SELECTOR TIPO: MERCADERÍA VS GASTO -->
-                                <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                    <Button x:Name="BtnTipoMercaderia" Grid.Column="0" Text="Mercadería (Stock)" HeightRequest="36" CornerRadius="8" FontSize="12" FontAttributes="Bold" Clicked="OnTipoMercaderiaClicked" />
-                                    <Button x:Name="BtnTipoGasto" Grid.Column="1" Text="Gasto Interno" HeightRequest="36" CornerRadius="8" FontSize="12" FontAttributes="Bold" Clicked="OnTipoGastoClicked" />
-                                </Grid>
-
                                 <Grid ColumnDefinitions="1.35*,0.85*" ColumnSpacing="8">
                                     <VerticalStackLayout Grid.Column="0" Spacing="3">
                                         <Label Text="Documento" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
@@ -406,9 +538,51 @@
                                     </VerticalStackLayout>
                                     <VerticalStackLayout Grid.Column="1" Spacing="3">
                                         <Label Text="Proveedor / Comercio" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                        <Entry x:Name="TxtFormProveedor" Placeholder="Ej: Distribuidora Central" FontSize="12.5" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4">
+                                            <Entry x:Name="TxtFormProveedor" Grid.Column="0" Placeholder="Ej: Distribuidora Central" FontSize="12.5" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" />
+                                            <Button x:Name="BtnProveedoresGuardados"
+                                                    Grid.Column="1"
+                                                    Text="Lista"
+                                                    HeightRequest="36"
+                                                    Padding="10,0"
+                                                    CornerRadius="8"
+                                                    FontSize="11.5"
+                                                    FontAttributes="Bold"
+                                                    BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                                    Clicked="OnProveedoresGuardadosClicked" />
+                                        </Grid>
                                     </VerticalStackLayout>
                                 </Grid>
+
+                                <Border x:Name="PanelSugerenciasProveedor"
+                                        IsVisible="False"
+                                        MaximumHeightRequest="150"
+                                        StrokeThickness="1"
+                                        Stroke="{AppThemeBinding Light=#BFDBFE, Dark=#1E40AF}"
+                                        BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark={StaticResource SubCardOscuro}}"
+                                        StrokeShape="RoundRectangle 8"
+                                        Padding="6">
+                                    <CollectionView x:Name="LstProveedoresGuardados"
+                                                    SelectionMode="Single"
+                                                    SelectionChanged="OnProveedorGuardadoSeleccionado">
+                                        <CollectionView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="*,Auto" Padding="8,6" ColumnSpacing="8">
+                                                    <Label Grid.Column="0" Text="{Binding Nombre}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                                    <Label Grid.Column="1" Text="{Binding Rut}" FontSize="11.5" TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </CollectionView.ItemTemplate>
+                                        <CollectionView.EmptyView>
+                                            <Label Text="Aún no hay proveedores guardados. Se guardan automáticamente al registrar una compra con RUT."
+                                                   FontSize="11.5"
+                                                   HorizontalTextAlignment="Center"
+                                                   Padding="8"
+                                                   TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                        </CollectionView.EmptyView>
+                                    </CollectionView>
+                                </Border>
 
                                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                     <VerticalStackLayout Grid.Column="0" Spacing="3">
@@ -420,85 +594,6 @@
                                         <Switch x:Name="SwAfectoIva" IsToggled="True" OnColor="#10B981" Toggled="OnAfectoIvaToggled" />
                                     </VerticalStackLayout>
                                 </Grid>
-
-                                <!-- BLOQUE MERCADERÍA -->
-                                <VerticalStackLayout x:Name="PanelFormMercaderia" Spacing="8">
-                                    <Border BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="10">
-                                        <VerticalStackLayout Spacing="6">
-                                            <Label Text="Agregar producto al ingreso" FontSize="11.5" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                            <Entry x:Name="TxtBuscarProd"
-                                                   Placeholder="Buscar producto por nombre o SKU..."
-                                                   FontSize="12.5"
-                                                   BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                                                   TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
-                                                   HeightRequest="36"
-                                                   ClearButtonVisibility="WhileEditing"
-                                                   TextChanged="OnBuscarProdChanged" />
-
-                                            <CollectionView x:Name="CvSugerenciasProd"
-                                                            IsVisible="False"
-                                                            MaximumHeightRequest="110"
-                                                            SelectionMode="Single"
-                                                            SelectionChanged="OnSugerenciaProdSeleccionada">
-                                                <CollectionView.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Grid ColumnDefinitions="*,Auto" Padding="6,4">
-                                                            <Label Grid.Column="0" Text="{Binding Nombre}" FontSize="12" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
-                                                            <Label Grid.Column="1" Text="{Binding StockTexto}" FontSize="11" TextColor="#10B981" />
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </CollectionView.ItemTemplate>
-                                            </CollectionView>
-
-                                            <Label x:Name="LblProdSeleccionado" Text="Ningún producto seleccionado" FontSize="11.5" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#4F46E5, Dark=#93C5FD}" />
-
-                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                                                <Entry x:Name="TxtItemCantidad" Grid.Column="0" Keyboard="Numeric" Placeholder="Cant. (un. o g)" FontSize="12.5" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" />
-                                                <Entry x:Name="TxtItemCosto" Grid.Column="1" Keyboard="Numeric" Placeholder="Costo neto unit." FontSize="12.5" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" />
-                                            </Grid>
-
-                                            <Button Text="+ Agregar Producto" HeightRequest="34" CornerRadius="8" FontSize="12" FontAttributes="Bold" BackgroundColor="#2563EB" TextColor="White" Clicked="OnAgregarItemMercaderiaClicked" />
-                                        </VerticalStackLayout>
-                                    </Border>
-
-                                    <CollectionView x:Name="CvItemsNuevos" MaximumHeightRequest="130">
-                                        <CollectionView.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Padding="4,4">
-                                                    <VerticalStackLayout Grid.Column="0" Spacing="0" VerticalOptions="Center">
-                                                        <Label Text="{Binding Descripcion}" FontSize="11.5" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
-                                                        <Label Text="{Binding DetalleLinea}" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                                    </VerticalStackLayout>
-                                                    <Label Grid.Column="1" Text="{Binding SubtotalFormateado}" FontSize="11.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
-                                                    <Button Grid.Column="2" Text="×" WidthRequest="26" HeightRequest="26" Padding="0" CornerRadius="6" FontSize="13" BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}" TextColor="#EF4444" Clicked="OnQuitarItemClicked" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </CollectionView.ItemTemplate>
-                                    </CollectionView>
-
-                                    <Grid ColumnDefinitions="*,Auto" Padding="2,0">
-                                        <Label Grid.Column="0" Text="Actualizar costo neto en catálogo" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
-                                        <Switch x:Name="SwActualizarCosto" Grid.Column="1" IsToggled="True" OnColor="#10B981" />
-                                    </Grid>
-                                </VerticalStackLayout>
-
-                                <!-- BLOQUE GASTO OPERACIONAL / INTERNO -->
-                                <VerticalStackLayout x:Name="PanelFormGasto" IsVisible="False" Spacing="8">
-                                    <VerticalStackLayout Spacing="3">
-                                        <Label Text="Categoría de Gasto" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                        <Picker x:Name="PkrCategoriaGasto" FontSize="12.5" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" />
-                                    </VerticalStackLayout>
-
-                                    <VerticalStackLayout Spacing="3">
-                                        <Label Text="Descripción del Gasto" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                        <Entry x:Name="TxtGastoDescripcion" Placeholder="Ej: Torta cumpleaños equipo / Mantención impresora" FontSize="12.5" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" />
-                                    </VerticalStackLayout>
-
-                                    <VerticalStackLayout Spacing="3">
-                                        <Label Text="Monto Neto ($ CLP)" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                                        <Entry x:Name="TxtGastoMonto" Keyboard="Numeric" Placeholder="Ej: 25.000" FontSize="13" FontAttributes="Bold" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="38" TextChanged="OnGastoMontoChanged" />
-                                    </VerticalStackLayout>
-                                </VerticalStackLayout>
 
                                 <!-- TOTALES EN VIVO FORMULARIO -->
                                 <Border BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 10" Padding="10">

@@ -37,6 +37,8 @@ public class Cliente
 
     public int LimiteCredito { get; set; } = 0;
 
+    public int DiasPlazo { get; set; } = 30;
+
     public bool Activo { get; set; } = true;
 
     public DateTime FechaRegistro { get; set; } = DateTime.Now;

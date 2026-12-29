@@ -34,6 +34,7 @@ public partial class SeleccionarClienteModal : ContentPage
     private readonly bool _permitirConsumidorFinal;
     private readonly TaskCompletionSource<SeleccionClienteResultado?> _tcs = new();
     private bool _formateandoRut;
+    private bool _formateandoTelefono;
     private bool _cerrando;
 
     public SeleccionarClienteModal(IServiceProvider services, bool permitirConsumidorFinal = true)
@@ -84,7 +85,8 @@ public partial class SeleccionarClienteModal : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is not ClienteModalVm vm)
             return;
 
-        CerrarConResultado(new SeleccionClienteResultado(false, vm.Origen));
+        LstClientesModal.SelectedItem = null;
+        Dispatcher.Dispatch(() => CerrarConResultado(new SeleccionClienteResultado(false, vm.Origen)));
     }
 
     private void OnConsumidorFinalClicked(object? sender, EventArgs e)
@@ -137,6 +139,31 @@ public partial class SeleccionarClienteModal : ContentPage
         }
     }
 
+    private void OnNuevoTelefonoTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoTelefono || sender is not Entry entry)
+            return;
+
+        _formateandoTelefono = true;
+        try
+        {
+            string formateado = RutHelper.FormatearTelefonoEnVivo(entry.Text);
+            if (entry.Text != formateado)
+            {
+                entry.Text = formateado;
+                entry.Dispatcher.Dispatch(() =>
+                {
+                    entry.CursorPosition = formateado.Length;
+                    entry.SelectionLength = 0;
+                });
+            }
+        }
+        finally
+        {
+            _formateandoTelefono = false;
+        }
+    }
+
     private async void OnGuardarYSeleccionarClicked(object? sender, EventArgs e)
     {
         LblErrorCrear.IsVisible = false;
@@ -177,8 +204,15 @@ public partial class SeleccionarClienteModal : ContentPage
             return;
         _cerrando = true;
 
-        _tcs.TrySetResult(resultado);
-        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
-        await pagina.Navigation.PopModalAsync();
+        try
+        {
+            var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            if (pagina.Navigation.ModalStack.Count > 0)
+                await pagina.Navigation.PopModalAsync();
+        }
+        finally
+        {
+            _tcs.TrySetResult(resultado);
+        }
     }
 }

@@ -84,7 +84,7 @@
                     StrokeShape="RoundRectangle 14"
                     Padding="14">
                 <Grid RowDefinitions="Auto,*" RowSpacing="10">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
                         <Entry x:Name="TxtBuscar"
                                Grid.Column="0"
                                Placeholder="Buscar cliente por nombre, giro o RUT..."
@@ -94,12 +94,27 @@
 
                         <Picker x:Name="PkrFiltroEstado"
                                 Grid.Column="1"
-                                WidthRequest="165"
+                                WidthRequest="160"
                                 HeightRequest="40"
                                 SelectedIndexChanged="OnFiltroEstadoChanged" />
 
                         <Button Grid.Column="2"
-                                Text="+ Nuevo"
+                                Text="{x:Static helpers:IconosPos.Actualizar}"
+                                FontFamily="MaterialIcons"
+                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                FontAttributes="Bold"
+                                FontSize="14"
+                                WidthRequest="38"
+                                HeightRequest="38"
+                                Padding="0"
+                                CornerRadius="9"
+                                VerticalOptions="Center"
+                                Clicked="OnRecargarClicked" />
+
+                        <Button x:Name="BtnNuevo"
+                                Grid.Column="3"
+                                Text="+ Nuevo Cliente"
                                 HeightRequest="40"
                                 Padding="14,0"
                                 CornerRadius="8"
@@ -220,20 +235,31 @@
                                    VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light=#2563EB, Dark=#60A5FA}" />
                             <Label x:Name="LblTituloForm"
-                                   Text="Nuevo Cliente"
+                                   Text="Detalles del Cliente"
                                    FontSize="16"
                                    FontAttributes="Bold"
                                    VerticalOptions="Center"
                                    TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                         </HorizontalStackLayout>
 
+                        <Label x:Name="LblSubtituloForm"
+                               Text="Selecciona un cliente o presiona '+ Nuevo Cliente'"
+                               FontSize="11.5"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+
                         <VerticalStackLayout Spacing="3">
                             <Label Text="RUT *" FontSize="11" FontAttributes="Bold"
                                    TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                             <Entry x:Name="TxtRut"
-                                   Placeholder="12.345.678-9"
+                                   Placeholder="12.345.678-5"
                                    MaxLength="12"
+                                   IsEnabled="False"
                                    TextChanged="OnRutTextChanged" />
+                            <Label x:Name="LblEstadoRut"
+                                   Text=""
+                                   IsVisible="False"
+                                   FontSize="11"
+                                   FontAttributes="Bold" />
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="3">
@@ -241,7 +267,8 @@
                                    TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                             <Entry x:Name="TxtNombre"
                                    Placeholder="Ej: Comercial Andes SpA"
-                                   MaxLength="150" />
+                                   MaxLength="150"
+                                   IsEnabled="False" />
                         </VerticalStackLayout>
 
                         <VerticalStackLayout Spacing="3">
@@ -249,7 +276,8 @@
                                    TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                             <Entry x:Name="TxtGiro"
                                    Placeholder="Ej: Venta al por menor..."
-                                   MaxLength="150" />
+                                   MaxLength="150"
+                                   IsEnabled="False" />
                         </VerticalStackLayout>
 
                         <Grid ColumnDefinitions="*,140" ColumnSpacing="8">
@@ -258,14 +286,16 @@
                                        TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                                 <Entry x:Name="TxtDireccion"
                                        Placeholder="Av. Principal 123"
-                                       MaxLength="200" />
+                                       MaxLength="200"
+                                       IsEnabled="False" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="3">
                                 <Label Text="COMUNA" FontSize="11" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                                 <Entry x:Name="TxtComuna"
                                        Placeholder="Santiago"
-                                       MaxLength="100" />
+                                       MaxLength="100"
+                                       IsEnabled="False" />
                             </VerticalStackLayout>
                         </Grid>
 
@@ -274,9 +304,11 @@
                                 <Label Text="TELÉFONO" FontSize="11" FontAttributes="Bold"
                                        TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                                 <Entry x:Name="TxtTelefono"
-                                       Placeholder="+56 9..."
+                                       Placeholder="+56 9 1234 5678"
                                        Keyboard="Telephone"
-                                       MaxLength="30" />
+                                       MaxLength="16"
+                                       IsEnabled="False"
+                                       TextChanged="OnTelefonoTextChanged" />
                             </VerticalStackLayout>
                             <VerticalStackLayout Grid.Column="1" Spacing="3">
                                 <Label Text="EMAIL" FontSize="11" FontAttributes="Bold"
@@ -284,7 +316,8 @@
                                 <Entry x:Name="TxtEmail"
                                        Placeholder="contacto@empresa.cl"
                                        Keyboard="Email"
-                                       MaxLength="100" />
+                                       MaxLength="100"
+                                       IsEnabled="False" />
                             </VerticalStackLayout>
                         </Grid>
 
@@ -307,6 +340,7 @@
                                     <Switch x:Name="SwTieneCredito"
                                             Grid.Column="1"
                                             OnColor="#10B981"
+                                            IsEnabled="False"
                                             Toggled="OnTieneCreditoToggled" />
                                 </Grid>
 
@@ -319,43 +353,52 @@
                                            IsEnabled="False"
                                            TextChanged="OnLimiteCreditoChanged" />
                                 </VerticalStackLayout>
+
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="DÍAS DE PLAZO PARA PAGO" FontSize="11" FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                        <Entry x:Name="TxtDiasPlazo"
+                                               Grid.Column="0"
+                                               Placeholder="30"
+                                               Keyboard="Numeric"
+                                               MaxLength="3"
+                                               IsEnabled="False"
+                                               TextChanged="OnDiasPlazoTextChanged" />
+                                        <HorizontalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center">
+                                            <Button x:Name="BtnPlazo7" Text="7d" HeightRequest="32" Padding="8,0" FontSize="11" CornerRadius="6" IsEnabled="False" Clicked="OnPlazoRapidoClicked" />
+                                            <Button x:Name="BtnPlazo15" Text="15d" HeightRequest="32" Padding="8,0" FontSize="11" CornerRadius="6" IsEnabled="False" Clicked="OnPlazoRapidoClicked" />
+                                            <Button x:Name="BtnPlazo30" Text="30d" HeightRequest="32" Padding="8,0" FontSize="11" CornerRadius="6" IsEnabled="False" Clicked="OnPlazoRapidoClicked" />
+                                            <Button x:Name="BtnPlazo60" Text="60d" HeightRequest="32" Padding="8,0" FontSize="11" CornerRadius="6" IsEnabled="False" Clicked="OnPlazoRapidoClicked" />
+                                        </HorizontalStackLayout>
+                                    </Grid>
+                                </VerticalStackLayout>
                             </VerticalStackLayout>
                         </Border>
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
-                            <Button x:Name="BtnGuardar"
+                            <Button x:Name="BtnEditarGuardar"
                                     Grid.Column="0"
-                                    Text="Guardar Cliente"
+                                    Text="Editar"
                                     HeightRequest="42"
                                     CornerRadius="8"
                                     FontSize="13"
                                     FontAttributes="Bold"
-                                    BackgroundColor="#10B981"
-                                    TextColor="White"
-                                    Clicked="OnGuardarClicked" />
+                                    IsEnabled="False"
+                                    Opacity="0.45"
+                                    Clicked="OnEditarGuardarClicked" />
 
-                            <Button x:Name="BtnLimpiar"
+                            <Button x:Name="BtnCancelarEliminar"
                                     Grid.Column="1"
-                                    Text="Limpiar"
+                                    Text="Desactivar"
                                     HeightRequest="42"
                                     CornerRadius="8"
                                     FontSize="13"
                                     FontAttributes="Bold"
-                                    BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#1E293B}"
-                                    TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}"
-                                    Clicked="OnNuevoClicked" />
+                                    IsEnabled="False"
+                                    Opacity="0.45"
+                                    Clicked="OnCancelarEliminarClicked" />
                         </Grid>
-
-                        <Button x:Name="BtnCambiarEstado"
-                                Text="Desactivar Cliente"
-                                IsVisible="False"
-                                HeightRequest="38"
-                                CornerRadius="8"
-                                FontSize="12.5"
-                                FontAttributes="Bold"
-                                BackgroundColor="{AppThemeBinding Light=#FEE2E2, Dark=#450A0A}"
-                                TextColor="{AppThemeBinding Light=#B91C1C, Dark=#FCA5A5}"
-                                Clicked="OnCambiarEstadoClicked" />
                     </VerticalStackLayout>
                 </ScrollView>
             </Border>

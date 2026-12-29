@@ -217,7 +217,8 @@
                                 <Entry x:Name="TxtNuevoTelefono"
                                        Placeholder="+56 9 1234 5678"
                                        Keyboard="Telephone"
-                                       MaxLength="30" />
+                                       MaxLength="16"
+                                       TextChanged="OnNuevoTelefonoTextChanged" />
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Column="1" Spacing="4">
