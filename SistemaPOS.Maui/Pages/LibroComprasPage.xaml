@@ -11,103 +11,104 @@
 
         <!-- 1. ENCABEZADO: KPIs TRIBUTARIOS + EXPORTAR CSV -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto"
+              ColumnDefinitions="*,365"
               ColumnSpacing="14">
 
-            <HorizontalStackLayout Grid.Column="0"
-                                   Spacing="10"
-                                   VerticalOptions="Center">
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+            <Grid Grid.Column="0"
+                  ColumnDefinitions="*,*,*,*,*"
+                  ColumnSpacing="8"
+                  VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="130">
+                        Padding="12,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Docs. SII"
                                FontSize="11"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                         <Label x:Name="LblCantidadDocs"
                                Text="0"
-                               FontSize="20"
+                               FontSize="19"
                                FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="145">
+                        Padding="12,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Total Neto"
                                FontSize="11"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                         <Label x:Name="LblTotalNeto"
                                Text="$ 0"
-                               FontSize="20"
+                               FontSize="19"
                                FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="155">
+                        Padding="12,10">
                     <VerticalStackLayout Spacing="2">
-                        <Label Text="IVA Crédito (Compras)"
+                        <Label Text="IVA Crédito"
                                FontSize="11"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                         <Label x:Name="LblTotalIvaCredito"
                                Text="$ 0"
-                               FontSize="20"
+                               FontSize="19"
                                FontAttributes="Bold"
                                TextColor="{AppThemeBinding Light=#7C3AED, Dark=#C4B5FD}" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="3"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="155">
+                        Padding="12,10">
                     <VerticalStackLayout Spacing="2">
-                        <Label Text="Total Compras (Bruto)"
+                        <Label Text="Total Compras"
                                FontSize="11"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                         <Label x:Name="LblTotalCompras"
                                Text="$ 0"
-                               FontSize="20"
+                               FontSize="19"
                                FontAttributes="Bold"
                                TextColor="#10B981" />
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="4"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="165">
+                        Padding="12,10">
                     <VerticalStackLayout Spacing="2">
                         <Label x:Name="LblTituloBalanceIva"
-                               Text="Balance IVA (Déb - Créd)"
+                               Text="Balance IVA"
                                FontSize="11"
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                         <Label x:Name="LblBalanceIva"
                                Text="$ 0"
-                               FontSize="20"
+                               FontSize="19"
                                FontAttributes="Bold"
                                TextColor="#D97706" />
                     </VerticalStackLayout>
                 </Border>
-            </HorizontalStackLayout>
+            </Grid>
 
             <Button x:Name="BtnExportarCsv"
                     Grid.Column="1"

@@ -11,18 +11,19 @@
 
         <!-- 1. ENCABEZADO: TARJETAS KPI + EXPORTAR CSV -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto"
+              ColumnDefinitions="*,365"
               ColumnSpacing="14">
 
-            <HorizontalStackLayout Grid.Column="0"
-                                   Spacing="10"
-                                   VerticalOptions="Center">
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+            <Grid Grid.Column="0"
+                  ColumnDefinitions="*,*,*,*"
+                  ColumnSpacing="10"
+                  VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="145">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Documentos válidos"
                                FontSize="11"
@@ -35,12 +36,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="155">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Total Neto"
                                FontSize="11"
@@ -53,12 +54,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="155">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Total IVA (19%)"
                                FontSize="11"
@@ -71,12 +72,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="3"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="165">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Total Ventas (Bruto)"
                                FontSize="11"
@@ -88,7 +89,7 @@
                                TextColor="#10B981" />
                     </VerticalStackLayout>
                 </Border>
-            </HorizontalStackLayout>
+            </Grid>
 
             <Button x:Name="BtnExportarCsv"
                     Grid.Column="1"

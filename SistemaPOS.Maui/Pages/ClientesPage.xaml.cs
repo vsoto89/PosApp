@@ -32,9 +32,11 @@ public partial class ClientesPage : ContentPage
         }
     }
 
+    private const int TamanoPagina = 100;
     private readonly Usuario? _usuarioActual;
     private readonly IServiceProvider? _services;
     private Cliente? _clienteEditando;
+    private int _limiteActual = TamanoPagina;
     private bool _modoEdicion;
     private bool _modoCreacion;
     private bool _enModoFormulario => _modoEdicion || _modoCreacion;
@@ -79,11 +81,21 @@ public partial class ClientesPage : ContentPage
             };
 
             string filtroTexto = TxtBuscar.Text ?? string.Empty;
-            var filtrados = await clienteService.ObtenerClientesAsync(soloActivos, filtroTexto);
-            if (PkrFiltroEstado.SelectedIndex == 1)
+            bool esSoloCredito = PkrFiltroEstado.SelectedIndex == 1;
+            var filtrados = esSoloCredito
+                ? await clienteService.ObtenerClientesAsync(soloActivos, filtroTexto)
+                : await clienteService.ObtenerClientesAsync(soloActivos, filtroTexto, _limiteActual + 1);
+
+            if (esSoloCredito)
                 filtrados = filtrados.Where(c => c.TieneCredito).ToList();
 
+            bool hayMas = filtrados.Count > _limiteActual;
+            if (hayMas)
+                filtrados = filtrados.Take(_limiteActual).ToList();
+
             LstClientes.ItemsSource = filtrados.Select(c => new ClienteVm(c)).ToList();
+            LblContador.Text = $"Mostrando {filtrados.Count} cliente(s)";
+            BtnCargarMas.IsVisible = hayMas;
         }
         catch (Exception ex)
         {
@@ -98,16 +110,24 @@ public partial class ClientesPage : ContentPage
 
     private void OnBuscarTextChanged(object? sender, TextChangedEventArgs e)
     {
+        _limiteActual = TamanoPagina;
         _ = CargarDatosAsync();
     }
 
     private void OnFiltroEstadoChanged(object? sender, EventArgs e)
     {
+        _limiteActual = TamanoPagina;
         _ = CargarDatosAsync();
     }
 
     private void OnRecargarClicked(object? sender, EventArgs e)
     {
+        _ = CargarDatosAsync();
+    }
+
+    private void OnCargarMasClicked(object? sender, EventArgs e)
+    {
+        _limiteActual += TamanoPagina;
         _ = CargarDatosAsync();
     }
 

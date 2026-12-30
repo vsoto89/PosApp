@@ -37,7 +37,7 @@ public sealed class PedidoService
             TotalComprometido: activos.Sum(p => p.SaldoPendiente));
     }
 
-    public async Task<List<Pedido>> ObtenerPedidosAsync(string? filtroEstado = null, string? busqueda = null)
+    public async Task<List<Pedido>> ObtenerPedidosAsync(string? filtroEstado = null, string? busqueda = null, int? limite = null)
     {
         var query = _db.Pedidos
             .AsNoTracking()
@@ -46,7 +46,7 @@ public sealed class PedidoService
 
         if (string.Equals(filtroEstado, "Activos", StringComparison.OrdinalIgnoreCase))
         {
-            query = query.Where(p => p.Estado == "Pendiente" || p.Estado == "EnPreparacion" || p.Estado == "Listo");
+            query = query.Where(p => p.Estado == "Pendiente" || p.Estado == "EnPreparacion" || p.Estado == "Listo" || p.Estado == "EnCaja");
         }
         else if (!string.IsNullOrWhiteSpace(filtroEstado) &&
                  !string.Equals(filtroEstado, "Todos", StringComparison.OrdinalIgnoreCase))
@@ -54,11 +54,14 @@ public sealed class PedidoService
             query = query.Where(p => p.Estado == filtroEstado);
         }
 
-        var lista = await query
-            .OrderBy(p => p.Estado == "Cancelado" || p.Estado == "Facturado" || p.Estado == "Despachado")
+        var ordenada = query
+            .OrderBy(p => p.Estado == "Cancelado" || p.Estado == "Facturado" || p.Estado == "Pagado" || p.Estado == "Despachado")
             .ThenBy(p => p.FechaEntrega)
-            .ThenByDescending(p => p.PedidoID)
-            .ToListAsync();
+            .ThenByDescending(p => p.PedidoID);
+
+        var lista = string.IsNullOrWhiteSpace(busqueda) && limite is > 0
+            ? await ordenada.Take(limite.Value).ToListAsync()
+            : await ordenada.ToListAsync();
 
         if (!string.IsNullOrWhiteSpace(busqueda))
         {
@@ -69,6 +72,9 @@ public sealed class PedidoService
                 (!string.IsNullOrWhiteSpace(fRut) &&
                  RutHelper.Limpiar(p.ClienteRut).Contains(fRut, StringComparison.OrdinalIgnoreCase))
             ).ToList();
+
+            if (limite is > 0 && lista.Count > limite.Value)
+                lista = lista.Take(limite.Value).ToList();
         }
 
         return lista;
@@ -92,7 +98,6 @@ public sealed class PedidoService
             throw new InvalidOperationException("El carrito no puede estar vacío.");
 
         int total = carrito.Sum(i => i.Subtotal);
-        int abonoAplicado = Math.Clamp(abono, 0, total);
 
         await using var tr = await _db.Database.BeginTransactionAsync();
         try
@@ -102,6 +107,7 @@ public sealed class PedidoService
                 .Select(p => (int?)p.NroPedido)
                 .FirstOrDefaultAsync() ?? 0;
 
+            // El abono solo se suma cuando Caja realmente cobra el ticket de abono.
             var pedido = new Pedido
             {
                 NroPedido = ultimoNro + 1,
@@ -115,8 +121,8 @@ public sealed class PedidoService
                 Vendedor = string.IsNullOrWhiteSpace(vendedor) ? "Vendedor" : vendedor.Trim(),
                 UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? vendedor : usuarioOperador.Trim(),
                 Total = total,
-                Abono = abonoAplicado,
-                SaldoPendiente = total - abonoAplicado,
+                Abono = 0,
+                SaldoPendiente = total,
                 RequiereDespacho = requiereDespacho,
                 Estado = "Pendiente",
                 Observacion = (observacion ?? string.Empty).Trim()
@@ -271,11 +277,95 @@ public sealed class PedidoService
             }
 
             pedido.VentaID = venta.VentaID;
-            pedido.Estado = "Facturado";
+            pedido.Estado = "EnCaja";
 
             await _db.SaveChangesAsync();
             await tr.CommitAsync();
             return venta;
+        }
+        catch
+        {
+            await tr.RollbackAsync();
+            throw;
+        }
+    }
+
+    public async Task<Venta> EnviarAbonoACajaAsync(int pedidoId, int montoAbono, string usuarioOperador)
+    {
+        if (montoAbono <= 0)
+            throw new InvalidOperationException("El monto del abono debe ser mayor a $ 0.");
+
+        await using var tr = await _db.Database.BeginTransactionAsync();
+        try
+        {
+            var pedido = await _db.Pedidos
+                .Include(p => p.Detalles)
+                .FirstOrDefaultAsync(p => p.PedidoID == pedidoId);
+            if (pedido is null)
+                throw new InvalidOperationException("El pedido ya no existe.");
+
+            if (pedido.Estado is "Cancelado" or "Facturado" or "Pagado" or "Despachado")
+                throw new InvalidOperationException($"No se puede abonar a un pedido en estado {pedido.Estado}.");
+
+            if (montoAbono > pedido.SaldoPendiente)
+                throw new InvalidOperationException($"El abono ({MonedaHelper.Formatear(montoAbono, conSigno: true)}) supera el saldo pendiente ({MonedaHelper.Formatear(pedido.SaldoPendiente, conSigno: true)}).");
+
+            int ultimoTicket = await _db.Ventas
+                .Where(v => v.NroTicket > 0)
+                .OrderByDescending(v => v.VentaID)
+                .Select(v => (int?)v.NroTicket)
+                .FirstOrDefaultAsync() ?? 0;
+
+            int nroTicket = ultimoTicket >= 999999 ? 1 : ultimoTicket + 1;
+            int neto = (int)Math.Round(montoAbono / 1.19m, MidpointRounding.AwayFromZero);
+
+            var ventaAbono = new Venta
+            {
+                NroTicket = nroTicket,
+                FechaTicket = DateTime.Now,
+                TipoDocumento = 0,
+                Documento = $"Abono Reserva #{pedido.NroPedido:0000}",
+                NroDTE = nroTicket,
+                FecDoc = DateTime.Now,
+                SubTotal = pedido.Total,
+                Descuento = pedido.Abono,
+                Neto = neto,
+                Iva = montoAbono - neto,
+                Total = montoAbono,
+                UsuarioOperador = string.IsNullOrWhiteSpace(usuarioOperador) ? pedido.UsuarioOperador : usuarioOperador.Trim(),
+                Vendedor = pedido.Vendedor,
+                ClienteID = pedido.ClienteID,
+                ClienteNombre = pedido.ClienteNombre,
+                ClienteRut = pedido.ClienteRut,
+                Estado = "Pendiente",
+                MedioPago = "Efectivo",
+                Vuelto = 0,
+                VentaReferenciaID = pedido.PedidoID,
+                DocReferenciaTipo = 900,
+                DocReferenciaFolio = pedido.NroPedido,
+                RazonRef = $"Abono reserva Pedido #{pedido.NroPedido:0000}"
+            };
+
+            _db.Ventas.Add(ventaAbono);
+            await _db.SaveChangesAsync();
+
+            foreach (var det in pedido.Detalles)
+            {
+                _db.VentaDetalles.Add(new VentaDetalle
+                {
+                    VentaID = ventaAbono.VentaID,
+                    ProductoID = det.ProductoID,
+                    NombreProducto = det.NombreProducto,
+                    Cantidad = det.Cantidad,
+                    PrecioUnitario = det.PrecioUnitario,
+                    SubTotal = det.SubTotal,
+                    Unidad = det.Unidad
+                });
+            }
+
+            await _db.SaveChangesAsync();
+            await tr.CommitAsync();
+            return ventaAbono;
         }
         catch
         {
@@ -387,5 +477,15 @@ public sealed class PedidoService
             await tr.RollbackAsync();
             throw;
         }
+    }
+
+    public async Task<List<Venta>> ObtenerAbonosPedidoAsync(int pedidoId)
+    {
+        return await _db.Ventas
+            .AsNoTracking()
+            .Where(v => v.DocReferenciaTipo == 900 && v.VentaReferenciaID == pedidoId && v.Estado == "Emitido")
+            .OrderBy(v => v.FecDoc)
+            .ThenBy(v => v.VentaID)
+            .ToListAsync();
     }
 }

@@ -198,20 +198,28 @@ public sealed class VentaService
             if (!string.Equals(venta.Estado, "Pendiente", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Solo se pueden anular tickets pendientes.");
 
-            var detalles = await _db.VentaDetalles
-                .Where(d => d.VentaID == ventaId)
-                .ToListAsync();
-
-            foreach (var det in detalles)
+            if (venta.DocReferenciaTipo != 900)
             {
-                var prod = await _db.Productos.FirstOrDefaultAsync(p => p.ProductoID == det.ProductoID);
-                if (prod is not null)
+                var detalles = await _db.VentaDetalles
+                    .Where(d => d.VentaID == ventaId)
+                    .ToListAsync();
+
+                foreach (var det in detalles)
                 {
-                    prod.Stock += det.Cantidad;
+                    var prod = await _db.Productos.FirstOrDefaultAsync(p => p.ProductoID == det.ProductoID);
+                    if (prod is not null)
+                    {
+                        prod.Stock += det.Cantidad;
+                    }
                 }
+
+                var pedidoAsociado = await _db.Pedidos.FirstOrDefaultAsync(p => p.VentaID == venta.VentaID);
+                if (pedidoAsociado is not null)
+                    pedidoAsociado.Estado = "Cancelado";
             }
 
             venta.Estado = "Anulado";
+
             await _db.SaveChangesAsync();
             await tr.CommitAsync();
         }
@@ -340,24 +348,70 @@ public sealed class VentaService
                 });
             }
 
-            int nroDte = await ObtenerSiguienteNroDteAsync(tipoDocumento);
-
-            venta.CajaTurnoID = cajaTurnoId;
-            venta.TipoDocumento = tipoDocumento;
-            venta.Documento = tipoDocumento switch
+            if (venta.DocReferenciaTipo == 900 && venta.VentaReferenciaID is > 0)
             {
-                33 => "Factura Electrónica",
-                39 => "Boleta Electrónica",
-                52 => "Guía de Despacho Electrónica",
-                61 => "Nota de Crédito Electrónica",
-                56 => "Nota de Débito Electrónica",
-                _ => "Ticket de Atención"
-            };
-            venta.NroDTE = nroDte;
-            venta.FecDoc = DateTime.Now;
-            venta.Estado = "Emitido";
-            venta.MedioPago = NormalizarMedioPago(medioLimpio);
-            venta.Vuelto = vuelto;
+                venta.CajaTurnoID = cajaTurnoId;
+                venta.TipoDocumento = 0;
+                venta.Documento = $"Comprobante Abono Pedido #{venta.DocReferenciaFolio:0000}";
+                venta.NroDTE = venta.NroTicket;
+                venta.FecDoc = DateTime.Now;
+                venta.Estado = "Emitido";
+                venta.MedioPago = NormalizarMedioPago(medioLimpio);
+                venta.Vuelto = vuelto;
+
+                var pedidoAbono = await _db.Pedidos.FirstOrDefaultAsync(p => p.PedidoID == venta.VentaReferenciaID.Value);
+                if (pedidoAbono is not null)
+                {
+                    pedidoAbono.Abono += venta.Total;
+                    pedidoAbono.SaldoPendiente = Math.Max(0, pedidoAbono.Total - pedidoAbono.Abono);
+                    venta.SubTotal = pedidoAbono.Total;
+                    venta.Descuento = pedidoAbono.Abono;
+                }
+            }
+            else
+            {
+                int nroDte = await ObtenerSiguienteNroDteAsync(tipoDocumento);
+
+                venta.CajaTurnoID = cajaTurnoId;
+                venta.TipoDocumento = tipoDocumento;
+                venta.Documento = tipoDocumento switch
+                {
+                    33 => "Factura Electrónica",
+                    39 => "Boleta Electrónica",
+                    52 => "Guía de Despacho Electrónica",
+                    61 => "Nota de Crédito Electrónica",
+                    56 => "Nota de Débito Electrónica",
+                    _ => "Ticket de Atención"
+                };
+                venta.NroDTE = nroDte;
+                venta.FecDoc = DateTime.Now;
+                venta.Estado = "Emitido";
+                venta.MedioPago = NormalizarMedioPago(medioLimpio);
+                venta.Vuelto = vuelto;
+
+                var pedidoAsociado = await _db.Pedidos.FirstOrDefaultAsync(p => p.VentaID == venta.VentaID);
+                if (pedidoAsociado is not null)
+                {
+                    if (pedidoAsociado.Abono > 0)
+                    {
+                        int totalReal = pedidoAsociado.Total;
+                        int netoReal = (int)Math.Round(totalReal / 1.19m, MidpointRounding.AwayFromZero);
+                        venta.SubTotal = totalReal;
+                        venta.Descuento = 0;
+                        venta.Neto = netoReal;
+                        venta.Iva = totalReal - netoReal;
+                        venta.Total = totalReal;
+                    }
+
+                    pedidoAsociado.SaldoPendiente = 0;
+                    pedidoAsociado.Estado = tipoDocumento switch
+                    {
+                        52 => "Despachado",
+                        33 => "Facturado",
+                        _ => "Pagado"
+                    };
+                }
+            }
 
             await _db.SaveChangesAsync();
             await tr.CommitAsync();
@@ -476,6 +530,7 @@ public sealed class VentaService
         var query = _db.Ventas
             .AsNoTracking()
             .Where(v => v.FecDoc >= inicio && v.FecDoc < fin)
+            .Where(v => v.DocReferenciaTipo != 900)
             .Where(v => v.TipoDocumento == 39 || v.TipoDocumento == 33 || v.TipoDocumento == 52 || v.TipoDocumento == 61 || v.TipoDocumento == 56)
             .Where(v => v.Estado == "Emitido" || (v.Estado == "Anulado" && v.NroDTE > 0));
 
@@ -954,6 +1009,11 @@ public sealed class VentaService
         if (venta.Estado is "EnEspera" or "EnUso")
         {
             venta.Estado = "Anulado";
+
+            var pedidoAsociado = await _db.Pedidos.FirstOrDefaultAsync(p => p.VentaID == venta.VentaID);
+            if (pedidoAsociado is not null)
+                pedidoAsociado.Estado = "Cancelado";
+
             await _db.SaveChangesAsync();
         }
     }

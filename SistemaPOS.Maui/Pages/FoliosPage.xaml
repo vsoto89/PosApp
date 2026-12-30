@@ -11,18 +11,19 @@
 
         <!-- 1. ENCABEZADO: KPIs DE FOLIOS DISPONIBLES + NUEVO RANGO -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto"
+              ColumnDefinitions="*,365"
               ColumnSpacing="14">
 
-            <HorizontalStackLayout Grid.Column="0"
-                                   Spacing="10"
-                                   VerticalOptions="Center">
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+            <Grid Grid.Column="0"
+                  ColumnDefinitions="*,*,*,*"
+                  ColumnSpacing="10"
+                  VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="155">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Boletas disp. (39)"
                                FontSize="11"
@@ -35,12 +36,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="155">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Facturas disp. (33)"
                                FontSize="11"
@@ -53,12 +54,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="165">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Notas de Crédito (61)"
                                FontSize="11"
@@ -71,12 +72,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="3"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="135">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Rangos activos"
                                FontSize="11"
@@ -88,7 +89,7 @@
                                TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
-            </HorizontalStackLayout>
+            </Grid>
 
             <Button x:Name="BtnNuevoRango"
                     Grid.Column="1"

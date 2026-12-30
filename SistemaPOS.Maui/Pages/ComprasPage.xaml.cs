@@ -114,6 +114,12 @@ public partial class ComprasPage : ContentPage
         };
         PkrTipoFiltro.SelectedIndex = 0;
 
+        PkrEstadoFiltro.ItemsSource = new List<string> { "Todos los estados", "Recibidas", "Anuladas" };
+        PkrEstadoFiltro.SelectedIndex = 0;
+
+        PkrEditPago.ItemsSource = new List<string> { "Contado", "Transferencia", "Crédito 30 días", "Tarjeta" };
+        PkrEditPago.SelectedIndex = 0;
+
         DpDesde.Date = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
         DpHasta.Date = DateTime.Today;
 
@@ -164,11 +170,18 @@ public partial class ComprasPage : ContentPage
                 _ => null
             };
 
+            string? estadoFiltro = PkrEstadoFiltro.SelectedIndex switch
+            {
+                1 => "Recibida",
+                2 => "Anulada",
+                _ => null
+            };
+
             using var scope = scopeFactory.CreateScope();
             var compraService = scope.ServiceProvider.GetRequiredService<CompraService>();
             var productoService = scope.ServiceProvider.GetRequiredService<ProductoService>();
 
-            var compras = await compraService.ObtenerComprasAsync(desde, hasta, tipoFiltro, TxtBuscar.Text);
+            var compras = await compraService.ObtenerComprasAsync(desde, hasta, tipoFiltro, TxtBuscar.Text, estadoFiltro);
             _catalogoProductos = await productoService.ObtenerProductosActivosAsync();
 
             _comprasVisibles.Clear();
@@ -219,8 +232,7 @@ public partial class ComprasPage : ContentPage
     private void MostrarModoLectura(CompraFilaVm? fila)
     {
         PanelFormulario.IsVisible = false;
-        PanelLectura.IsVisible = true;
-        PanelNuevaCompraIzquierda.IsVisible = false;
+        PanelDerechoLectura.IsVisible = true;
         PanelGrilla.IsVisible = true;
         BtnNuevaRecepcion.IsEnabled = true;
 
@@ -240,7 +252,11 @@ public partial class ComprasPage : ContentPage
             CvDetallesLectura.ItemsSource = null;
             BtnAnularCompra.IsEnabled = false;
             BtnAnularCompra.Opacity = 0.45;
+            BtnEditarEncabezado.IsEnabled = false;
+            BtnEditarEncabezado.Opacity = 0.45;
         }
+        PanelLectura.IsVisible = true;
+        PanelEditarEncabezado.IsVisible = false;
     }
 
     private async Task CargarDetalleLecturaAsync(CompraFilaVm fila)
@@ -269,6 +285,8 @@ public partial class ComprasPage : ContentPage
         bool puedeAnular = string.Equals(c.Estado, "Recibida", StringComparison.OrdinalIgnoreCase);
         BtnAnularCompra.IsEnabled = puedeAnular;
         BtnAnularCompra.Opacity = puedeAnular ? 1.0 : 0.45;
+        BtnEditarEncabezado.IsEnabled = puedeAnular;
+        BtnEditarEncabezado.Opacity = puedeAnular ? 1.0 : 0.45;
 
         try
         {
@@ -318,10 +336,9 @@ public partial class ComprasPage : ContentPage
         ActualizarModoTipoForm();
         RecalcularTotalesForm();
 
-        PanelLectura.IsVisible = false;
-        PanelFormulario.IsVisible = true;
+        PanelDerechoLectura.IsVisible = false;
         PanelGrilla.IsVisible = false;
-        PanelNuevaCompraIzquierda.IsVisible = true;
+        PanelFormulario.IsVisible = true;
         BtnNuevaRecepcion.IsEnabled = false;
     }
 
@@ -580,17 +597,52 @@ public partial class ComprasPage : ContentPage
     {
         LblErrorForm.IsVisible = false;
 
+        if (PkrFormDoc.SelectedIndex < 0)
+        {
+            LblErrorForm.Text = "Debes seleccionar el tipo de documento.";
+            LblErrorForm.IsVisible = true;
+            return;
+        }
+
+        if (!int.TryParse(TxtFormFolio.Text?.Trim(), out int folio) || folio <= 0)
+        {
+            LblErrorForm.Text = "El N° de Folio es obligatorio y debe ser mayor a 0.";
+            LblErrorForm.IsVisible = true;
+            return;
+        }
+
         string rutProv = TxtFormRut.Text?.Trim() ?? string.Empty;
-        if (!string.IsNullOrWhiteSpace(rutProv) && !RutHelper.EsValido(rutProv))
+        if (string.IsNullOrWhiteSpace(rutProv))
+        {
+            LblErrorForm.Text = "El RUT del proveedor es obligatorio.";
+            LblErrorForm.IsVisible = true;
+            return;
+        }
+
+        if (!RutHelper.EsValido(rutProv))
         {
             LblErrorForm.Text = "El RUT del proveedor no es válido.";
             LblErrorForm.IsVisible = true;
             return;
         }
 
-        int idxDoc = PkrFormDoc.SelectedIndex >= 0 ? PkrFormDoc.SelectedIndex : 0;
+        string nombreProv = TxtFormProveedor.Text?.Trim() ?? string.Empty;
+        if (string.IsNullOrWhiteSpace(nombreProv))
+        {
+            LblErrorForm.Text = "El nombre del proveedor o comercio es obligatorio.";
+            LblErrorForm.IsVisible = true;
+            return;
+        }
+
+        if (PkrFormPago.SelectedIndex < 0)
+        {
+            LblErrorForm.Text = "Debes seleccionar una forma de pago.";
+            LblErrorForm.IsVisible = true;
+            return;
+        }
+
+        int idxDoc = PkrFormDoc.SelectedIndex;
         var docInfo = TiposDocCompra[idxDoc];
-        int.TryParse(TxtFormFolio.Text, out int folio);
 
         var compra = new Compra
         {
@@ -679,6 +731,87 @@ public partial class ComprasPage : ContentPage
     private void OnCancelarFormClicked(object? sender, EventArgs e)
     {
         MostrarModoLectura(_compraSeleccionada);
+    }
+
+    private void OnEditarEncabezadoClicked(object? sender, EventArgs e)
+    {
+        if (_compraSeleccionada is null)
+            return;
+
+        var c = _compraSeleccionada.Origen;
+        TxtEditFolio.Text = c.FolioDocumento > 0 ? c.FolioDocumento.ToString() : string.Empty;
+        _formateandoRut = true;
+        TxtEditRut.Text = c.ProveedorRut;
+        _formateandoRut = false;
+        TxtEditProveedor.Text = c.ProveedorNombre;
+        int idxPago = ((List<string>)PkrEditPago.ItemsSource).FindIndex(x => string.Equals(x, c.FormaPago, StringComparison.OrdinalIgnoreCase));
+        PkrEditPago.SelectedIndex = idxPago >= 0 ? idxPago : 0;
+
+        PanelLectura.IsVisible = false;
+        PanelEditarEncabezado.IsVisible = true;
+    }
+
+    private void OnEditRutChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoRut)
+            return;
+
+        _formateandoRut = true;
+        try
+        {
+            TxtEditRut.Text = RutHelper.FormatearEnVivo(e.NewTextValue);
+            TxtEditRut.CursorPosition = TxtEditRut.Text?.Length ?? 0;
+        }
+        finally
+        {
+            _formateandoRut = false;
+        }
+    }
+
+    private void OnCancelarEncabezadoClicked(object? sender, EventArgs e)
+    {
+        PanelEditarEncabezado.IsVisible = false;
+        PanelLectura.IsVisible = true;
+    }
+
+    private async void OnGuardarEncabezadoClicked(object? sender, EventArgs e)
+    {
+        if (_compraSeleccionada is null)
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        if (!int.TryParse(TxtEditFolio.Text?.Trim(), out int folio) || folio <= 0)
+        {
+            await pagina.DisplayAlertAsync("Editar Recepción", "El N° de Folio debe ser mayor a 0.", "Aceptar");
+            return;
+        }
+
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is null)
+                return;
+
+            using var scope = scopeFactory.CreateScope();
+            var compraService = scope.ServiceProvider.GetRequiredService<CompraService>();
+            await compraService.ActualizarEncabezadoCompraAsync(
+                _compraSeleccionada.CompraID,
+                folio,
+                TxtEditRut.Text ?? string.Empty,
+                TxtEditProveedor.Text ?? string.Empty,
+                PkrEditPago.SelectedItem as string ?? "Contado");
+
+            PanelEditarEncabezado.IsVisible = false;
+            PanelLectura.IsVisible = true;
+            await CargarDatosAsync();
+            await pagina.DisplayAlertAsync("Recepción Actualizada", "Datos de la recepción actualizados correctamente.", "Aceptar");
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Editar Recepción", ex.Message, "Aceptar");
+        }
     }
 
     private async void OnAnularCompraClicked(object? sender, EventArgs e)

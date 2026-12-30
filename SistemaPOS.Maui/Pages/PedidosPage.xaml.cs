@@ -25,14 +25,17 @@ public partial class PedidosPage : ContentPage
             }
         }
 
-        public string SaldoTexto => MonedaHelper.Formatear(Origen.SaldoPendiente, conSigno: true);
+        public string SaldoTexto => Origen.Estado is "Pagado" or "Facturado" or "Despachado"
+            ? MonedaHelper.Formatear(Origen.Total, conSigno: true)
+            : MonedaHelper.Formatear(Origen.SaldoPendiente, conSigno: true);
 
         public Color EstadoBg => Origen.Estado switch
         {
             "Listo" => Color.FromArgb("#DBEAFE"),
+            "EnCaja" => Color.FromArgb("#E0E7FF"),
             "EnPreparacion" => Color.FromArgb("#FEF3C7"),
             "Despachado" => Color.FromArgb("#EDE9FE"),
-            "Facturado" => Color.FromArgb("#DCFCE7"),
+            "Facturado" or "Pagado" => Color.FromArgb("#DCFCE7"),
             "Cancelado" => Color.FromArgb("#FEE2E2"),
             _ => Color.FromArgb("#F1F5F9")
         };
@@ -40,17 +43,20 @@ public partial class PedidosPage : ContentPage
         public Color EstadoTextColor => Origen.Estado switch
         {
             "Listo" => Color.FromArgb("#1D4ED8"),
+            "EnCaja" => Color.FromArgb("#3730A3"),
             "EnPreparacion" => Color.FromArgb("#B45309"),
             "Despachado" => Color.FromArgb("#6D28D9"),
-            "Facturado" => Color.FromArgb("#166534"),
+            "Facturado" or "Pagado" => Color.FromArgb("#166534"),
             "Cancelado" => Color.FromArgb("#B91C1C"),
             _ => Color.FromArgb("#334155")
         };
     }
 
+    private const int TamanoPagina = 100;
     private readonly Usuario? _usuarioActual;
     private readonly IServiceProvider? _services;
     private Pedido? _pedidoSeleccionado;
+    private int _limiteActual = TamanoPagina;
     private bool _cargando;
 
     public PedidosPage(Usuario? usuario = null)
@@ -62,7 +68,7 @@ public partial class PedidosPage : ContentPage
         InitializeComponent();
         PkrEstado.ItemsSource = new List<string>
         {
-            "Activos", "Pendiente", "EnPreparacion", "Listo", "Despachado", "Facturado", "Cancelado", "Todos"
+            "Activos", "Pendiente", "EnPreparacion", "Listo", "EnCaja", "Despachado", "Pagado", "Facturado", "Cancelado", "Todos"
         };
         PkrEstado.SelectedIndex = 0;
     }
@@ -85,9 +91,20 @@ public partial class PedidosPage : ContentPage
             LblKpiSaldo.Text = MonedaHelper.Formatear(kpis.TotalComprometido, conSigno: true);
 
             string filtro = PkrEstado.SelectedItem?.ToString() ?? "Activos";
-            var pedidos = await pedidoService.ObtenerPedidosAsync(filtro, TxtBuscar.Text);
+            bool paginar = !string.Equals(filtro, "Activos", StringComparison.OrdinalIgnoreCase);
+
+            var pedidos = paginar
+                ? await pedidoService.ObtenerPedidosAsync(filtro, TxtBuscar.Text, _limiteActual + 1)
+                : await pedidoService.ObtenerPedidosAsync(filtro, TxtBuscar.Text);
+
+            bool hayMas = paginar && pedidos.Count > _limiteActual;
+            if (hayMas)
+                pedidos = pedidos.Take(_limiteActual).ToList();
+
             var vms = pedidos.Select(p => new PedidoVm(p)).ToList();
             LstPedidos.ItemsSource = vms;
+            LblContador.Text = $"Mostrando {vms.Count} pedido(s)";
+            BtnCargarMas.IsVisible = hayMas;
 
             if (_pedidoSeleccionado is not null)
             {
@@ -114,9 +131,25 @@ public partial class PedidosPage : ContentPage
         }
     }
 
-    private void OnBuscarTextChanged(object? sender, TextChangedEventArgs e) => _ = CargarDatosAsync();
-    private void OnEstadoChanged(object? sender, EventArgs e) => _ = CargarDatosAsync();
+    private void OnBuscarTextChanged(object? sender, TextChangedEventArgs e)
+    {
+        _limiteActual = TamanoPagina;
+        _ = CargarDatosAsync();
+    }
+
+    private void OnEstadoChanged(object? sender, EventArgs e)
+    {
+        _limiteActual = TamanoPagina;
+        _ = CargarDatosAsync();
+    }
+
     private void OnActualizarClicked(object? sender, EventArgs e) => _ = CargarDatosAsync();
+
+    private void OnCargarMasClicked(object? sender, EventArgs e)
+    {
+        _limiteActual += TamanoPagina;
+        _ = CargarDatosAsync();
+    }
 
     private void OnPedidoSeleccionadoChanged(object? sender, SelectionChangedEventArgs e)
     {
@@ -152,8 +185,66 @@ public partial class PedidosPage : ContentPage
 
         bool editable = p.Estado is "Pendiente" or "EnPreparacion" or "Listo";
         PanelAcciones.IsVisible = editable;
+        BtnAbonarPedido.IsVisible = editable && p.SaldoPendiente > 0;
 
         RenderizarProductos(p.Detalles);
+        _ = CargarAbonosDetalleAsync(p.PedidoID);
+    }
+
+    private async Task CargarAbonosDetalleAsync(int pedidoId)
+    {
+        if (_services is null)
+            return;
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var pedidoService = scope.ServiceProvider.GetRequiredService<PedidoService>();
+            var abonos = await pedidoService.ObtenerAbonosPedidoAsync(pedidoId);
+
+            if (_pedidoSeleccionado?.PedidoID != pedidoId)
+                return;
+
+            bool oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+            ListaAbonosContainer.Children.Clear();
+            SeccionAbonos.IsVisible = abonos.Count > 0;
+
+            foreach (var a in abonos)
+            {
+                var row = new Grid
+                {
+                    ColumnDefinitions =
+                    [
+                        new ColumnDefinition(GridLength.Star),
+                        new ColumnDefinition(GridLength.Auto)
+                    ],
+                    ColumnSpacing = 8,
+                    Padding = new Thickness(6, 3)
+                };
+
+                row.Add(new Label
+                {
+                    Text = $"#{a.NroTicket:000000} · {a.FecDoc:dd/MM HH:mm} · {a.MedioPago}",
+                    FontSize = 11.5,
+                    LineBreakMode = LineBreakMode.TailTruncation,
+                    TextColor = Color.FromArgb(oscuro ? "#CBD5E1" : "#475569")
+                }, 0, 0);
+
+                row.Add(new Label
+                {
+                    Text = MonedaHelper.Formatear(a.Total, conSigno: true),
+                    FontSize = 12,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = Color.FromArgb("#10B981")
+                }, 1, 0);
+
+                ListaAbonosContainer.Children.Add(row);
+            }
+        }
+        catch
+        {
+            SeccionAbonos.IsVisible = false;
+        }
     }
 
     private void LimpiarDetalle()
@@ -162,6 +253,8 @@ public partial class PedidosPage : ContentPage
         PanelDetalle.IsVisible = false;
         LblSinSeleccion.IsVisible = true;
         ListaProductosContainer.Children.Clear();
+        ListaAbonosContainer.Children.Clear();
+        SeccionAbonos.IsVisible = false;
     }
 
     private void RenderizarProductos(List<PedidoDetalle> detalles)
@@ -233,6 +326,40 @@ public partial class PedidosPage : ContentPage
         }
     }
 
+    private async void OnAbonarPedidoClicked(object? sender, EventArgs e)
+    {
+        if (_pedidoSeleccionado is null || _services is null)
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        if (_pedidoSeleccionado.SaldoPendiente <= 0)
+        {
+            await pagina.DisplayAlertAsync("Abono", "Este pedido no tiene saldo pendiente.", "Aceptar");
+            return;
+        }
+
+        var modalAbono = new Modals.AbonoPedidoModal(_pedidoSeleccionado);
+        await pagina.Navigation.PushModalAsync(modalAbono);
+        int? montoOpt = await modalAbono.EsperarResultadoAsync();
+        if (montoOpt is not int monto || monto <= 0)
+            return;
+
+        try
+        {
+            string operador = _usuarioActual?.NombreUsuario ?? _usuarioActual?.NombreCompleto ?? "Sistema";
+            using var scope = _services.CreateScope();
+            var pedidoService = scope.ServiceProvider.GetRequiredService<PedidoService>();
+            var venta = await pedidoService.EnviarAbonoACajaAsync(_pedidoSeleccionado.PedidoID, monto, operador);
+
+            await CargarDatosAsync();
+            await pagina.Navigation.PushModalAsync(new Modals.PreVentaModal(venta));
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Pedidos", ex.Message, "Aceptar");
+        }
+    }
+
     private async void OnEnviarACajaClicked(object? sender, EventArgs e)
     {
         if (_pedidoSeleccionado is null || _services is null)
@@ -247,10 +374,7 @@ public partial class PedidosPage : ContentPage
             var venta = await pedidoService.EnviarACajaAsync(_pedidoSeleccionado.PedidoID, operador);
 
             await CargarDatosAsync();
-            await pagina.DisplayAlertAsync(
-                "Enviado a Caja",
-                $"Se generó el Ticket #{venta.NroTicket:000000} por {MonedaHelper.Formatear(venta.Total, conSigno: true)}.\nPuedes cobrarlo o emitir Factura/Guía desde Control de Caja.",
-                "Aceptar");
+            await pagina.Navigation.PushModalAsync(new Modals.PreVentaModal(venta));
         }
         catch (Exception ex)
         {

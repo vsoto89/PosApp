@@ -11,18 +11,19 @@
 
         <!-- 1. ENCABEZADO: TARJETAS RESUMEN + BOTÓN NUEVO USUARIO -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,Auto"
+              ColumnDefinitions="*,365"
               ColumnSpacing="14">
 
-            <HorizontalStackLayout Grid.Column="0"
-                                   Spacing="10"
-                                   VerticalOptions="Center">
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+            <Grid Grid.Column="0"
+                  ColumnDefinitions="*,*,*"
+                  ColumnSpacing="10"
+                  VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="150">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Total de usuarios"
                                FontSize="11"
@@ -35,12 +36,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="150">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Usuarios activos"
                                FontSize="11"
@@ -53,12 +54,12 @@
                     </VerticalStackLayout>
                 </Border>
 
-                <Border BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                <Border Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                         Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                         StrokeThickness="1"
                         StrokeShape="RoundRectangle 12"
-                        Padding="14,10"
-                        MinimumWidthRequest="150">
+                        Padding="14,10">
                     <VerticalStackLayout Spacing="2">
                         <Label Text="Usuarios inactivos"
                                FontSize="11"
@@ -70,7 +71,7 @@
                                TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
-            </HorizontalStackLayout>
+            </Grid>
 
             <Button x:Name="BtnNuevoUsuario"
                     Grid.Column="1"

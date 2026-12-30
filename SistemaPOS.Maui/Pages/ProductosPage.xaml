@@ -10,7 +10,7 @@
           Padding="14,12">
 
         <!-- 1. ENCABEZADO SUPERIOR Y BOTÓN NUEVO PRODUCTO -->
-        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <Grid Grid.Row="0" ColumnDefinitions="*,365" ColumnSpacing="14">
             <VerticalStackLayout Grid.Column="0" Spacing="2" VerticalOptions="Center">
                 <Label Text="Catálogo de Productos"
                        FontSize="16"
@@ -29,8 +29,8 @@
                     TextColor="White"
                     FontAttributes="Bold"
                     FontSize="13"
-                    HeightRequest="38"
-                    Padding="16,0"
+                    HeightRequest="42"
+                    Padding="18,0"
                     CornerRadius="10"
                     VerticalOptions="Center"
                     Clicked="OnNuevoProductoClicked" />
@@ -213,11 +213,26 @@
                             </CollectionView.ItemTemplate>
                         </CollectionView>
 
-                        <Label x:Name="LblContadorCatalogo"
-                               Grid.Row="2"
-                               Text="Mostrando 0 producto(s)"
-                               FontSize="11"
-                               TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <Label x:Name="LblContadorCatalogo"
+                                   Grid.Column="0"
+                                   Text="Mostrando 0 producto(s)"
+                                   FontSize="11"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Button x:Name="BtnCargarMas"
+                                    Grid.Column="1"
+                                    Text="Cargar más (+100)"
+                                    IsVisible="False"
+                                    HeightRequest="30"
+                                    Padding="12,0"
+                                    CornerRadius="8"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                    Clicked="OnCargarMasClicked" />
+                        </Grid>
                     </Grid>
                 </Border>
 

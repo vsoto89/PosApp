@@ -14,16 +14,18 @@ public sealed class ClienteService
         _db = db;
     }
 
-    public async Task<List<Cliente>> ObtenerClientesAsync(bool? soloActivos = true, string? filtro = null)
+    public async Task<List<Cliente>> ObtenerClientesAsync(bool? soloActivos = true, string? filtro = null, int? limite = null)
     {
         var query = _db.Clientes.AsNoTracking().AsQueryable();
 
         if (soloActivos.HasValue)
             query = query.Where(c => c.Activo == soloActivos.Value);
 
-        var lista = await query
-            .OrderBy(c => c.Nombre)
-            .ToListAsync();
+        var ordenada = query.OrderBy(c => c.Nombre);
+
+        var lista = string.IsNullOrWhiteSpace(filtro) && limite is > 0
+            ? await ordenada.Take(limite.Value).ToListAsync()
+            : await ordenada.ToListAsync();
 
         if (!string.IsNullOrWhiteSpace(filtro))
         {
@@ -35,6 +37,8 @@ public sealed class ClienteService
                 (!string.IsNullOrWhiteSpace(fRut) &&
                  RutHelper.Limpiar(c.Rut).Contains(fRut, StringComparison.OrdinalIgnoreCase))
             ).ToList();
+            if (limite is > 0 && lista.Count > limite.Value)
+                lista = lista.Take(limite.Value).ToList();
         }
 
         return lista;

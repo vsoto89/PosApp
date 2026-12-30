@@ -53,7 +53,8 @@ public sealed class CuentaPorCobrarService
 
     public async Task<List<CuentaPorCobrarResumen>> ObtenerCuentasAsync(
         string? filtroEstado = null,
-        string? busqueda = null)
+        string? busqueda = null,
+        int? limite = null)
     {
         var query = _db.CuentasPorCobrar
             .AsNoTracking()
@@ -66,10 +67,13 @@ public sealed class CuentaPorCobrarService
                  !string.Equals(filtroEstado, "Todas", StringComparison.OrdinalIgnoreCase))
             query = query.Where(c => c.Estado == filtroEstado);
 
-        var cuentas = await query
+        var ordenada = query
             .OrderByDescending(c => c.Estado == "Pendiente" || c.Estado == "Parcial")
-            .ThenByDescending(c => c.FechaEmision)
-            .ToListAsync();
+            .ThenByDescending(c => c.FechaEmision);
+
+        var cuentas = string.IsNullOrWhiteSpace(busqueda) && limite is > 0
+            ? await ordenada.Take(limite.Value).ToListAsync()
+            : await ordenada.ToListAsync();
 
         if (cuentas.Count == 0)
             return [];
@@ -125,6 +129,9 @@ public sealed class CuentaPorCobrarService
                 (!string.IsNullOrWhiteSpace(fRut) &&
                  RutHelper.Limpiar(r.ClienteRut).Contains(fRut, StringComparison.OrdinalIgnoreCase))
             ).ToList();
+
+            if (limite is > 0 && resultado.Count > limite.Value)
+                resultado = resultado.Take(limite.Value).ToList();
         }
 
         return resultado;

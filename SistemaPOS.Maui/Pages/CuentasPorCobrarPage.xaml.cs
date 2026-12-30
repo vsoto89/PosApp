@@ -24,8 +24,8 @@ public partial class CuentasPorCobrarPage : ContentPage
             }
         }
 
-        public string SaldoTexto => Resumen.Cuenta.Estado == "Pagada"
-            ? "Pagada"
+        public string SaldoTexto => Resumen.Cuenta.Estado is "Pagada" or "Anulada"
+            ? MonedaHelper.Formatear(Resumen.Cuenta.MontoOriginal, conSigno: true)
             : MonedaHelper.Formatear(Resumen.Cuenta.SaldoPendiente, conSigno: true);
 
         public Color SaldoColor => Resumen.Cuenta.Estado switch
@@ -52,9 +52,11 @@ public partial class CuentasPorCobrarPage : ContentPage
         };
     }
 
+    private const int TamanoPagina = 100;
     private readonly Usuario? _usuarioActual;
     private readonly IServiceProvider? _services;
     private CuentaPorCobrarResumen? _cuentaSeleccionada;
+    private int _limiteActual = TamanoPagina;
     private bool _formateandoMonto;
     private bool _cargando;
 
@@ -91,10 +93,20 @@ public partial class CuentasPorCobrarPage : ContentPage
 
             string filtroEstado = PkrEstado.SelectedItem?.ToString() ?? "Abiertas";
             string busqueda = TxtBuscar.Text ?? string.Empty;
+            bool paginar = !string.Equals(filtroEstado, "Abiertas", StringComparison.OrdinalIgnoreCase);
 
-            var lista = await cxcService.ObtenerCuentasAsync(filtroEstado, busqueda);
+            var lista = paginar
+                ? await cxcService.ObtenerCuentasAsync(filtroEstado, busqueda, _limiteActual + 1)
+                : await cxcService.ObtenerCuentasAsync(filtroEstado, busqueda);
+
+            bool hayMas = paginar && lista.Count > _limiteActual;
+            if (hayMas)
+                lista = lista.Take(_limiteActual).ToList();
+
             var vms = lista.Select(r => new CuentaVm(r)).ToList();
             LstCuentas.ItemsSource = vms;
+            LblContador.Text = $"Mostrando {vms.Count} cuenta(s)";
+            BtnCargarMas.IsVisible = hayMas;
 
             if (_cuentaSeleccionada is not null)
             {
@@ -123,16 +135,24 @@ public partial class CuentasPorCobrarPage : ContentPage
 
     private void OnBuscarTextChanged(object? sender, TextChangedEventArgs e)
     {
+        _limiteActual = TamanoPagina;
         _ = CargarDatosAsync();
     }
 
     private void OnEstadoChanged(object? sender, EventArgs e)
     {
+        _limiteActual = TamanoPagina;
         _ = CargarDatosAsync();
     }
 
     private void OnActualizarClicked(object? sender, EventArgs e)
     {
+        _ = CargarDatosAsync();
+    }
+
+    private void OnCargarMasClicked(object? sender, EventArgs e)
+    {
+        _limiteActual += TamanoPagina;
         _ = CargarDatosAsync();
     }
 
@@ -231,6 +251,7 @@ public partial class CuentasPorCobrarPage : ContentPage
                 ColumnDefinitions =
                 [
                     new ColumnDefinition(GridLength.Star),
+                    new ColumnDefinition(GridLength.Auto),
                     new ColumnDefinition(GridLength.Auto)
                 ],
                 ColumnSpacing = 8
@@ -264,8 +285,23 @@ public partial class CuentasPorCobrarPage : ContentPage
                 TextColor = Color.FromArgb("#10B981")
             };
 
+            var btnImprimir = new Button
+            {
+                Text = "Imprimir",
+                HeightRequest = 28,
+                Padding = new Thickness(10, 0),
+                CornerRadius = 6,
+                FontSize = 11,
+                FontAttributes = FontAttributes.Bold,
+                VerticalOptions = LayoutOptions.Center,
+                BackgroundColor = Color.FromArgb(oscuro ? "#172554" : "#EFF6FF"),
+                TextColor = Color.FromArgb(oscuro ? "#93C5FD" : "#1D4ED8")
+            };
+            btnImprimir.Clicked += async (_, _) => await AbrirComprobanteAbonoAsync(ab);
+
             grid.Add(left, 0, 0);
             grid.Add(montoLbl, 1, 0);
+            grid.Add(btnImprimir, 2, 0);
             card.Content = grid;
             ListaAbonosContainer.Children.Add(card);
         }
@@ -352,6 +388,7 @@ public partial class CuentasPorCobrarPage : ContentPage
             using var scope = _services.CreateScope();
             var cajaService = scope.ServiceProvider.GetRequiredService<CajaService>();
             var cxcService = scope.ServiceProvider.GetRequiredService<CuentaPorCobrarService>();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
 
             var turno = await cajaService.ObtenerTurnoAbiertoAsync(operador);
             if (turno is null)
@@ -360,13 +397,14 @@ public partial class CuentasPorCobrarPage : ContentPage
                 return;
             }
 
+            AbonoCuentaPorCobrar abonoRegistrado;
             if (resMultiple is not null)
             {
                 string obsMultiple = string.IsNullOrWhiteSpace(TxtObservacionAbono.Text)
                     ? resMultiple.ResumenTexto
                     : $"{TxtObservacionAbono.Text.Trim()} ({resMultiple.ResumenTexto})";
 
-                await cxcService.RegistrarAbonoMultipleAsync(
+                abonoRegistrado = await cxcService.RegistrarAbonoMultipleAsync(
                     _cuentaSeleccionada.Cuenta.CuentaPorCobrarID,
                     monto,
                     resMultiple.Desglose,
@@ -376,7 +414,7 @@ public partial class CuentasPorCobrarPage : ContentPage
             }
             else
             {
-                await cxcService.RegistrarAbonoAsync(
+                abonoRegistrado = await cxcService.RegistrarAbonoAsync(
                     _cuentaSeleccionada.Cuenta.CuentaPorCobrarID,
                     monto,
                     medio,
@@ -385,11 +423,20 @@ public partial class CuentasPorCobrarPage : ContentPage
                     TxtObservacionAbono.Text);
             }
 
+            var config = await cfgService.ObtenerConfiguracionAsync();
             await CargarDatosAsync();
-            string msgVuelto = resMultiple is { Vuelto: > 0 }
-                ? $"\nVuelto: {MonedaHelper.Formatear(resMultiple.Vuelto, conSigno: true)}"
-                : string.Empty;
-            await pagina.DisplayAlertAsync("Abono Registrado", $"Se registró el abono de {MonedaHelper.Formatear(monto, conSigno: true)} ({medio}) y se sumó al turno de caja abierto.{msgVuelto}", "Aceptar");
+
+            if (_cuentaSeleccionada is not null)
+            {
+                await pagina.Navigation.PushModalAsync(new Modals.BoletaPreviewModal(config, _cuentaSeleccionada, abonoRegistrado));
+            }
+            else
+            {
+                string msgVuelto = resMultiple is { Vuelto: > 0 }
+                    ? $"\nVuelto: {MonedaHelper.Formatear(resMultiple.Vuelto, conSigno: true)}"
+                    : string.Empty;
+                await pagina.DisplayAlertAsync("Abono Registrado", $"Se registró el abono de {MonedaHelper.Formatear(monto, conSigno: true)} ({medio}) y se sumó al turno de caja abierto.{msgVuelto}", "Aceptar");
+            }
         }
         catch (Exception ex)
         {
@@ -398,6 +445,25 @@ public partial class CuentasPorCobrarPage : ContentPage
         finally
         {
             BtnRegistrarAbono.IsEnabled = true;
+        }
+    }
+
+    private async Task AbrirComprobanteAbonoAsync(AbonoCuentaPorCobrar abono)
+    {
+        if (_cuentaSeleccionada is null || _services is null)
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        try
+        {
+            using var scope = _services.CreateScope();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            var config = await cfgService.ObtenerConfiguracionAsync();
+            await pagina.Navigation.PushModalAsync(new Modals.BoletaPreviewModal(config, _cuentaSeleccionada, abono));
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Comprobante", $"No se pudo abrir el comprobante: {ex.Message}", "Aceptar");
         }
     }
 }

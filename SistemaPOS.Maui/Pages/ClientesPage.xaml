@@ -9,66 +9,84 @@
           Padding="16"
           RowSpacing="14">
 
-        <!-- KPIs SUPERIORES -->
+        <!-- KPIs SUPERIORES (ANCHO DEL LISTADO) + BOTÓN NUEVO CLIENTE ARRIBA DEL FORMULARIO -->
         <Grid Grid.Row="0"
-              ColumnDefinitions="*,*,*"
-              ColumnSpacing="12">
-            <Border Grid.Column="0"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,10">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="TOTAL CLIENTES"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label x:Name="LblKpiTotal"
-                           Text="0"
-                           FontSize="22"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
-                </VerticalStackLayout>
-            </Border>
+              ColumnDefinitions="*,420"
+              ColumnSpacing="14">
+            <Grid Grid.Column="0"
+                  ColumnDefinitions="*,*,*"
+                  ColumnSpacing="10"
+                  VerticalOptions="Center">
+                <Border Grid.Column="0"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                        Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="TOTAL CLIENTES"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiTotal"
+                               Text="0"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border Grid.Column="1"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,10">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="CLIENTES ACTIVOS"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label x:Name="LblKpiActivos"
-                           Text="0"
-                           FontSize="22"
-                           FontAttributes="Bold"
-                           TextColor="#10B981" />
-                </VerticalStackLayout>
-            </Border>
+                <Border Grid.Column="1"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                        Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="CLIENTES ACTIVOS"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiActivos"
+                               Text="0"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#10B981" />
+                    </VerticalStackLayout>
+                </Border>
 
-            <Border Grid.Column="2"
-                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
-                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
-                    StrokeThickness="1"
-                    StrokeShape="RoundRectangle 12"
-                    Padding="14,10">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="CON CRÉDITO LOCAL"
-                           FontSize="11"
-                           FontAttributes="Bold"
-                           TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label x:Name="LblKpiConCredito"
-                           Text="0"
-                           FontSize="22"
-                           FontAttributes="Bold"
-                           TextColor="#F59E0B" />
-                </VerticalStackLayout>
-            </Border>
+                <Border Grid.Column="2"
+                        BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                        Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                        StrokeThickness="1"
+                        StrokeShape="RoundRectangle 12"
+                        Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="CON CRÉDITO LOCAL"
+                               FontSize="11"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiConCredito"
+                               Text="0"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="#F59E0B" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Button x:Name="BtnNuevo"
+                    Grid.Column="1"
+                    Text="+ Nuevo Cliente"
+                    BackgroundColor="#10B981"
+                    TextColor="White"
+                    FontAttributes="Bold"
+                    FontSize="13"
+                    HeightRequest="42"
+                    Padding="18,0"
+                    CornerRadius="10"
+                    VerticalOptions="Center"
+                    Clicked="OnNuevoClicked" />
         </Grid>
 
         <!-- CUERPO PRINCIPAL: LISTADO + FORMULARIO -->
@@ -83,8 +101,8 @@
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="14">
-                <Grid RowDefinitions="Auto,*" RowSpacing="10">
-                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                         <Entry x:Name="TxtBuscar"
                                Grid.Column="0"
                                Placeholder="Buscar cliente por nombre, giro o RUT..."
@@ -111,18 +129,6 @@
                                 CornerRadius="9"
                                 VerticalOptions="Center"
                                 Clicked="OnRecargarClicked" />
-
-                        <Button x:Name="BtnNuevo"
-                                Grid.Column="3"
-                                Text="+ Nuevo Cliente"
-                                HeightRequest="40"
-                                Padding="14,0"
-                                CornerRadius="8"
-                                FontSize="12.5"
-                                FontAttributes="Bold"
-                                BackgroundColor="#2563EB"
-                                TextColor="White"
-                                Clicked="OnNuevoClicked" />
                     </Grid>
 
                     <CollectionView x:Name="LstClientes"
@@ -216,6 +222,27 @@
                                    TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
                         </CollectionView.EmptyView>
                     </CollectionView>
+
+                    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <Label x:Name="LblContador"
+                               Grid.Column="0"
+                               Text="Mostrando 0 cliente(s)"
+                               FontSize="11.5"
+                               VerticalOptions="Center"
+                               TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Button x:Name="BtnCargarMas"
+                                Grid.Column="1"
+                                Text="Cargar más (+100)"
+                                IsVisible="False"
+                                HeightRequest="32"
+                                Padding="12,0"
+                                CornerRadius="8"
+                                FontSize="11.5"
+                                FontAttributes="Bold"
+                                BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                Clicked="OnCargarMasClicked" />
+                    </Grid>
                 </Grid>
             </Border>
 

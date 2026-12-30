@@ -51,7 +51,8 @@ public sealed class CompraService
         DateTime? fechaDesde = null,
         DateTime? fechaHasta = null,
         string? tipoCompra = null,
-        string? busqueda = null)
+        string? busqueda = null,
+        string? estado = null)
     {
         var query = _db.Compras.AsNoTracking().AsQueryable();
 
@@ -65,6 +66,12 @@ public sealed class CompraService
             !string.Equals(tipoCompra, "Todos", StringComparison.OrdinalIgnoreCase))
         {
             query = query.Where(c => c.TipoCompra == tipoCompra);
+        }
+
+        if (!string.IsNullOrWhiteSpace(estado) &&
+            !string.Equals(estado, "Todos", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(c => c.Estado == estado);
         }
 
         var lista = await query
@@ -245,6 +252,51 @@ public sealed class CompraService
             await tr.RollbackAsync();
             throw;
         }
+    }
+
+    public async Task ActualizarEncabezadoCompraAsync(
+        int compraId,
+        int folioDocumento,
+        string proveedorRut,
+        string proveedorNombre,
+        string formaPago)
+    {
+        if (folioDocumento <= 0)
+            throw new InvalidOperationException("El N° de Folio debe ser mayor a 0.");
+
+        string rutFormateado = RutHelper.FormatearEnVivo(proveedorRut);
+        if (string.IsNullOrWhiteSpace(rutFormateado) || !RutHelper.EsValido(rutFormateado))
+            throw new InvalidOperationException("El RUT del proveedor no es válido.");
+
+        string nombreLimpio = (proveedorNombre ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(nombreLimpio))
+            throw new InvalidOperationException("El nombre del proveedor es obligatorio.");
+
+        var compra = await _db.Compras.FirstOrDefaultAsync(c => c.CompraID == compraId);
+        if (compra is null)
+            throw new InvalidOperationException("La recepción ya no existe.");
+
+        if (!string.Equals(compra.Estado, "Recibida", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Solo se pueden editar recepciones en estado Recibida.");
+
+        compra.FolioDocumento = folioDocumento;
+        compra.ProveedorRut = rutFormateado;
+        compra.ProveedorNombre = nombreLimpio;
+        compra.FormaPago = string.IsNullOrWhiteSpace(formaPago) ? compra.FormaPago : formaPago.Trim();
+
+        var provExistente = await _db.Proveedores.FirstOrDefaultAsync(p => p.Rut == rutFormateado);
+        if (provExistente is null)
+        {
+            _db.Proveedores.Add(new Proveedor
+            {
+                Rut = rutFormateado,
+                Nombre = nombreLimpio,
+                Activo = true,
+                FechaRegistro = DateTime.Now
+            });
+        }
+
+        await _db.SaveChangesAsync();
     }
 
     public async Task AnularCompraAsync(int compraId)

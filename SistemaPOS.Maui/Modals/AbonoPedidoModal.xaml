@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:helpers="clr-namespace:SistemaPOS.Maui.Helpers"
+             x:Class="SistemaPOS.Maui.Modals.AbonoPedidoModal"
+             BackgroundColor="#990F172A"
+             NavigationPage.HasNavigationBar="False">
+
+    <Border WidthRequest="390"
+            MaximumWidthRequest="410"
+            HorizontalOptions="Center"
+            VerticalOptions="Center"
+            StrokeThickness="1"
+            StrokeShape="RoundRectangle 16"
+            Stroke="{AppThemeBinding Light=#E2E8F0, Dark={StaticResource BordeOscuro}}"
+            BackgroundColor="{AppThemeBinding Light=White, Dark={StaticResource CardOscuro}}"
+            Padding="20,18">
+
+        <VerticalStackLayout Spacing="12">
+
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Grid.Column="0"
+                       Text="Registrar Abono de Pedido"
+                       FontSize="15"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center"
+                       TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                <Button Grid.Column="1"
+                        Text="{x:Static helpers:IconosPos.Cancelar}"
+                        FontFamily="MaterialIcons"
+                        FontSize="16"
+                        WidthRequest="32"
+                        HeightRequest="32"
+                        Padding="0"
+                        CornerRadius="8"
+                        BackgroundColor="Transparent"
+                        TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                        Clicked="OnCancelarClicked" />
+            </Grid>
+
+            <Border StrokeThickness="1"
+                    StrokeShape="RoundRectangle 10"
+                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#1E293B}"
+                    Padding="12,10">
+                <VerticalStackLayout Spacing="4">
+                    <Label x:Name="LblResumenPedido"
+                           FontSize="13"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                    <Label x:Name="LblSaldos"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="6">
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Grid.Column="0"
+                           Text="MONTO A ABONAR ($)"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Button Grid.Column="1"
+                            Text="Todo el saldo"
+                            HeightRequest="26"
+                            Padding="10,0"
+                            CornerRadius="6"
+                            FontSize="11"
+                            FontAttributes="Bold"
+                            BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#1E3A8A}"
+                            TextColor="{AppThemeBinding Light=#2563EB, Dark=#93C5FD}"
+                            Clicked="OnTodoSaldoClicked" />
+                </Grid>
+
+                <Border StrokeThickness="1.5"
+                        StrokeShape="RoundRectangle 10"
+                        Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                        BackgroundColor="{AppThemeBinding Light=White, Dark=#0F172A}"
+                        Padding="12,4">
+                    <Entry x:Name="TxtMonto"
+                           Keyboard="Numeric"
+                           Placeholder="0"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="End"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark=White}"
+                           TextChanged="OnMontoChanged" />
+                </Border>
+
+                <Label x:Name="LblError"
+                       IsVisible="False"
+                       FontSize="11.5"
+                       TextColor="#DC2626" />
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+                <Button Grid.Column="0"
+                        Text="Cancelar"
+                        HeightRequest="40"
+                        CornerRadius="8"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        BackgroundColor="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                        TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}"
+                        Clicked="OnCancelarClicked" />
+
+                <Button Grid.Column="1"
+                        Text="Enviar a Caja"
+                        HeightRequest="40"
+                        CornerRadius="8"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        BackgroundColor="#0EA5E9"
+                        TextColor="White"
+                        Clicked="OnConfirmarClicked" />
+            </Grid>
+
+        </VerticalStackLayout>
+    </Border>
+</ContentPage>

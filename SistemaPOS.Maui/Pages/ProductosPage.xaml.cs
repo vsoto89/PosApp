@@ -99,6 +99,9 @@ public partial class ProductosPage : ContentPage
         }
     }
 
+    private const int TamanoPagina = 100;
+    private int _limiteActual = TamanoPagina;
+
     private ProductoService? ObtenerProductoService()
     {
         var services = Application.Current?.Handler?.MauiContext?.Services
@@ -147,12 +150,17 @@ public partial class ProductosPage : ContentPage
                 BuscadorHelper.CoincidePorInicioDePalabra(texto, p.Nombre, p.CodigoBarra));
         }
 
-        var filtrados = query
+        var totalCoincidencias = query.ToList();
+        bool hayMas = totalCoincidencias.Count > _limiteActual;
+
+        var filtrados = totalCoincidencias
+            .Take(_limiteActual)
             .Select(p => new ProductoFilaVm { Origen = p })
             .ToList();
 
-        LblResumenCatalogo.Text = $"{filtrados.Count} de {_productosCache.Count} producto(s) activo(s)";
-        LblContadorCatalogo.Text = $"Mostrando {filtrados.Count} producto(s)";
+        LblResumenCatalogo.Text = $"{totalCoincidencias.Count} de {_productosCache.Count} producto(s) activo(s)";
+        LblContadorCatalogo.Text = $"Mostrando {filtrados.Count} de {totalCoincidencias.Count} producto(s)";
+        BtnCargarMas.IsVisible = hayMas;
 
         CvProductos.ItemsSource = filtrados;
 
@@ -628,6 +636,13 @@ public partial class ProductosPage : ContentPage
         if (_enModoFormulario)
             return;
 
+        _limiteActual = TamanoPagina;
+        AplicarFiltrosYRenderizar();
+    }
+
+    private void OnCargarMasClicked(object? sender, EventArgs e)
+    {
+        _limiteActual += TamanoPagina;
         AplicarFiltrosYRenderizar();
     }
 

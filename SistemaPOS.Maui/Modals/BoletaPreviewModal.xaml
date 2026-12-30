@@ -50,13 +50,13 @@
                             <Label x:Name="LblDescuentoTit" Grid.Row="0" Grid.Column="0" IsVisible="False" Text="Descuento" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
                             <Label x:Name="LblDescuentoVal" Grid.Row="0" Grid.Column="1" IsVisible="False" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
 
-                            <Label Grid.Row="1" Grid.Column="0" Text="Neto" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
+                            <Label x:Name="LblNetoTit" Grid.Row="1" Grid.Column="0" Text="Neto" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
                             <Label x:Name="LblNeto" Grid.Row="1" Grid.Column="1" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
 
                             <Label x:Name="LblIvaTit" Grid.Row="2" Grid.Column="0" Text="IVA (19%)" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
                             <Label x:Name="LblIvaVal" Grid.Row="2" Grid.Column="1" Text="$ 0" FontFamily="Consolas" FontSize="12" TextColor="#334155" />
 
-                            <Label Grid.Row="3" Grid.Column="0" Text="TOTAL" FontFamily="Consolas" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" Margin="0,2,0,0" />
+                            <Label x:Name="LblTotalTit" Grid.Row="3" Grid.Column="0" Text="TOTAL" FontFamily="Consolas" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" Margin="0,2,0,0" />
                             <Label x:Name="LblTotal" Grid.Row="3" Grid.Column="1" Text="$ 0" FontFamily="Consolas" FontSize="15" FontAttributes="Bold" TextColor="#0F172A" Margin="0,2,0,0" />
 
                             <Label x:Name="LblPagaConTit" Grid.Row="4" Grid.Column="0" IsVisible="False" Text="Paga con" FontFamily="Consolas" FontSize="12" TextColor="#334155" />

@@ -53,19 +53,18 @@ public partial class ReservarPedidoModal : ContentPage
         if (_cliente is null)
         {
             LblClientePedido.Text = "Consumidor Final";
+            TxtTelefono.Text = string.Empty;
+            TxtDireccionDespacho.Text = string.Empty;
             return;
         }
 
         LblClientePedido.Text = $"{_cliente.Nombre} ({_cliente.Rut})";
-        if (string.IsNullOrWhiteSpace(TxtTelefono.Text) && !string.IsNullOrWhiteSpace(_cliente.Telefono))
-            TxtTelefono.Text = _cliente.Telefono;
-
-        if (string.IsNullOrWhiteSpace(TxtDireccionDespacho.Text) && !string.IsNullOrWhiteSpace(_cliente.Direccion))
-        {
-            TxtDireccionDespacho.Text = string.IsNullOrWhiteSpace(_cliente.Comuna)
+        TxtTelefono.Text = _cliente.Telefono ?? string.Empty;
+        TxtDireccionDespacho.Text = string.IsNullOrWhiteSpace(_cliente.Direccion)
+            ? string.Empty
+            : (string.IsNullOrWhiteSpace(_cliente.Comuna)
                 ? _cliente.Direccion
-                : $"{_cliente.Direccion}, {_cliente.Comuna}";
-        }
+                : $"{_cliente.Direccion}, {_cliente.Comuna}");
     }
 
     private async void OnElegirClienteClicked(object? sender, EventArgs e)

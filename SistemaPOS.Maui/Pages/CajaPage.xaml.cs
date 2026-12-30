@@ -773,12 +773,13 @@ public partial class CajaPage : ContentPage
             return;
         }
 
+        bool esAbonoReserva = _ticketSeleccionado.Origen.DocReferenciaTipo == 900;
         int tipoDoc = ObtenerTipoDocumentoSeleccionado();
 
         bool requiereClientePorCredito = _medioPagoSeleccionado.Contains("Plazo", StringComparison.OrdinalIgnoreCase)
             || (esMultiple && (_pagoMultipleResultado?.Desglose.CreditoComercial ?? 0) > 0);
 
-        if (((tipoDoc == 33 || tipoDoc == 52) && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
+        if ((!esAbonoReserva && (tipoDoc == 33 || tipoDoc == 52) && (_ticketSeleccionado.Origen.ClienteID is null || string.IsNullOrWhiteSpace(_ticketSeleccionado.Origen.ClienteRut)))
             || (requiereClientePorCredito && _ticketSeleccionado.Origen.ClienteID is null))
         {
             var paginaCliente = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
@@ -948,10 +949,13 @@ public partial class CajaPage : ContentPage
         if (_ticketSeleccionado is null || _services is null)
             return;
 
+        bool esAbono = _ticketSeleccionado.Origen.DocReferenciaTipo == 900;
         var paginaActiva = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
         bool confirmar = await paginaActiva.DisplayAlertAsync(
-            "Anular Ticket",
-            $"¿Seguro que deseas anular el Ticket {_ticketSeleccionado.NroTicketTexto}?\nEl stock de los productos será devuelto al inventario.",
+            esAbono ? "Anular Ticket de Abono" : "Anular Ticket",
+            esAbono
+                ? $"¿Seguro que deseas anular el Ticket de Abono {_ticketSeleccionado.NroTicketTexto}?\nEl pedido seguirá activo y no se modificará el stock."
+                : $"¿Seguro que deseas anular el Ticket {_ticketSeleccionado.NroTicketTexto}?\nEl stock de los productos será devuelto al inventario.",
             "Sí, anular",
             "Cancelar");
 
@@ -966,7 +970,11 @@ public partial class CajaPage : ContentPage
 
             LimpiarSeleccionTicket();
             await CargarTicketsPendientesAsync();
-            await MostrarAlertaAsync("Ticket Anulado", "El ticket fue anulado y el stock fue devuelto al inventario.");
+            await MostrarAlertaAsync(
+                "Ticket Anulado",
+                esAbono
+                    ? "El ticket de abono fue anulado. El pedido no fue modificado ni se alteró el stock."
+                    : "El ticket fue anulado y el stock fue devuelto al inventario.");
         }
         catch (Exception ex)
         {

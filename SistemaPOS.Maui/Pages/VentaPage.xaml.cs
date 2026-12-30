@@ -22,6 +22,8 @@ public partial class VentaPage : ContentPage
     private readonly List<CarritoItem> _carrito = [];
     private int? _ventaEnEsperaId;
     private Cliente? _clienteSeleccionado;
+    private bool _procesandoTicket;
+    private bool _procesandoReserva;
 
     public VentaPage(Usuario? usuario = null)
     {
@@ -828,6 +830,9 @@ public partial class VentaPage : ContentPage
 
     private async void OnGenerarTicketClicked(object? sender, EventArgs e)
     {
+        if (_procesandoTicket)
+            return;
+
         if (_carrito.Count == 0)
         {
             await DisplayAlertAsync("Carro vacío", "Selecciona al menos un producto antes de generar el ticket.", "Aceptar");
@@ -855,7 +860,7 @@ public partial class VentaPage : ContentPage
             EsPesable = c.EsPesable
         }).ToList();
 
-        BtnGenerarTicket.IsEnabled = false;
+        _procesandoTicket = true;
         try
         {
             using var scope = _services.CreateScope();
@@ -884,7 +889,7 @@ public partial class VentaPage : ContentPage
         }
         finally
         {
-            BtnGenerarTicket.IsEnabled = true;
+            _procesandoTicket = false;
         }
     }
 
@@ -948,6 +953,9 @@ public partial class VentaPage : ContentPage
 
     private async void OnReservarPedidoClicked(object? sender, EventArgs e)
     {
+        if (_procesandoReserva)
+            return;
+
         if (_carrito.Count == 0)
         {
             await DisplayAlertAsync("Carro vacío", "Agrega productos al carrito para registrar una reserva o encargo.", "Aceptar");
@@ -982,7 +990,7 @@ public partial class VentaPage : ContentPage
             EsPesable = c.EsPesable
         }).ToList();
 
-        BtnReservarPedido.IsEnabled = false;
+        _procesandoReserva = true;
         try
         {
             using var scope = _services.CreateScope();
@@ -1001,6 +1009,10 @@ public partial class VentaPage : ContentPage
                 abono: res.Abono,
                 observacion: res.Observacion);
 
+            SistemaPOS.Core.Models.Venta? ventaAbono = null;
+            if (res.Abono > 0)
+                ventaAbono = await pedidoService.EnviarAbonoACajaAsync(pedido.PedidoID, res.Abono, usuarioOperador);
+
             _ventaEnEsperaId = null;
             _clienteSeleccionado = null;
             ActualizarBotonCliente();
@@ -1008,10 +1020,17 @@ public partial class VentaPage : ContentPage
             ActualizarCarritoUI();
             await CargarCatalogoAsync();
 
-            await DisplayAlertAsync(
-                "Pedido Registrado",
-                $"Pedido #{pedido.NroPedido:0000} creado para {pedido.ClienteNombre}.\nEntrega: {pedido.FechaEntrega:dd/MM/yyyy}\nSaldo pendiente: {MonedaHelper.Formatear(pedido.SaldoPendiente, conSigno: true)}",
-                "Aceptar");
+            if (ventaAbono is not null)
+            {
+                await AbrirModalAsync(new PreVentaModal(ventaAbono));
+            }
+            else
+            {
+                await DisplayAlertAsync(
+                    "Pedido Registrado",
+                    $"Pedido #{pedido.NroPedido:0000} creado para {pedido.ClienteNombre}.\nEntrega: {pedido.FechaEntrega:dd/MM/yyyy}\nSaldo pendiente: {MonedaHelper.Formatear(pedido.SaldoPendiente, conSigno: true)}",
+                    "Aceptar");
+            }
         }
         catch (Exception ex)
         {
@@ -1019,7 +1038,7 @@ public partial class VentaPage : ContentPage
         }
         finally
         {
-            BtnReservarPedido.IsEnabled = true;
+            _procesandoReserva = false;
         }
     }
 
