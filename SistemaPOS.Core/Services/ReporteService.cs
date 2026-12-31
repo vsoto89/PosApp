@@ -28,6 +28,25 @@ public sealed record AlertaStockReport(
     int Stock,
     bool EsPesable);
 
+public sealed record VentaCategoriaReport(
+    string Categoria,
+    int Unidades,
+    int TotalVentas,
+    int GananciaNetaEstimada);
+
+public sealed record AlertaVencimientoReport(
+    int ProductoID,
+    string Nombre,
+    DateTime FechaVencimiento,
+    int DiasRestantes,
+    int Stock);
+
+public sealed record DeudorCarteraReport(
+    string ClienteNombre,
+    int SaldoPendiente,
+    int SaldoVencido,
+    int CuentasAbiertas);
+
 public sealed record ComparativaMensualReport(
     string NombreMesActual,
     string NombreMesAnterior,
@@ -51,11 +70,25 @@ public sealed record ReporteGeneralResult(
     int ComprasMercaderia,
     int GastosInternos,
     int UtilidadOperacionalEstimada,
+    int IvaDebitoVentas,
+    int IvaCreditoCompras,
+    int IvaEstimadoAPagar,
+    int CantidadNotasCredito,
+    int TotalNotasCredito,
+    int SaldoTotalPorCobrar,
+    int SaldoVencidoPorCobrar,
+    int AbonosCxcPeriodo,
+    int PedidosActivosCount,
+    int SaldoComprometidoPedidos,
+    int AbonosPedidosPeriodo,
     ComparativaMensualReport ComparativaMensual,
     List<DesgloseMedioPagoReport> PorMedioPago,
     List<TopProductoReport> TopProductos,
     List<TopVendedorReport> TopVendedores,
-    List<AlertaStockReport> AlertasStock);
+    List<AlertaStockReport> AlertasStock,
+    List<VentaCategoriaReport> PorCategoria,
+    List<AlertaVencimientoReport> AlertasVencimiento,
+    List<DeudorCarteraReport> TopDeudores);
 
 public sealed class ReporteService
 {
@@ -90,10 +123,24 @@ public sealed class ReporteService
         int ventasPreviasBrutas = CalcularVentasTotales(ventasPrevias, soloNeto: false);
 
         var ventasComerciales = ventasPeriodo
-            .Where(v => v.TipoDocumento is 39 or 33 or 0)
+            .Where(v => v.DocReferenciaTipo != 900 && v.TipoDocumento is 39 or 33 or 0)
             .ToList();
         int cantidadVentas = ventasComerciales.Count;
         int ticketPromedio = cantidadVentas > 0 ? ventasBrutas / cantidadVentas : 0;
+
+        // IVA Débito (ventas + ND - NC) y Notas de Crédito del período
+        int ivaDebitoVentas = ventasPeriodo
+            .Where(v => v.DocReferenciaTipo != 900 && (v.TipoDocumento is 39 or 33 || (v.TipoDocumento == 56 && v.CodRef is 1 or 3)))
+            .Sum(v => v.Iva)
+            - ventasPeriodo
+            .Where(v => v.TipoDocumento == 61)
+            .Sum(v => v.Iva);
+
+        var notasCreditoPeriodo = ventasPeriodo
+            .Where(v => v.TipoDocumento == 61)
+            .ToList();
+        int cantidadNotasCredito = notasCreditoPeriodo.Count;
+        int totalNotasCredito = notasCreditoPeriodo.Sum(v => v.Total);
 
         // Costo y ganancia neta por detalle vendido en el período
         var ventaIds = ventasComerciales.Select(v => v.VentaID).ToList();
@@ -129,6 +176,9 @@ public sealed class ReporteService
         int comprasMercaderia = comprasPeriodo.Where(c => c.TipoCompra == "Mercaderia").Sum(c => c.Total);
         int gastosInternos = comprasPeriodo.Where(c => c.TipoCompra == "Gasto").Sum(c => c.Total);
         int gastosInternosNetos = comprasPeriodo.Where(c => c.TipoCompra == "Gasto").Sum(c => c.Neto);
+        int ivaCreditoCompras = comprasPeriodo.Where(c => c.TipoDocumento is 33 or 56).Sum(c => c.Iva)
+            - comprasPeriodo.Where(c => c.TipoDocumento == 61).Sum(c => c.Iva);
+        int ivaEstimadoAPagar = ivaDebitoVentas - ivaCreditoCompras;
         int utilidadOperacional = gananciaNetaProductos - gastosInternosNetos;
 
         // Comparativa Mes Actual vs Mes Anterior
@@ -169,10 +219,10 @@ public sealed class ReporteService
             comprasMesAct.Where(c => c.TipoCompra == "Gasto").Sum(c => c.Total),
             comprasMesAnt.Where(c => c.TipoCompra == "Gasto").Sum(c => c.Total));
 
-        // Desglose por medio de pago
+        // Desglose por medio de pago (normalizado)
         int totalMedios = Math.Max(1, ventasComerciales.Sum(v => v.Total));
         var porMedioPago = ventasComerciales
-            .GroupBy(v => string.IsNullOrWhiteSpace(v.MedioPago) ? "Efectivo" : v.MedioPago)
+            .GroupBy(v => NormalizarMedioPagoReporte(v.MedioPago))
             .Select(g => new DesgloseMedioPagoReport(
                 g.Key,
                 g.Count(),
@@ -216,13 +266,104 @@ public sealed class ReporteService
             .Take(5)
             .ToList();
 
-        // Alertas de stock bajo
+        // Alertas de stock bajo (respeta ControlarStock y StockMinimo por producto)
         var alertasStock = productos
-            .Where(p => (!p.EsPesable && p.Stock <= 5) || (p.EsPesable && p.Stock <= 1000))
+            .Where(p => p.ControlarStock && (
+                (!p.EsPesable && p.Stock <= (p.StockMinimo > 0 ? p.StockMinimo : 5)) ||
+                (p.EsPesable && p.Stock <= (p.StockMinimo > 0 ? p.StockMinimo : 1000))))
             .OrderBy(p => p.Stock)
             .Take(10)
             .Select(p => new AlertaStockReport(p.ProductoID, p.Nombre, p.Stock, p.EsPesable))
             .ToList();
+
+        // Ventas por categoría
+        var porCategoria = detalles
+            .GroupBy(d =>
+            {
+                if (mapaProd.TryGetValue(d.ProductoID, out var prod) && !string.IsNullOrWhiteSpace(prod.Categoria))
+                    return prod.Categoria.Trim();
+                return "General";
+            }, StringComparer.OrdinalIgnoreCase)
+            .Select(g =>
+            {
+                int bruto = g.Sum(x => x.SubTotal);
+                int neto = (int)Math.Round(bruto / 1.19m, MidpointRounding.AwayFromZero);
+                int costo = g.Sum(x => mapaProd.TryGetValue(x.ProductoID, out var p)
+                    ? (int)Math.Round(p.PrecioCosto * x.Cantidad, MidpointRounding.AwayFromZero)
+                    : 0);
+                return new VentaCategoriaReport(
+                    g.First().ProductoID > 0 && mapaProd.TryGetValue(g.First().ProductoID, out var pCat) && !string.IsNullOrWhiteSpace(pCat.Categoria)
+                        ? pCat.Categoria.Trim()
+                        : g.Key,
+                    g.Sum(x => x.Cantidad),
+                    bruto,
+                    neto - costo);
+            })
+            .OrderByDescending(x => x.TotalVentas)
+            .Take(10)
+            .ToList();
+
+        // Alertas de productos próximos a vencer (próximos 30 días o ya vencidos)
+        DateTime limiteVenc = DateTime.Today.AddDays(30);
+        var alertasVencimiento = productos
+            .Where(p => p.FechaVencimiento.HasValue && p.FechaVencimiento.Value.Date <= limiteVenc && (!p.ControlarStock || p.Stock > 0))
+            .OrderBy(p => p.FechaVencimiento!.Value)
+            .Take(12)
+            .Select(p => new AlertaVencimientoReport(
+                p.ProductoID,
+                p.Nombre,
+                p.FechaVencimiento!.Value,
+                (int)(p.FechaVencimiento.Value.Date - DateTime.Today).TotalDays,
+                p.Stock))
+            .ToList();
+
+        // Cuentas por cobrar y abonos del período
+        var cuentasAbiertas = await _db.CuentasPorCobrar
+            .AsNoTracking()
+            .Where(c => c.Estado == "Pendiente" || c.Estado == "Parcial")
+            .ToListAsync();
+
+        var clienteIdsCxc = cuentasAbiertas.Select(c => c.ClienteID).Distinct().ToList();
+        var clientesMap = clienteIdsCxc.Count > 0
+            ? await _db.Clientes
+                .AsNoTracking()
+                .Where(cl => clienteIdsCxc.Contains(cl.ClienteID))
+                .ToDictionaryAsync(cl => cl.ClienteID, cl => cl.Nombre)
+            : new Dictionary<int, string>();
+
+        int saldoTotalPorCobrar = cuentasAbiertas.Sum(c => c.SaldoPendiente);
+        int saldoVencidoPorCobrar = cuentasAbiertas
+            .Where(c => c.FechaVencimiento.HasValue && c.FechaVencimiento.Value.Date < DateTime.Today)
+            .Sum(c => c.SaldoPendiente);
+
+        int abonosCxcPeriodo = await _db.AbonosCuentasPorCobrar
+            .AsNoTracking()
+            .Where(a => a.Fecha >= inicio && a.Fecha < fin)
+            .SumAsync(a => (int?)a.Monto) ?? 0;
+
+        var topDeudores = cuentasAbiertas
+            .GroupBy(c => c.ClienteID)
+            .Select(g => new DeudorCarteraReport(
+                clientesMap.TryGetValue(g.Key, out var nom) ? nom : $"Cliente #{g.Key}",
+                g.Sum(x => x.SaldoPendiente),
+                g.Where(x => x.FechaVencimiento.HasValue && x.FechaVencimiento.Value.Date < DateTime.Today).Sum(x => x.SaldoPendiente),
+                g.Count()))
+            .OrderByDescending(d => d.SaldoVencido)
+            .ThenByDescending(d => d.SaldoPendiente)
+            .Take(8)
+            .ToList();
+
+        // Pedidos / Reservas activos y abonos recibidos en el período
+        var pedidosActivos = await _db.Pedidos
+            .AsNoTracking()
+            .Where(p => p.Estado == "Pendiente" || p.Estado == "EnPreparacion" || p.Estado == "Listo" || p.Estado == "EnCaja")
+            .ToListAsync();
+
+        int pedidosActivosCount = pedidosActivos.Count;
+        int saldoComprometidoPedidos = pedidosActivos.Sum(p => p.SaldoPendiente);
+        int abonosPedidosPeriodo = ventasPeriodo
+            .Where(v => v.DocReferenciaTipo == 900)
+            .Sum(v => v.Total);
 
         return new ReporteGeneralResult(
             cantidadVentas,
@@ -235,11 +376,49 @@ public sealed class ReporteService
             comprasMercaderia,
             gastosInternos,
             utilidadOperacional,
+            ivaDebitoVentas,
+            ivaCreditoCompras,
+            ivaEstimadoAPagar,
+            cantidadNotasCredito,
+            totalNotasCredito,
+            saldoTotalPorCobrar,
+            saldoVencidoPorCobrar,
+            abonosCxcPeriodo,
+            pedidosActivosCount,
+            saldoComprometidoPedidos,
+            abonosPedidosPeriodo,
             comparativa,
             porMedioPago,
             topProductos,
             topVendedores,
-            alertasStock);
+            alertasStock,
+            porCategoria,
+            alertasVencimiento,
+            topDeudores);
+    }
+
+    private static string NormalizarMedioPagoReporte(string? medio)
+    {
+        string m = (medio ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(m))
+            return "Efectivo";
+
+        if (m.Contains("EFECTIVO", StringComparison.OrdinalIgnoreCase))
+            return "Efectivo";
+        if (m.Contains("DÉBITO", StringComparison.OrdinalIgnoreCase) || m.Contains("DEBITO", StringComparison.OrdinalIgnoreCase))
+            return "Débito";
+        if (m.Contains("CRÉDITO COMERCIAL", StringComparison.OrdinalIgnoreCase) ||
+            m.Contains("CREDITO COMERCIAL", StringComparison.OrdinalIgnoreCase) ||
+            m.Contains("PLAZO", StringComparison.OrdinalIgnoreCase))
+            return "A Plazo";
+        if (m.Contains("CRÉDITO", StringComparison.OrdinalIgnoreCase) || m.Contains("CREDITO", StringComparison.OrdinalIgnoreCase))
+            return "Crédito";
+        if (m.Contains("TRANSFERENCIA", StringComparison.OrdinalIgnoreCase))
+            return "Transferencia";
+        if (m.Contains("MÚLTIPLE", StringComparison.OrdinalIgnoreCase) || m.Contains("MULTIPLE", StringComparison.OrdinalIgnoreCase))
+            return "Múltiple";
+
+        return m;
     }
 
     private static int CalcularVentasTotales(List<Models.Venta> ventas, bool soloNeto)

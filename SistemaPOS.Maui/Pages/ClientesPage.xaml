@@ -403,6 +403,14 @@
                             </VerticalStackLayout>
                         </Border>
 
+                        <VerticalStackLayout Spacing="3">
+                            <Label Text="LISTA DE PRECIO ASIGNADA (BENEFICIO)" FontSize="11" FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <Picker x:Name="PkrListaPrecio"
+                                    IsEnabled="False"
+                                    FontSize="13" />
+                        </VerticalStackLayout>
+
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
                             <Button x:Name="BtnEditarGuardar"
                                     Grid.Column="0"

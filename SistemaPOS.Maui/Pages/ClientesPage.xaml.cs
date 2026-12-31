@@ -68,6 +68,17 @@ public partial class ClientesPage : ContentPage
             using var scope = _services.CreateScope();
             var clienteService = scope.ServiceProvider.GetRequiredService<ClienteService>();
 
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            var cfg = await cfgService.ObtenerConfiguracionAsync();
+            var nombresListas = ListaPrecioHelper.ObtenerNombresListas(cfg);
+            int cantListas = Math.Clamp(cfg.CantidadListasPrecios, 1, ListaPrecioHelper.MaxListas);
+            var opcionesListas = Enumerable.Range(1, cantListas)
+                .Select(n => $"Lista {n} · {nombresListas[n - 1]}")
+                .ToList();
+            int selListaIdx = PkrListaPrecio.SelectedIndex;
+            PkrListaPrecio.ItemsSource = opcionesListas;
+            PkrListaPrecio.SelectedIndex = selListaIdx >= 0 && selListaIdx < opcionesListas.Count ? selListaIdx : 0;
+
             var todos = await clienteService.ObtenerClientesAsync(soloActivos: null);
             LblKpiTotal.Text = todos.Count.ToString();
             LblKpiActivos.Text = todos.Count(c => c.Activo).ToString();
@@ -167,6 +178,11 @@ public partial class ClientesPage : ContentPage
             : string.Empty;
         _formateandoCredito = false;
         TxtDiasPlazo.Text = (cliente.DiasPlazo > 0 ? cliente.DiasPlazo : 30).ToString();
+        if (PkrListaPrecio.ItemsSource is IList<string> listas && listas.Count > 0)
+        {
+            int idxLista = Math.Clamp(cliente.ListaPrecioAsignada - 1, 0, listas.Count - 1);
+            PkrListaPrecio.SelectedIndex = idxLista;
+        }
     }
 
     private void ConfigurarModoFormulario(bool activar, bool esCreacion)
@@ -186,6 +202,7 @@ public partial class ClientesPage : ContentPage
         TxtEmail.IsEnabled = activar;
         SwTieneCredito.IsEnabled = activar;
         TxtLimiteCredito.IsEnabled = activar && SwTieneCredito.IsToggled;
+        PkrListaPrecio.IsEnabled = activar;
         ActualizarEstadoControlesPlazo();
 
         if (_modoCreacion)
@@ -266,6 +283,8 @@ public partial class ClientesPage : ContentPage
         SwTieneCredito.IsToggled = false;
         TxtLimiteCredito.Text = string.Empty;
         TxtDiasPlazo.Text = "30";
+        if (PkrListaPrecio.ItemsSource is IList<string> listas && listas.Count > 0)
+            PkrListaPrecio.SelectedIndex = 0;
     }
 
     private void ActualizarEstadoControlesPlazo()
@@ -450,6 +469,7 @@ public partial class ClientesPage : ContentPage
                 TieneCredito = SwTieneCredito.IsToggled,
                 LimiteCredito = MonedaHelper.LimpiarEntero(TxtLimiteCredito.Text),
                 DiasPlazo = int.TryParse(TxtDiasPlazo.Text, out int dias) && dias > 0 ? dias : 30,
+                ListaPrecioAsignada = PkrListaPrecio.SelectedIndex >= 0 ? PkrListaPrecio.SelectedIndex + 1 : 1,
                 Activo = _modoCreacion || (_clienteEditando?.Activo ?? true)
             };
 

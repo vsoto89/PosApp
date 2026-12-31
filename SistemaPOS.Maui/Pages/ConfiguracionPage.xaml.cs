@@ -24,7 +24,8 @@ public sealed class CatalogoArrastreVm
 
 public partial class ConfiguracionPage : ContentPage
 {
-    private enum TabConfig { OrdenPos, Empresa, Parametros }
+    private enum TabConfig { OrdenPos, Empresa, Parametros, Despacho }
+    private List<TarifaDespachoComuna> _tarifasDespacho = [];
 
     private readonly Usuario? _usuarioActual;
     private ConfiguracionPos _configActual = new();
@@ -36,10 +37,13 @@ public partial class ConfiguracionPage : ContentPage
     private List<string> _ordenCustomCategorias = [];
     private List<string> _ordenCustomFamilias = [];
     private string _modoOrdenActual = "Personalizado";
-    private readonly Dictionary<int, (string Categoria, string Familia)> _asignacionesPendientes = [];
+    private readonly Dictionary<int, (string Categoria, string Familia, string? CategoriasExtraJson, string? FamiliasPorCategoriaJson)> _asignacionesPendientes = [];
 
     private string _categoriaActiva = string.Empty;
     private string _familiaActiva = string.Empty;
+    private Dictionary<string, string> _coloresCategorias = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, List<int>> _ordenPorCategoria = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, HashSet<string>> _familiasManualesPorCat = new(StringComparer.OrdinalIgnoreCase);
     private bool _verSinAsignar = true;
     private TabConfig _tabActual = TabConfig.OrdenPos;
 
@@ -80,14 +84,60 @@ public partial class ConfiguracionPage : ContentPage
             _ordenCustomProductosIds = productosCustom.Select(p => p.ProductoID).ToList();
 
             var cats = productosCustom
-                .Select(p => p.Categoria?.Trim() ?? string.Empty)
+                .SelectMany(p => p.ObtenerCategoriasTodas())
                 .Where(c => !string.IsNullOrWhiteSpace(c)
                          && !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase)
                          && !string.Equals(c, "Sin asignar", StringComparison.OrdinalIgnoreCase))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(c => c)
                 .ToList();
+            if (!string.IsNullOrWhiteSpace(_configActual.OrdenCategoriasJson))
+            {
+                try
+                {
+                    var guardadas = System.Text.Json.JsonSerializer.Deserialize<List<string>>(_configActual.OrdenCategoriasJson);
+                    if (guardadas is not null)
+                    {
+                        foreach (var g in guardadas.Where(x => !string.IsNullOrWhiteSpace(x)))
+                        {
+                            if (!cats.Contains(g.Trim(), StringComparer.OrdinalIgnoreCase))
+                                cats.Add(g.Trim());
+                        }
+                    }
+                }
+                catch { }
+            }
             _ordenCustomCategorias = ConfiguracionService.AplicarOrdenStrings(cats, _configActual.OrdenCategoriasJson);
+
+            _coloresCategorias = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(_configActual.ColoresCategoriasJson))
+            {
+                try
+                {
+                    var dict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(_configActual.ColoresCategoriasJson);
+                    if (dict is not null)
+                    {
+                        foreach (var kv in dict)
+                            _coloresCategorias[kv.Key] = kv.Value;
+                    }
+                }
+                catch { }
+            }
+
+            _ordenPorCategoria = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(_configActual.OrdenProductosPorCategoriaJson))
+            {
+                try
+                {
+                    var dictOrd = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, List<int>>>(_configActual.OrdenProductosPorCategoriaJson);
+                    if (dictOrd is not null)
+                    {
+                        foreach (var kv in dictOrd)
+                            _ordenPorCategoria[kv.Key] = kv.Value;
+                    }
+                }
+                catch { }
+            }
 
             var fams = productosCustom
                 .Select(p => p.Familia?.Trim() ?? string.Empty)
@@ -98,13 +148,29 @@ public partial class ConfiguracionPage : ContentPage
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .OrderBy(f => f)
                 .ToList();
+            if (!string.IsNullOrWhiteSpace(_configActual.OrdenFamiliasJson))
+            {
+                try
+                {
+                    var famsGuardadas = System.Text.Json.JsonSerializer.Deserialize<List<string>>(_configActual.OrdenFamiliasJson);
+                    if (famsGuardadas is not null)
+                    {
+                        foreach (var fg in famsGuardadas.Where(x => !string.IsNullOrWhiteSpace(x)))
+                        {
+                            if (!fams.Contains(fg.Trim(), StringComparer.OrdinalIgnoreCase))
+                                fams.Add(fg.Trim());
+                        }
+                    }
+                }
+                catch { }
+            }
             _ordenCustomFamilias = ConfiguracionService.AplicarOrdenStrings(fams, _configActual.OrdenFamiliasJson);
 
             _todosProductos = [.. productosCustom];
             _ordenCategorias = [.. _ordenCustomCategorias];
             _ordenFamilias = [.. _ordenCustomFamilias];
 
-            _modoOrdenActual = ConfiguracionService.NormalizarModoOrden(_configActual.ModoOrdenPos);
+            _modoOrdenActual = "Personalizado";
             AplicarModoOrdenEnVista(_modoOrdenActual);
 
             if (string.IsNullOrWhiteSpace(_categoriaActiva) || !_ordenCategorias.Contains(_categoriaActiva, StringComparer.OrdinalIgnoreCase))
@@ -114,7 +180,6 @@ public partial class ConfiguracionPage : ContentPage
             _asignacionesPendientes.Clear();
 
             CargarCamposEmpresaYParametros();
-            ActualizarEstilosModoOrden();
             RenderizarTodoDisenadorPos();
         }
         catch (Exception ex)
@@ -132,31 +197,160 @@ public partial class ConfiguracionPage : ContentPage
         RenderizarCatalogoDerecho();
     }
 
+    private static readonly string[] PaletaColoresCategoria =
+    [
+        "#7C3AED", // Morado
+        "#2563EB", // Azul
+        "#0EA5E9", // Celeste
+        "#14B8A6", // Turquesa
+        "#16A34A", // Verde
+        "#EAB308", // Amarillo / Dorado
+        "#F97316", // Naranja
+        "#EF4444", // Rojo
+        "#EC4899", // Fucsia
+        "#78350F", // Café
+        "#334155"  // Pizarra
+    ];
+
+    private void RenderizarSelectorColoresCategoria()
+    {
+        ContenedorColoresCategoria.Children.Clear();
+        bool hayCat = !string.IsNullOrWhiteSpace(_categoriaActiva);
+        BarraColorCategoria.IsVisible = hayCat;
+        if (!hayCat)
+            return;
+
+        LblColorCategoriaTitulo.Text = $"Color '{_categoriaActiva}':";
+        string? colorActual = _coloresCategorias.TryGetValue(_categoriaActiva, out var cHex) ? cHex : null;
+
+        foreach (string hex in PaletaColoresCategoria)
+        {
+            bool seleccionado = string.Equals(colorActual, hex, StringComparison.OrdinalIgnoreCase);
+            var btnColor = new Button
+            {
+                WidthRequest = 22,
+                HeightRequest = 22,
+                CornerRadius = 11,
+                Padding = 0,
+                BackgroundColor = Color.FromArgb(hex),
+                BorderColor = seleccionado ? Colors.White : Colors.Transparent,
+                BorderWidth = seleccionado ? 2.5 : 0
+            };
+            string hexCap = hex;
+            btnColor.Clicked += (_, _) =>
+            {
+                _coloresCategorias[_categoriaActiva] = hexCap;
+                RenderizarCategoriasPos();
+            };
+            ContenedorColoresCategoria.Children.Add(btnColor);
+        }
+
+        var btnHex = new Button
+        {
+            Text = "#Hex",
+            HeightRequest = 22,
+            Padding = new Thickness(7, 0),
+            CornerRadius = 6,
+            FontSize = 10,
+            FontAttributes = FontAttributes.Bold,
+            BackgroundColor = Color.FromArgb("#DBEAFE"),
+            TextColor = Color.FromArgb("#1D4ED8")
+        };
+        btnHex.Clicked += async (_, _) =>
+        {
+            var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+            string? entrada = await pagina.DisplayPromptAsync(
+                "Color Personalizado",
+                $"Ingresa un código hexadecimal para '{_categoriaActiva}' (ej: #FF5733):",
+                accept: "Aplicar",
+                cancel: "Cancelar",
+                initialValue: colorActual ?? "#7C3AED",
+                maxLength: 7);
+
+            if (string.IsNullOrWhiteSpace(entrada))
+                return;
+
+            string limpio = entrada.Trim();
+            if (!limpio.StartsWith('#'))
+                limpio = "#" + limpio;
+
+            try
+            {
+                _ = Color.FromArgb(limpio);
+                _coloresCategorias[_categoriaActiva] = limpio;
+                RenderizarCategoriasPos();
+            }
+            catch
+            {
+                await pagina.DisplayAlertAsync("Color inválido", "Usa formato hexadecimal válido, por ejemplo #FF5733.", "Aceptar");
+            }
+        };
+        ContenedorColoresCategoria.Children.Add(btnHex);
+
+        var btnReset = new Button
+        {
+            Text = "Auto",
+            HeightRequest = 22,
+            Padding = new Thickness(7, 0),
+            CornerRadius = 6,
+            FontSize = 10,
+            BackgroundColor = Color.FromArgb("#E2E8F0"),
+            TextColor = Color.FromArgb("#334155")
+        };
+        btnReset.Clicked += (_, _) =>
+        {
+            _coloresCategorias.Remove(_categoriaActiva);
+            RenderizarCategoriasPos();
+        };
+        ContenedorColoresCategoria.Children.Add(btnReset);
+    }
+
+    private static void AgregarAnimacionPildora(Border border)
+    {
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerEntered += async (_, _) =>
+        {
+            border.Opacity = 0.88;
+            await border.ScaleToAsync(1.04, 70, Easing.CubicOut);
+        };
+        pointer.PointerExited += async (_, _) =>
+        {
+            border.Opacity = 1.0;
+            await border.ScaleToAsync(1.0, 70, Easing.CubicOut);
+        };
+        border.GestureRecognizers.Add(pointer);
+    }
+
     private void RenderizarCategoriasPos()
     {
         FlexCategoriasPos.Children.Clear();
+        RenderizarSelectorColoresCategoria();
 
         foreach (string cat in _ordenCategorias)
         {
             bool activa = string.Equals(cat, _categoriaActiva, StringComparison.OrdinalIgnoreCase);
+            string colorHex = _coloresCategorias.TryGetValue(cat, out var customHex) && !string.IsNullOrWhiteSpace(customHex)
+                ? customHex
+                : "#7C3AED";
+            var colorCat = Color.FromArgb(colorHex);
 
             var border = new Border
             {
                 Padding = new Thickness(12, 6),
                 Margin = new Thickness(0, 0, 8, 6),
                 StrokeShape = new RoundRectangle { CornerRadius = 16 },
-                StrokeThickness = 1,
-                BackgroundColor = activa ? Color.FromArgb("#7C3AED") : Colors.Transparent
+                StrokeThickness = 1.5,
+                BackgroundColor = activa ? colorCat : Colors.Transparent
             };
 
             if (!activa)
             {
-                border.SetAppThemeColor(Border.BackgroundColorProperty, Color.FromArgb("#F1F5F9"), Color.FromArgb("#1E293B"));
-                border.SetAppThemeColor(Border.StrokeProperty, Color.FromArgb("#CBD5E1"), Color.FromArgb("#334155"));
+                border.BackgroundColor = colorCat.WithAlpha(0.12f);
+                border.Stroke = colorCat.WithAlpha(0.55f);
             }
             else
             {
-                border.Stroke = Color.FromArgb("#7C3AED");
+                border.Stroke = colorCat;
             }
 
             var lbl = new Label
@@ -165,21 +359,22 @@ public partial class ConfiguracionPage : ContentPage
                 FontSize = 12,
                 FontAttributes = FontAttributes.Bold,
                 InputTransparent = true,
-                TextColor = activa ? Colors.White : Color.FromArgb("#334155")
+                TextColor = activa ? Colors.White : colorCat
             };
-            if (!activa)
-                lbl.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#334155"), Color.FromArgb("#E2E8F0"));
 
             border.Content = lbl;
 
             var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) =>
+            tap.Tapped += async (_, _) =>
             {
+                await border.ScaleToAsync(0.93, 55, Easing.CubicOut);
+                await border.ScaleToAsync(1.0, 70, Easing.CubicOut);
                 _categoriaActiva = cat;
                 _familiaActiva = string.Empty;
                 RenderizarTodoDisenadorPos();
             };
             border.GestureRecognizers.Add(tap);
+            AgregarAnimacionPildora(border);
 
             var drag = new DragGestureRecognizer { CanDrag = true };
             drag.DragStarting += (_, _) =>
@@ -228,8 +423,8 @@ public partial class ConfiguracionPage : ContentPage
         }
 
         var familiasDeCat = _todosProductos
-            .Where(p => string.Equals(p.Categoria?.Trim(), _categoriaActiva, StringComparison.OrdinalIgnoreCase))
-            .Select(p => p.Familia?.Trim() ?? string.Empty)
+            .Where(p => p.PerteneceACategoria(_categoriaActiva))
+            .Select(p => p.ObtenerFamiliaEnCategoria(_categoriaActiva)?.Trim() ?? string.Empty)
             .Where(f => !string.IsNullOrWhiteSpace(f)
                      && !string.Equals(f, "Todas", StringComparison.OrdinalIgnoreCase)
                      && !string.Equals(f, "Sin asignar", StringComparison.OrdinalIgnoreCase))
@@ -244,6 +439,18 @@ public partial class ConfiguracionPage : ContentPage
             if (!ordenadas.Contains(f, StringComparer.OrdinalIgnoreCase))
                 ordenadas.Add(f);
         }
+        if (_familiasManualesPorCat.TryGetValue(_categoriaActiva, out var famsMan))
+        {
+            foreach (var fm in famsMan)
+            {
+                if (!ordenadas.Contains(fm, StringComparer.OrdinalIgnoreCase))
+                    ordenadas.Add(fm);
+            }
+        }
+
+        bool haySeleccion = !string.IsNullOrWhiteSpace(_categoriaActiva) || !string.IsNullOrWhiteSpace(_familiaActiva);
+        BtnEditarCatFamPos.IsEnabled = haySeleccion;
+        BtnEliminarCatFamPos.IsEnabled = haySeleccion;
 
         FlexFamiliasPos.IsVisible = ordenadas.Count > 0;
 
@@ -284,14 +491,17 @@ public partial class ConfiguracionPage : ContentPage
             border.Content = lbl;
 
             var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) =>
+            tap.Tapped += async (_, _) =>
             {
+                await border.ScaleToAsync(0.93, 55, Easing.CubicOut);
+                await border.ScaleToAsync(1.0, 70, Easing.CubicOut);
                 _familiaActiva = string.Equals(_familiaActiva, fam, StringComparison.OrdinalIgnoreCase)
                     ? string.Empty
                     : fam;
                 RenderizarTodoDisenadorPos();
             };
             border.GestureRecognizers.Add(tap);
+            AgregarAnimacionPildora(border);
 
             var drag = new DragGestureRecognizer { CanDrag = true };
             drag.DragStarting += (_, _) =>
@@ -331,21 +541,31 @@ public partial class ConfiguracionPage : ContentPage
 
     private List<Producto> ObtenerProductosVisiblesEnTablero()
     {
-        return _todosProductos.Where(p =>
+        var filtrados = _todosProductos.Where(p =>
         {
             if (string.Equals(p.Categoria, "Sin asignar", StringComparison.OrdinalIgnoreCase))
                 return false;
 
             if (!string.IsNullOrWhiteSpace(_categoriaActiva) &&
-                !string.Equals(p.Categoria?.Trim(), _categoriaActiva, StringComparison.OrdinalIgnoreCase))
+                !p.PerteneceACategoria(_categoriaActiva))
                 return false;
 
             if (!string.IsNullOrWhiteSpace(_familiaActiva) &&
-                !string.Equals(p.Familia?.Trim(), _familiaActiva, StringComparison.OrdinalIgnoreCase))
+                !string.Equals(p.ObtenerFamiliaEnCategoria(_categoriaActiva)?.Trim(), _familiaActiva, StringComparison.OrdinalIgnoreCase))
                 return false;
 
             return true;
         }).ToList();
+
+        if (_modoOrdenActual == "Personalizado" &&
+            !string.IsNullOrWhiteSpace(_categoriaActiva) &&
+            _ordenPorCategoria.TryGetValue(_categoriaActiva, out var idsCat) &&
+            idsCat.Count > 0)
+        {
+            return ConfiguracionService.AplicarOrdenProductos(filtrados, System.Text.Json.JsonSerializer.Serialize(idsCat));
+        }
+
+        return filtrados;
     }
 
     private void RenderizarTarjetasProductosPos()
@@ -540,21 +760,48 @@ public partial class ConfiguracionPage : ContentPage
 
     private void MoverOAsignarProductoSobre(Producto origen, Producto destino)
     {
-        if (!string.Equals(origen.Categoria?.Trim(), destino.Categoria?.Trim(), StringComparison.OrdinalIgnoreCase) ||
-            (!string.IsNullOrWhiteSpace(_familiaActiva) && !string.Equals(origen.Familia?.Trim(), _familiaActiva, StringComparison.OrdinalIgnoreCase)))
+        if (!string.IsNullOrWhiteSpace(_categoriaActiva) && !origen.PerteneceACategoria(_categoriaActiva))
         {
-            origen.Categoria = destino.Categoria;
-            origen.Familia = string.IsNullOrWhiteSpace(_familiaActiva) ? destino.Familia : _familiaActiva;
-            _asignacionesPendientes[origen.ProductoID] = (origen.Categoria, origen.Familia);
+            string? famDestino = string.IsNullOrWhiteSpace(_familiaActiva)
+                ? destino.ObtenerFamiliaEnCategoria(_categoriaActiva)
+                : _familiaActiva;
+            origen.AgregarACategoria(_categoriaActiva, famDestino);
+            _asignacionesPendientes[origen.ProductoID] = (origen.Categoria, origen.Familia, origen.CategoriasExtraJson, origen.FamiliasPorCategoriaJson);
+        }
+        else if (!string.IsNullOrWhiteSpace(_categoriaActiva) &&
+                 !string.IsNullOrWhiteSpace(_familiaActiva) &&
+                 !string.Equals(origen.ObtenerFamiliaEnCategoria(_categoriaActiva)?.Trim(), _familiaActiva, StringComparison.OrdinalIgnoreCase))
+        {
+            origen.AsignarFamiliaEnCategoria(_categoriaActiva, _familiaActiva);
+            _asignacionesPendientes[origen.ProductoID] = (origen.Categoria, origen.Familia, origen.CategoriasExtraJson, origen.FamiliasPorCategoriaJson);
         }
 
-        int idxO = _todosProductos.IndexOf(origen);
-        int idxD = _todosProductos.IndexOf(destino);
-        if (idxO >= 0 && idxD >= 0)
+        if (!string.IsNullOrWhiteSpace(_categoriaActiva))
         {
-            _todosProductos.RemoveAt(idxO);
-            _todosProductos.Insert(idxD, origen);
-            SincronizarOrdenPersonalizadoDesdeVista();
+            var listaActual = ObtenerProductosVisiblesEnTablero().Select(p => p.ProductoID).ToList();
+            if (!listaActual.Contains(origen.ProductoID))
+                listaActual.Add(origen.ProductoID);
+
+            int idxO = listaActual.IndexOf(origen.ProductoID);
+            int idxD = listaActual.IndexOf(destino.ProductoID);
+            if (idxO >= 0 && idxD >= 0)
+            {
+                listaActual.RemoveAt(idxO);
+                listaActual.Insert(idxD, origen.ProductoID);
+                _ordenPorCategoria[_categoriaActiva] = listaActual;
+                _modoOrdenActual = "Personalizado";
+            }
+        }
+        else
+        {
+            int idxO = _todosProductos.IndexOf(origen);
+            int idxD = _todosProductos.IndexOf(destino);
+            if (idxO >= 0 && idxD >= 0)
+            {
+                _todosProductos.RemoveAt(idxO);
+                _todosProductos.Insert(idxD, origen);
+                SincronizarOrdenPersonalizadoDesdeVista();
+            }
         }
 
         RenderizarTodoDisenadorPos();
@@ -562,22 +809,338 @@ public partial class ConfiguracionPage : ContentPage
 
     private void AsignarProductoACategoria(Producto prod, string categoria, string familia)
     {
-        prod.Categoria = categoria;
-        if (!string.IsNullOrWhiteSpace(familia))
-            prod.Familia = familia;
-        else if (string.IsNullOrWhiteSpace(prod.Familia) || string.Equals(prod.Familia, "Sin asignar", StringComparison.OrdinalIgnoreCase))
-            prod.Familia = "General";
-
-        _asignacionesPendientes[prod.ProductoID] = (prod.Categoria, prod.Familia);
+        prod.AgregarACategoria(categoria, string.IsNullOrWhiteSpace(familia) ? null : familia);
+        _asignacionesPendientes[prod.ProductoID] = (prod.Categoria, prod.Familia, prod.CategoriasExtraJson, prod.FamiliasPorCategoriaJson);
         RenderizarTodoDisenadorPos();
     }
 
     private void QuitarProductoDeCategoria(Producto prod)
     {
-        prod.Categoria = "Sin asignar";
-        prod.Familia = "Sin asignar";
-        _asignacionesPendientes[prod.ProductoID] = ("Sin asignar", "Sin asignar");
+        if (!string.IsNullOrWhiteSpace(_categoriaActiva))
+        {
+            prod.QuitarDeCategoria(_categoriaActiva);
+        }
+        else
+        {
+            prod.Categoria = "Sin asignar";
+            prod.CategoriasExtraJson = "[]";
+            prod.Familia = "Sin asignar";
+            prod.FamiliasPorCategoriaJson = "{}";
+        }
+
+        _asignacionesPendientes[prod.ProductoID] = (prod.Categoria, prod.Familia, prod.CategoriasExtraJson, prod.FamiliasPorCategoriaJson);
         RenderizarTodoDisenadorPos();
+    }
+
+    private async void OnAgregarCategoriaPosClicked(object? sender, EventArgs e)
+    {
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        string? nombre = await pagina.DisplayPromptAsync(
+            "Nueva Categoría",
+            "Ingresa el nombre de la categoría para el Punto de Venta:",
+            accept: "Crear",
+            cancel: "Cancelar",
+            placeholder: "Ej: Promociones");
+
+        if (string.IsNullOrWhiteSpace(nombre))
+            return;
+
+        string limpia = nombre.Trim();
+        if (!_ordenCustomCategorias.Contains(limpia, StringComparer.OrdinalIgnoreCase))
+            _ordenCustomCategorias.Add(limpia);
+        if (!_ordenCategorias.Contains(limpia, StringComparer.OrdinalIgnoreCase))
+            _ordenCategorias.Add(limpia);
+
+        _categoriaActiva = limpia;
+        _familiaActiva = string.Empty;
+        RenderizarTodoDisenadorPos();
+    }
+
+    private async void OnAgregarFamiliaPosClicked(object? sender, EventArgs e)
+    {
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        if (string.IsNullOrWhiteSpace(_categoriaActiva))
+        {
+            await pagina.DisplayAlertAsync("Nueva Familia", "Selecciona primero una categoría para agregar la familia.", "Aceptar");
+            return;
+        }
+
+        string? nombre = await pagina.DisplayPromptAsync(
+            "Nueva Familia",
+            $"Ingresa el nombre de la familia para '{_categoriaActiva}':",
+            accept: "Crear",
+            cancel: "Cancelar",
+            placeholder: "Ej: Cervezas");
+
+        if (string.IsNullOrWhiteSpace(nombre))
+            return;
+
+        string limpia = nombre.Trim();
+        if (!_familiasManualesPorCat.TryGetValue(_categoriaActiva, out var set))
+        {
+            set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            _familiasManualesPorCat[_categoriaActiva] = set;
+        }
+        set.Add(limpia);
+
+        if (!_ordenCustomFamilias.Contains(limpia, StringComparer.OrdinalIgnoreCase))
+            _ordenCustomFamilias.Add(limpia);
+        if (!_ordenFamilias.Contains(limpia, StringComparer.OrdinalIgnoreCase))
+            _ordenFamilias.Add(limpia);
+
+        _familiaActiva = limpia;
+        RenderizarTodoDisenadorPos();
+    }
+
+    private void OnEditarCatFamPosClicked(object? sender, EventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(_familiaActiva))
+            OnEditarFamiliaPosClicked(sender, e);
+        else
+            OnEditarCategoriaPosClicked(sender, e);
+    }
+
+    private void OnEliminarCatFamPosClicked(object? sender, EventArgs e)
+    {
+        if (!string.IsNullOrWhiteSpace(_familiaActiva))
+            OnEliminarFamiliaPosClicked(sender, e);
+        else
+            OnEliminarCategoriaPosClicked(sender, e);
+    }
+
+    private async void OnEditarCategoriaPosClicked(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_categoriaActiva))
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        string? nuevoNombre = await pagina.DisplayPromptAsync(
+            "Editar Categoría",
+            $"Nuevo nombre para '{_categoriaActiva}':",
+            accept: "Guardar",
+            cancel: "Cancelar",
+            initialValue: _categoriaActiva);
+
+        if (string.IsNullOrWhiteSpace(nuevoNombre))
+            return;
+
+        string ant = _categoriaActiva;
+        string nue = nuevoNombre.Trim();
+        if (string.Equals(ant, nue, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is not null)
+            {
+                using var scope = scopeFactory.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                await cfgService.RenombrarCategoriaAsync(ant, nue);
+            }
+
+            foreach (var p in _todosProductos.Where(x => x.PerteneceACategoria(ant)))
+            {
+                if (string.Equals(p.Categoria?.Trim(), ant, StringComparison.OrdinalIgnoreCase))
+                    p.Categoria = nue;
+                else
+                {
+                    var ex = p.ObtenerCategoriasTodas().Skip(1)
+                        .Select(c => string.Equals(c, ant, StringComparison.OrdinalIgnoreCase) ? nue : c)
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .ToList();
+                    p.CategoriasExtraJson = System.Text.Json.JsonSerializer.Serialize(ex);
+                }
+            }
+
+            void ReemplazarEnLista(List<string> lista)
+            {
+                int idx = lista.FindIndex(c => string.Equals(c, ant, StringComparison.OrdinalIgnoreCase));
+                if (idx >= 0) lista[idx] = nue;
+            }
+            ReemplazarEnLista(_ordenCustomCategorias);
+            ReemplazarEnLista(_ordenCategorias);
+
+            if (_coloresCategorias.TryGetValue(ant, out var col))
+            {
+                _coloresCategorias.Remove(ant);
+                _coloresCategorias[nue] = col;
+            }
+            if (_ordenPorCategoria.TryGetValue(ant, out var ordIds))
+            {
+                _ordenPorCategoria.Remove(ant);
+                _ordenPorCategoria[nue] = ordIds;
+            }
+            if (_familiasManualesPorCat.TryGetValue(ant, out var famsMan))
+            {
+                _familiasManualesPorCat.Remove(ant);
+                _familiasManualesPorCat[nue] = famsMan;
+            }
+
+            _categoriaActiva = nue;
+            RenderizarTodoDisenadorPos();
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Categoría", $"No se pudo renombrar: {ex.Message}", "Aceptar");
+        }
+    }
+
+    private async void OnEliminarCategoriaPosClicked(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_categoriaActiva))
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        bool confirmar = await pagina.DisplayAlertAsync(
+            "Eliminar Categoría",
+            $"¿Seguro que deseas eliminar la categoría '{_categoriaActiva}'?\nLos productos que solo estaban aquí pasarán a 'Sin asignar'.",
+            "Sí, eliminar",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        string cat = _categoriaActiva;
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is not null)
+            {
+                using var scope = scopeFactory.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                await cfgService.EliminarCategoriaAsync(cat);
+            }
+
+            foreach (var p in _todosProductos.Where(x => x.PerteneceACategoria(cat)))
+                p.QuitarDeCategoria(cat);
+
+            _ordenCustomCategorias.RemoveAll(c => string.Equals(c, cat, StringComparison.OrdinalIgnoreCase));
+            _ordenCategorias.RemoveAll(c => string.Equals(c, cat, StringComparison.OrdinalIgnoreCase));
+            _coloresCategorias.Remove(cat);
+            _ordenPorCategoria.Remove(cat);
+            _familiasManualesPorCat.Remove(cat);
+
+            _categoriaActiva = _ordenCategorias.FirstOrDefault() ?? string.Empty;
+            _familiaActiva = string.Empty;
+            RenderizarTodoDisenadorPos();
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Categoría", $"No se pudo eliminar: {ex.Message}", "Aceptar");
+        }
+    }
+
+    private async void OnEditarFamiliaPosClicked(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_categoriaActiva) || string.IsNullOrWhiteSpace(_familiaActiva))
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        string? nuevoNombre = await pagina.DisplayPromptAsync(
+            "Editar Familia",
+            $"Nuevo nombre para '{_familiaActiva}' en '{_categoriaActiva}':",
+            accept: "Guardar",
+            cancel: "Cancelar",
+            initialValue: _familiaActiva);
+
+        if (string.IsNullOrWhiteSpace(nuevoNombre))
+            return;
+
+        string ant = _familiaActiva;
+        string nue = nuevoNombre.Trim();
+        if (string.Equals(ant, nue, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is not null)
+            {
+                using var scope = scopeFactory.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                await cfgService.RenombrarFamiliaEnCategoriaAsync(_categoriaActiva, ant, nue);
+            }
+
+            foreach (var p in _todosProductos)
+            {
+                if (p.PerteneceACategoria(_categoriaActiva) &&
+                    string.Equals(p.ObtenerFamiliaEnCategoria(_categoriaActiva)?.Trim(), ant, StringComparison.OrdinalIgnoreCase))
+                {
+                    p.AsignarFamiliaEnCategoria(_categoriaActiva, nue);
+                }
+            }
+
+            if (_familiasManualesPorCat.TryGetValue(_categoriaActiva, out var famsMan) && famsMan.Remove(ant))
+                famsMan.Add(nue);
+
+            if (!_ordenCustomFamilias.Contains(nue, StringComparer.OrdinalIgnoreCase))
+                _ordenCustomFamilias.Add(nue);
+            if (!_ordenFamilias.Contains(nue, StringComparer.OrdinalIgnoreCase))
+                _ordenFamilias.Add(nue);
+
+            _familiaActiva = nue;
+            RenderizarTodoDisenadorPos();
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Familia", $"No se pudo renombrar: {ex.Message}", "Aceptar");
+        }
+    }
+
+    private async void OnEliminarFamiliaPosClicked(object? sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(_categoriaActiva) || string.IsNullOrWhiteSpace(_familiaActiva))
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        bool confirmar = await pagina.DisplayAlertAsync(
+            "Eliminar Familia",
+            $"¿Seguro que deseas quitar la familia '{_familiaActiva}' de '{_categoriaActiva}'?\nLos productos pasarán a 'General' en esta categoría.",
+            "Sí, eliminar",
+            "Cancelar");
+
+        if (!confirmar)
+            return;
+
+        string fam = _familiaActiva;
+        try
+        {
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is not null)
+            {
+                using var scope = scopeFactory.CreateScope();
+                var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+                await cfgService.EliminarFamiliaEnCategoriaAsync(_categoriaActiva, fam);
+            }
+
+            foreach (var p in _todosProductos)
+            {
+                if (p.PerteneceACategoria(_categoriaActiva) &&
+                    string.Equals(p.ObtenerFamiliaEnCategoria(_categoriaActiva)?.Trim(), fam, StringComparison.OrdinalIgnoreCase))
+                {
+                    p.AsignarFamiliaEnCategoria(_categoriaActiva, "General");
+                }
+            }
+
+            if (_familiasManualesPorCat.TryGetValue(_categoriaActiva, out var famsMan))
+                famsMan.Remove(fam);
+
+            _familiaActiva = string.Empty;
+            RenderizarTodoDisenadorPos();
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Familia", $"No se pudo eliminar: {ex.Message}", "Aceptar");
+        }
     }
 
     private void LimpiarArrastre()
@@ -612,30 +1175,6 @@ public partial class ConfiguracionPage : ContentPage
         RenderizarCatalogoDerecho();
     }
 
-    private void OnOrdenarPersonalizadoClicked(object? sender, EventArgs e)
-    {
-        _modoOrdenActual = "Personalizado";
-        AplicarModoOrdenEnVista(_modoOrdenActual);
-        ActualizarEstilosModoOrden();
-        RenderizarTodoDisenadorPos();
-    }
-
-    private void OnOrdenarAlfabeticoClicked(object? sender, EventArgs e)
-    {
-        _modoOrdenActual = "Alfabetico";
-        AplicarModoOrdenEnVista(_modoOrdenActual);
-        ActualizarEstilosModoOrden();
-        RenderizarTodoDisenadorPos();
-    }
-
-    private void OnOrdenarMasVendidosClicked(object? sender, EventArgs e)
-    {
-        _modoOrdenActual = "MasVendidos";
-        AplicarModoOrdenEnVista(_modoOrdenActual);
-        ActualizarEstilosModoOrden();
-        RenderizarTodoDisenadorPos();
-    }
-
     private void AplicarModoOrdenEnVista(string modo)
     {
         if (modo == "Alfabetico")
@@ -655,7 +1194,7 @@ public partial class ConfiguracionPage : ContentPage
 
             _ordenCategorias = _ordenCategorias
                 .OrderByDescending(cat => _todosProductos
-                    .Where(p => string.Equals(p.Categoria?.Trim(), cat, StringComparison.OrdinalIgnoreCase))
+                    .Where(p => p.PerteneceACategoria(cat))
                     .Sum(p => _conteoBoletas.GetValueOrDefault(p.ProductoID, 0)))
                 .ThenBy(c => c, StringComparer.CurrentCultureIgnoreCase)
                 .ToList();
@@ -704,23 +1243,6 @@ public partial class ConfiguracionPage : ContentPage
         _ordenCustomProductosIds = _todosProductos.Select(p => p.ProductoID).ToList();
         _ordenCustomCategorias = [.. _ordenCategorias];
         _ordenCustomFamilias = [.. _ordenFamilias];
-        ActualizarEstilosModoOrden();
-    }
-
-    private void ActualizarEstilosModoOrden()
-    {
-        bool oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
-        Color inactivoBg = Color.FromArgb(oscuro ? "#1E293B" : "#E2E8F0");
-        Color inactivoText = Color.FromArgb(oscuro ? "#CBD5E1" : "#334155");
-
-        BtnModoPersonalizado.BackgroundColor = _modoOrdenActual == "Personalizado" ? Color.FromArgb("#2563EB") : inactivoBg;
-        BtnModoPersonalizado.TextColor = _modoOrdenActual == "Personalizado" ? Colors.White : inactivoText;
-
-        BtnModoAlfabetico.BackgroundColor = _modoOrdenActual == "Alfabetico" ? Color.FromArgb("#2563EB") : inactivoBg;
-        BtnModoAlfabetico.TextColor = _modoOrdenActual == "Alfabetico" ? Colors.White : inactivoText;
-
-        BtnModoMasVendidos.BackgroundColor = _modoOrdenActual == "MasVendidos" ? Color.FromArgb("#D97706") : inactivoBg;
-        BtnModoMasVendidos.TextColor = _modoOrdenActual == "MasVendidos" ? Colors.White : inactivoText;
     }
 
     private async void OnGuardarOrdenClicked(object? sender, EventArgs e)
@@ -736,15 +1258,21 @@ public partial class ConfiguracionPage : ContentPage
 
             using var scope = scopeFactory.CreateScope();
             var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            string coloresJson = System.Text.Json.JsonSerializer.Serialize(_coloresCategorias);
+            string ordenPorCatJson = System.Text.Json.JsonSerializer.Serialize(_ordenPorCategoria);
             await cfgService.GuardarOrdenPosAsync(
                 _ordenCustomProductosIds,
                 _ordenCustomCategorias,
                 _ordenCustomFamilias,
                 SwMostrarGeneral.IsToggled,
                 _asignacionesPendientes,
-                _modoOrdenActual);
+                _modoOrdenActual,
+                coloresJson,
+                ordenPorCatJson);
 
             _configActual.ModoOrdenPos = _modoOrdenActual;
+            _configActual.ColoresCategoriasJson = coloresJson;
+            _configActual.OrdenProductosPorCategoriaJson = ordenPorCatJson;
             _configActual.OrdenProductosJson = System.Text.Json.JsonSerializer.Serialize(_ordenCustomProductosIds);
             _configActual.OrdenCategoriasJson = System.Text.Json.JsonSerializer.Serialize(_ordenCustomCategorias);
             _configActual.OrdenFamiliasJson = System.Text.Json.JsonSerializer.Serialize(_ordenCustomFamilias);
@@ -784,6 +1312,9 @@ public partial class ConfiguracionPage : ContentPage
         TxtStockUn.Text = _configActual.StockBajoUnidades.ToString();
         TxtStockGr.Text = _configActual.StockBajoGramos.ToString();
         SwVenderSinStock.IsToggled = _configActual.PermitirVenderSinStock;
+
+        _tarifasDespacho = DespachoHelper.DeserializarTarifas(_configActual.TarifasDespachoJson);
+        RenderizarComunasDespacho();
     }
 
     private void OnTabOrdenPosClicked(object? sender, EventArgs e)
@@ -804,15 +1335,23 @@ public partial class ConfiguracionPage : ContentPage
         ActualizarEstilosTabs();
     }
 
+    private void OnTabDespachoClicked(object? sender, EventArgs e)
+    {
+        _tabActual = TabConfig.Despacho;
+        ActualizarEstilosTabs();
+    }
+
     private void ActualizarEstilosTabs()
     {
         PanelOrdenPos.IsVisible = _tabActual == TabConfig.OrdenPos;
         PanelEmpresa.IsVisible = _tabActual == TabConfig.Empresa;
         PanelParametros.IsVisible = _tabActual == TabConfig.Parametros;
+        PanelDespacho.IsVisible = _tabActual == TabConfig.Despacho;
 
         AplicarEstiloTab(BtnTabOrdenPos, _tabActual == TabConfig.OrdenPos);
         AplicarEstiloTab(BtnTabEmpresa, _tabActual == TabConfig.Empresa);
         AplicarEstiloTab(BtnTabParametros, _tabActual == TabConfig.Parametros);
+        AplicarEstiloTab(BtnTabDespacho, _tabActual == TabConfig.Despacho);
     }
 
     private static void AplicarEstiloTab(Button btn, bool activo)
@@ -944,6 +1483,221 @@ public partial class ConfiguracionPage : ContentPage
         catch (Exception ex)
         {
             await pagina.DisplayAlertAsync("Configuración", $"Error al guardar parámetros: {ex.Message}", "Aceptar");
+        }
+    }
+
+    private void RenderizarComunasDespacho()
+    {
+        bool oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+        ContenedorComunasDespacho.Children.Clear();
+
+        if (_tarifasDespacho.Count == 0)
+        {
+            ContenedorComunasDespacho.Children.Add(new Label
+            {
+                Text = "Aún no hay comunas configuradas. Agrega tu primera comuna arriba (costo 0 = despacho gratis).",
+                FontSize = 12.5,
+                TextColor = Color.FromArgb(oscuro ? "#94A3B8" : "#64748B")
+            });
+            return;
+        }
+
+        foreach (var t in _tarifasDespacho)
+        {
+            var card = new Border
+            {
+                Padding = new Thickness(12, 8),
+                StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                BackgroundColor = Color.FromArgb(oscuro ? "#1E293B" : "#F8FAFC"),
+                Stroke = Color.FromArgb(oscuro ? "#334155" : "#E2E8F0")
+            };
+
+            var grid = new Grid
+            {
+                ColumnDefinitions =
+                [
+                    new ColumnDefinition(new GridLength(1.6, GridUnitType.Star)),
+                    new ColumnDefinition(new GridLength(145, GridUnitType.Absolute)),
+                    new ColumnDefinition(new GridLength(60, GridUnitType.Absolute)),
+                    new ColumnDefinition(new GridLength(38, GridUnitType.Absolute))
+                ],
+                ColumnSpacing = 12
+            };
+
+            var lblComuna = new Label
+            {
+                Text = t.Comuna,
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold,
+                VerticalOptions = LayoutOptions.Center,
+                TextColor = Color.FromArgb(oscuro ? "#F1F5F9" : "#0F172A")
+            };
+
+            var txtCosto = new Entry
+            {
+                Text = t.Costo > 0 ? MonedaHelper.Formatear(t.Costo, conSigno: false) : "0",
+                Placeholder = "0 (Gratis)",
+                Keyboard = Keyboard.Numeric,
+                FontSize = 12.5,
+                FontAttributes = FontAttributes.Bold,
+                HorizontalTextAlignment = TextAlignment.End,
+                BackgroundColor = Color.FromArgb(oscuro ? "#0F172A" : "#FFFFFF"),
+                TextColor = t.Costo == 0 ? Color.FromArgb("#10B981") : Color.FromArgb(oscuro ? "#F1F5F9" : "#0F172A")
+            };
+            var tarifaRef = t;
+            bool formateandoCosto = false;
+            txtCosto.TextChanged += (_, e) =>
+            {
+                if (formateandoCosto)
+                    return;
+
+                formateandoCosto = true;
+                try
+                {
+                    int val = Math.Max(0, MonedaHelper.LimpiarEntero(e.NewTextValue));
+                    tarifaRef.Costo = val;
+                    txtCosto.TextColor = val == 0 ? Color.FromArgb("#10B981") : Color.FromArgb(oscuro ? "#F1F5F9" : "#0F172A");
+
+                    if (!string.IsNullOrWhiteSpace(e.NewTextValue))
+                    {
+                        string fmt = MonedaHelper.Formatear(val, conSigno: false);
+                        if (txtCosto.Text != fmt)
+                        {
+                            txtCosto.Text = fmt;
+                            txtCosto.Dispatcher.Dispatch(() =>
+                            {
+                                txtCosto.CursorPosition = fmt.Length;
+                                txtCosto.SelectionLength = 0;
+                            });
+                        }
+                    }
+                }
+                finally
+                {
+                    formateandoCosto = false;
+                }
+            };
+
+            var swHab = new Switch
+            {
+                IsToggled = t.Habilitada,
+                OnColor = Color.FromArgb("#10B981"),
+                VerticalOptions = LayoutOptions.Center,
+                HorizontalOptions = LayoutOptions.Center
+            };
+            swHab.Toggled += (_, e) => tarifaRef.Habilitada = e.Value;
+
+            var btnDel = new Button
+            {
+                Text = IconosPos.Cancelar,
+                FontFamily = "MaterialIcons",
+                MinimumWidthRequest = 38,
+                WidthRequest = 38,
+                HeightRequest = 36,
+                Padding = new Thickness(0),
+                CornerRadius = 8,
+                FontSize = 15,
+                BackgroundColor = Color.FromArgb(oscuro ? "#450A0A" : "#FEE2E2"),
+                TextColor = Color.FromArgb(oscuro ? "#FCA5A5" : "#DC2626"),
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+            btnDel.Clicked += (_, _) =>
+            {
+                _tarifasDespacho.Remove(tarifaRef);
+                RenderizarComunasDespacho();
+            };
+
+            grid.Add(lblComuna, 0, 0);
+            grid.Add(txtCosto, 1, 0);
+            grid.Add(swHab, 2, 0);
+            grid.Add(btnDel, 3, 0);
+
+            card.Content = grid;
+            ContenedorComunasDespacho.Children.Add(card);
+        }
+    }
+
+    private bool _formateandoCostoComuna;
+
+    private void OnCostoNuevaComunaChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (_formateandoCostoComuna || sender is not Entry entry || string.IsNullOrWhiteSpace(e.NewTextValue))
+            return;
+
+        _formateandoCostoComuna = true;
+        try
+        {
+            int val = MonedaHelper.LimpiarEntero(e.NewTextValue);
+            string fmt = MonedaHelper.Formatear(val, conSigno: false);
+            if (entry.Text != fmt)
+            {
+                entry.Text = fmt;
+                entry.Dispatcher.Dispatch(() =>
+                {
+                    entry.CursorPosition = fmt.Length;
+                    entry.SelectionLength = 0;
+                });
+            }
+        }
+        finally
+        {
+            _formateandoCostoComuna = false;
+        }
+    }
+
+    private void OnAgregarComunaClicked(object? sender, EventArgs e)
+    {
+        string comuna = (TxtNuevaComuna.Text ?? string.Empty).Trim();
+        if (string.IsNullOrWhiteSpace(comuna))
+            return;
+
+        int costo = Math.Max(0, MonedaHelper.LimpiarEntero(TxtCostoNuevaComuna.Text));
+        var existente = _tarifasDespacho.FirstOrDefault(t => string.Equals(t.Comuna, comuna, StringComparison.OrdinalIgnoreCase));
+        if (existente is not null)
+        {
+            existente.Costo = costo;
+            existente.Habilitada = true;
+        }
+        else
+        {
+            _tarifasDespacho.Add(new TarifaDespachoComuna
+            {
+                Comuna = comuna,
+                Costo = costo,
+                Habilitada = true
+            });
+            _tarifasDespacho = _tarifasDespacho.OrderBy(t => t.Comuna).ToList();
+        }
+
+        TxtNuevaComuna.Text = string.Empty;
+        TxtCostoNuevaComuna.Text = string.Empty;
+        RenderizarComunasDespacho();
+    }
+
+    private async void OnGuardarDespachoClicked(object? sender, EventArgs e)
+    {
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        try
+        {
+            _configActual.TarifasDespachoJson = DespachoHelper.SerializarTarifas(_tarifasDespacho);
+
+            var services = Application.Current?.Handler?.MauiContext?.Services
+                ?? IPlatformApplication.Current?.Services;
+            var scopeFactory = services?.GetService<IServiceScopeFactory>();
+            if (scopeFactory is null)
+                return;
+
+            using var scope = scopeFactory.CreateScope();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            _configActual = await cfgService.GuardarConfiguracionAsync(_configActual);
+
+            await pagina.DisplayAlertAsync("Configuración", "Tarifas de despacho por comuna guardadas correctamente.", "Aceptar");
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Configuración", $"Error al guardar tarifas de despacho: {ex.Message}", "Aceptar");
         }
     }
 }

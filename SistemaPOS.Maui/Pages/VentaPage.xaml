@@ -380,33 +380,70 @@
                 BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource CardOscuro}}"
                 Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}"
                 StrokeThickness="1"
-                Padding="16,0">
-            <HorizontalStackLayout Spacing="18" VerticalOptions="Center">
-                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label Text="F4 Agregar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                Padding="12,0">
+            <Grid ColumnDefinitions="*,Auto" VerticalOptions="Center">
+                <HorizontalStackLayout Grid.Column="0" Spacing="5" VerticalOptions="Center">
+                    <Label Text="Orden:" FontSize="10.5" FontAttributes="Bold" VerticalOptions="Center"
+                           TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    <Button x:Name="BtnOrdenPersonalizado"
+                            Text="Personalizado"
+                            MinimumHeightRequest="24"
+                            HeightRequest="24"
+                            Padding="9,0"
+                            CornerRadius="6"
+                            FontSize="10.5"
+                            FontAttributes="Bold"
+                            VerticalOptions="Center"
+                            Clicked="OnOrdenPersonalizadoClicked" />
+                    <Button x:Name="BtnOrdenAlfabetico"
+                            Text="Ordenar A–Z"
+                            MinimumHeightRequest="24"
+                            HeightRequest="24"
+                            Padding="9,0"
+                            CornerRadius="6"
+                            FontSize="10.5"
+                            FontAttributes="Bold"
+                            VerticalOptions="Center"
+                            Clicked="OnOrdenAlfabeticoClicked" />
+                    <Button x:Name="BtnOrdenMasVendidos"
+                            Text="Más Vendido"
+                            MinimumHeightRequest="24"
+                            HeightRequest="24"
+                            Padding="9,0"
+                            CornerRadius="6"
+                            FontSize="10.5"
+                            FontAttributes="Bold"
+                            VerticalOptions="Center"
+                            Clicked="OnOrdenMasVendidosClicked" />
                 </HorizontalStackLayout>
-                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Buscar}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label Text="F2 Buscar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+
+                <HorizontalStackLayout Grid.Column="1" Spacing="14" VerticalOptions="Center">
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Label Text="{x:Static helpers:IconosPos.Configuracion}" FontFamily="MaterialIcons" FontSize="11.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label Text="F4 Agregar" FontSize="10.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </HorizontalStackLayout>
+                    <Label Text="|" FontSize="10.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Label Text="{x:Static helpers:IconosPos.Buscar}" FontFamily="MaterialIcons" FontSize="11.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label Text="F2 Buscar" FontSize="10.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </HorizontalStackLayout>
+                    <Label Text="|" FontSize="10.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Label Text="{x:Static helpers:IconosPos.Eliminar}" FontFamily="MaterialIcons" FontSize="11.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label Text="F3 Eliminar" FontSize="10.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </HorizontalStackLayout>
+                    <Label Text="|" FontSize="10.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Label Text="{x:Static helpers:IconosPos.Etiqueta}" FontFamily="MaterialIcons" FontSize="11.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label Text="F5 Precio" FontSize="10.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </HorizontalStackLayout>
+                    <Label Text="|" FontSize="10.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
+                    <HorizontalStackLayout Spacing="4" VerticalOptions="Center">
+                        <Label Text="{x:Static helpers:IconosPos.Actualizar}" FontFamily="MaterialIcons" FontSize="11.5" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label Text="F6 Limpiar" FontSize="10.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </HorizontalStackLayout>
                 </HorizontalStackLayout>
-                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Eliminar}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label Text="F3 Eliminar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                </HorizontalStackLayout>
-                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Etiqueta}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label Text="F5 Precio" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                </HorizontalStackLayout>
-                <Label Text="|" FontSize="11" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#CBD5E1, Dark={StaticResource BordeOscuro}}" />
-                <HorizontalStackLayout Spacing="5" VerticalOptions="Center">
-                    <Label Text="{x:Static helpers:IconosPos.Actualizar}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                    <Label Text="F6 Limpiar" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                </HorizontalStackLayout>
-            </HorizontalStackLayout>
+            </Grid>
         </Border>
     </Grid>
 </ContentPage>

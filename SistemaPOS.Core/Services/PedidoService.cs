@@ -137,10 +137,13 @@ public sealed class PedidoService
                 if (prod is null || !prod.Estado)
                     throw new InvalidOperationException($"El producto '{item.Nombre}' ya no está disponible.");
 
-                if (prod.Stock < item.Cantidad)
-                    throw new InvalidOperationException($"Stock insuficiente para reservar '{prod.Nombre}'. Disponible: {prod.Stock}.");
+                if (prod.ControlarStock)
+                {
+                    if (prod.Stock < item.Cantidad)
+                        throw new InvalidOperationException($"Stock insuficiente para reservar '{prod.Nombre}'. Disponible: {prod.Stock}.");
 
-                prod.Stock -= item.Cantidad;
+                    prod.Stock -= item.Cantidad;
+                }
 
                 _db.PedidoDetalles.Add(new PedidoDetalle
                 {
@@ -189,7 +192,7 @@ public sealed class PedidoService
 
                 foreach (var det in pedido.Detalles)
                 {
-                    if (productos.TryGetValue(det.ProductoID, out var prod))
+                    if (productos.TryGetValue(det.ProductoID, out var prod) && prod.ControlarStock)
                         prod.Stock += det.Cantidad;
                 }
             }
@@ -466,6 +469,7 @@ public sealed class PedidoService
             }
 
             pedido.VentaID = guia.VentaID;
+            pedido.FechaEntrega = DateTime.Now;
             pedido.Estado = "Despachado";
 
             await _db.SaveChangesAsync();

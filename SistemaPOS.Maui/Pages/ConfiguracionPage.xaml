@@ -16,7 +16,7 @@
                 StrokeThickness="1"
                 StrokeShape="RoundRectangle 14"
                 Padding="8">
-            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
                 <Button x:Name="BtnTabOrdenPos"
                         Grid.Column="0"
                         Text="Orden Punto de Venta"
@@ -43,6 +43,15 @@
                         FontSize="13"
                         FontAttributes="Bold"
                         Clicked="OnTabParametrosClicked" />
+
+                <Button x:Name="BtnTabDespacho"
+                        Grid.Column="3"
+                        Text="Despacho por Comuna"
+                        HeightRequest="40"
+                        CornerRadius="10"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        Clicked="OnTabDespachoClicked" />
             </Grid>
         </Border>
 
@@ -67,41 +76,19 @@
                             StrokeShape="RoundRectangle 12"
                             Padding="10,8">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-                            <HorizontalStackLayout Grid.Column="0" Spacing="8" VerticalOptions="Center">
-                                <Button x:Name="BtnModoPersonalizado"
-                                        Text="Personalizado"
-                                        HeightRequest="34"
-                                        Padding="12,0"
-                                        CornerRadius="8"
-                                        FontSize="12"
-                                        FontAttributes="Bold"
-                                        BackgroundColor="#2563EB"
-                                        TextColor="White"
-                                        Clicked="OnOrdenarPersonalizadoClicked" />
+                            <HorizontalStackLayout Grid.Column="0" Spacing="12" VerticalOptions="Center">
+                                <Border Padding="12,6"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 8"
+                                        BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}">
+                                    <Label Text="Diseño Personalizado (arrastra y suelta)"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           VerticalOptions="Center"
+                                           TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}" />
+                                </Border>
 
-                                <Button x:Name="BtnModoAlfabetico"
-                                        Text="Ordenar A–Z"
-                                        HeightRequest="34"
-                                        Padding="12,0"
-                                        CornerRadius="8"
-                                        FontSize="12"
-                                        FontAttributes="Bold"
-                                        BackgroundColor="{AppThemeBinding Light=#E0E7FF, Dark=#1E293B}"
-                                        TextColor="{AppThemeBinding Light=#1E3A8A, Dark=#93C5FD}"
-                                        Clicked="OnOrdenarAlfabeticoClicked" />
-
-                                <Button x:Name="BtnModoMasVendidos"
-                                        Text="Más Vendidos (Boletas)"
-                                        HeightRequest="34"
-                                        Padding="12,0"
-                                        CornerRadius="8"
-                                        FontSize="12"
-                                        FontAttributes="Bold"
-                                        BackgroundColor="{AppThemeBinding Light=#FEF3C7, Dark=#451A03}"
-                                        TextColor="{AppThemeBinding Light=#B45309, Dark=#FBBF24}"
-                                        Clicked="OnOrdenarMasVendidosClicked" />
-
-                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center" Margin="6,0,0,0">
+                                <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
                                     <Label Text="Mostrar 'General' y 'Todas'"
                                            FontSize="11.5"
                                            FontAttributes="Bold"
@@ -130,16 +117,82 @@
 
                     <!-- CATEGORÍAS Y FAMILIAS ARRASTRABLES -->
                     <VerticalStackLayout Grid.Row="1" Spacing="6">
-                        <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-                            <Label Text="{x:Static helpers:IconosPos.Categorias}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                            <Label Text="CATEGORÍAS Y FAMILIAS (arrastra para reordenar o suelta un producto encima):" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
-                        </HorizontalStackLayout>
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="6">
+                            <HorizontalStackLayout Grid.Column="0" Spacing="6" VerticalOptions="Center">
+                                <Label Text="{x:Static helpers:IconosPos.Categorias}" FontFamily="MaterialIcons" FontSize="12" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                <Label Text="CATEGORÍAS Y FAMILIAS (arrastra para reordenar o suelta un producto encima):" FontSize="11" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            </HorizontalStackLayout>
+
+                            <Button Grid.Column="1"
+                                    Text="+ Categoría"
+                                    MinimumHeightRequest="26"
+                                    HeightRequest="26"
+                                    Padding="10,0"
+                                    CornerRadius="7"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light=#EDE9FE, Dark=#2E1065}"
+                                    TextColor="{AppThemeBinding Light=#5B21B6, Dark=#C4B5FD}"
+                                    Clicked="OnAgregarCategoriaPosClicked" />
+
+                            <Button Grid.Column="2"
+                                    Text="+ Familia"
+                                    MinimumHeightRequest="26"
+                                    HeightRequest="26"
+                                    Padding="10,0"
+                                    CornerRadius="7"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light=#E0F2FE, Dark=#0C4A6E}"
+                                    TextColor="{AppThemeBinding Light=#0369A1, Dark=#7DD3FC}"
+                                    Clicked="OnAgregarFamiliaPosClicked" />
+
+                            <Button x:Name="BtnEditarCatFamPos"
+                                    Grid.Column="3"
+                                    Text="Editar"
+                                    MinimumHeightRequest="26"
+                                    HeightRequest="26"
+                                    Padding="10,0"
+                                    CornerRadius="7"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light=#EFF6FF, Dark=#172554}"
+                                    TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#93C5FD}"
+                                    Clicked="OnEditarCatFamPosClicked" />
+
+                            <Button x:Name="BtnEliminarCatFamPos"
+                                    Grid.Column="4"
+                                    Text="Eliminar"
+                                    MinimumHeightRequest="26"
+                                    HeightRequest="26"
+                                    Padding="10,0"
+                                    CornerRadius="7"
+                                    FontSize="11"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="{AppThemeBinding Light=#FEF2F2, Dark=#450A0A}"
+                                    TextColor="{AppThemeBinding Light=#DC2626, Dark=#FCA5A5}"
+                                    Clicked="OnEliminarCatFamPosClicked" />
+                        </Grid>
 
                         <FlexLayout x:Name="FlexCategoriasPos"
                                     Wrap="Wrap"
                                     Direction="Row"
                                     JustifyContent="Start"
                                     AlignItems="Center" />
+
+                        <HorizontalStackLayout x:Name="BarraColorCategoria"
+                                               Spacing="6"
+                                               VerticalOptions="Center">
+                            <Label x:Name="LblColorCategoriaTitulo"
+                                   Text="Color categoría:"
+                                   FontSize="11"
+                                   FontAttributes="Bold"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                            <HorizontalStackLayout x:Name="ContenedorColoresCategoria"
+                                                   Spacing="5"
+                                                   VerticalOptions="Center" />
+                        </HorizontalStackLayout>
 
                         <FlexLayout x:Name="FlexFamiliasPos"
                                     Wrap="Wrap"
@@ -438,6 +491,78 @@
                             TextColor="White"
                             HorizontalOptions="Start"
                             Clicked="OnGuardarParametrosClicked">
+                        <Button.ImageSource>
+                            <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static helpers:IconosPos.Guardar}" Size="15" Color="White" />
+                        </Button.ImageSource>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- PESTAÑA 4: TARIFAS DE DESPACHO POR COMUNA -->
+            <Border x:Name="PanelDespacho"
+                    IsVisible="False"
+                    BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
+                    Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="20">
+                <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
+                    <VerticalStackLayout Grid.Row="0" Spacing="2">
+                        <Label Text="Tarifas de Despacho por Comuna"
+                               FontSize="16"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                        <Label Text="Configura las comunas de tu ciudad/región, su costo de envío ($0 = Gratis) o deshabilita cobertura."
+                               FontSize="12"
+                               TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </VerticalStackLayout>
+
+                    <!-- Barra agregar comuna -->
+                    <Grid Grid.Row="1" ColumnDefinitions="1.5*,1*,Auto" ColumnSpacing="10" MaximumWidthRequest="720" HorizontalOptions="Start">
+                        <Entry x:Name="TxtNuevaComuna"
+                               Grid.Column="0"
+                               Placeholder="Nombre comuna (ej: Maipú, Centro, Providencia)"
+                               FontSize="13"
+                               HeightRequest="40"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                        <Entry x:Name="TxtCostoNuevaComuna"
+                               Grid.Column="1"
+                               Keyboard="Numeric"
+                               Placeholder="Costo $ (0 = Gratis)"
+                               FontSize="13"
+                               HeightRequest="40"
+                               BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}"
+                               TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}"
+                               TextChanged="OnCostoNuevaComunaChanged" />
+                        <Button Grid.Column="2"
+                                Text="+ Agregar Comuna"
+                                HeightRequest="40"
+                                Padding="16,0"
+                                CornerRadius="9"
+                                FontSize="12.5"
+                                FontAttributes="Bold"
+                                BackgroundColor="#0EA5E9"
+                                TextColor="White"
+                                Clicked="OnAgregarComunaClicked" />
+                    </Grid>
+
+                    <!-- Lista de comunas configuradas -->
+                    <ScrollView Grid.Row="2" MaximumWidthRequest="760" HorizontalOptions="Start">
+                        <VerticalStackLayout x:Name="ContenedorComunasDespacho" Spacing="8" />
+                    </ScrollView>
+
+                    <Button Grid.Row="3"
+                            Text="Guardar Tarifas de Despacho"
+                            HeightRequest="42"
+                            Padding="22,0"
+                            CornerRadius="10"
+                            FontSize="13"
+                            FontAttributes="Bold"
+                            BackgroundColor="#10B981"
+                            TextColor="White"
+                            HorizontalOptions="Start"
+                            Clicked="OnGuardarDespachoClicked">
                         <Button.ImageSource>
                             <FontImageSource FontFamily="MaterialIcons" Glyph="{x:Static helpers:IconosPos.Guardar}" Size="15" Color="White" />
                         </Button.ImageSource>

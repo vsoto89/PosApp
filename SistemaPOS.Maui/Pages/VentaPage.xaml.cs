@@ -19,6 +19,9 @@ public partial class VentaPage : ContentPage
     private List<string> _categorias = ["General"];
     private List<string> _subFamilias = ["Todas"];
     private List<Producto> _productos = [];
+    private readonly Dictionary<int, Producto> _cacheProductos = new();
+    private ConfiguracionPos? _configPos;
+    private string? _modoOrdenOverride;
     private readonly List<CarritoItem> _carrito = [];
     private int? _ventaEnEsperaId;
     private Cliente? _clienteSeleccionado;
@@ -68,7 +71,12 @@ public partial class VentaPage : ContentPage
             var productoService = scope.ServiceProvider.GetRequiredService<ProductoService>();
             var configService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
             var config = await configService.ObtenerConfiguracionAsync();
+            if (!string.IsNullOrWhiteSpace(_modoOrdenOverride))
+                config.ModoOrdenPos = _modoOrdenOverride;
+
+            _configPos = config;
             string modoOrden = ConfiguracionService.NormalizarModoOrden(config.ModoOrdenPos);
+            ActualizarEstilosModoOrdenRapido(modoOrden);
             Dictionary<int, int>? conteoBoletas = null;
             List<Producto>? todosParaConteo = null;
             if (modoOrden == "MasVendidos")
@@ -132,7 +140,7 @@ public partial class VentaPage : ContentPage
                 categoria: hayBusqueda ? null : (string.IsNullOrWhiteSpace(_categoriaActiva) ? null : _categoriaActiva),
                 familia: hayBusqueda ? null : (string.IsNullOrWhiteSpace(_subFamiliaActiva) ? null : _subFamiliaActiva));
 
-            _productos = ConfiguracionService.AplicarOrdenProductosPorModo(productosDb, config, conteoBoletas);
+            _productos = ConfiguracionService.AplicarOrdenProductosPorModo(productosDb, config, conteoBoletas, _categoriaActiva);
 
             CargarVendedores();
             RenderizarCategorias();
@@ -147,6 +155,40 @@ public partial class VentaPage : ContentPage
         {
             _cargandoCatalogo = false;
         }
+    }
+
+    private void ActualizarEstilosModoOrdenRapido(string modoOrden)
+    {
+        bool oscuro = Application.Current?.RequestedTheme == AppTheme.Dark;
+        Color inactivoBg = Color.FromArgb(oscuro ? "#1E293B" : "#E2E8F0");
+        Color inactivoTxt = Color.FromArgb(oscuro ? "#CBD5E1" : "#334155");
+
+        BtnOrdenPersonalizado.BackgroundColor = modoOrden == "Personalizado" ? Color.FromArgb("#2563EB") : inactivoBg;
+        BtnOrdenPersonalizado.TextColor = modoOrden == "Personalizado" ? Colors.White : inactivoTxt;
+
+        BtnOrdenAlfabetico.BackgroundColor = modoOrden == "Alfabetico" ? Color.FromArgb("#2563EB") : inactivoBg;
+        BtnOrdenAlfabetico.TextColor = modoOrden == "Alfabetico" ? Colors.White : inactivoTxt;
+
+        BtnOrdenMasVendidos.BackgroundColor = modoOrden == "MasVendidos" ? Color.FromArgb("#D97706") : inactivoBg;
+        BtnOrdenMasVendidos.TextColor = modoOrden == "MasVendidos" ? Colors.White : inactivoTxt;
+    }
+
+    private async void OnOrdenPersonalizadoClicked(object? sender, EventArgs e)
+    {
+        _modoOrdenOverride = "Personalizado";
+        await CargarCatalogoAsync();
+    }
+
+    private async void OnOrdenAlfabeticoClicked(object? sender, EventArgs e)
+    {
+        _modoOrdenOverride = "Alfabetico";
+        await CargarCatalogoAsync();
+    }
+
+    private async void OnOrdenMasVendidosClicked(object? sender, EventArgs e)
+    {
+        _modoOrdenOverride = "MasVendidos";
+        await CargarCatalogoAsync();
     }
 
     private void CargarVendedores()
@@ -210,9 +252,25 @@ public partial class VentaPage : ContentPage
     {
         FlexCategorias.Children.Clear();
 
+        var colores = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrWhiteSpace(_configPos?.ColoresCategoriasJson))
+        {
+            try
+            {
+                var dict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(_configPos.ColoresCategoriasJson);
+                if (dict is not null)
+                {
+                    foreach (var kv in dict)
+                        colores[kv.Key] = kv.Value;
+                }
+            }
+            catch { }
+        }
+
         foreach (var cat in _categorias)
         {
             bool activa = string.Equals(cat, _categoriaActiva, StringComparison.OrdinalIgnoreCase);
+            bool tieneColorCustom = colores.TryGetValue(cat, out var customHex) && !string.IsNullOrWhiteSpace(customHex);
 
             var btn = new Button
             {
@@ -226,7 +284,23 @@ public partial class VentaPage : ContentPage
                 Margin = new Thickness(0, 0, 8, 8)
             };
 
-            if (activa)
+            if (tieneColorCustom)
+            {
+                var colorCat = Color.FromArgb(customHex!);
+                if (activa)
+                {
+                    btn.BackgroundColor = colorCat;
+                    btn.TextColor = Colors.White;
+                    btn.BorderColor = colorCat;
+                }
+                else
+                {
+                    btn.BackgroundColor = colorCat.WithAlpha(0.14f);
+                    btn.TextColor = colorCat;
+                    btn.BorderColor = colorCat.WithAlpha(0.45f);
+                }
+            }
+            else if (activa)
             {
                 btn.BackgroundColor = Color.FromArgb("#7C3AED");
                 btn.TextColor = Colors.White;
@@ -360,7 +434,7 @@ public partial class VentaPage : ContentPage
 
         var lblNombre = new Label
         {
-            Text = prod.Nombre,
+            Text = string.IsNullOrWhiteSpace(prod.NombreCorto) ? prod.Nombre : prod.NombreCorto,
             FontSize = 12,
             FontAttributes = FontAttributes.Bold,
             HorizontalTextAlignment = TextAlignment.Center,
@@ -384,16 +458,19 @@ public partial class VentaPage : ContentPage
         };
         lblPrecio.SetAppThemeColor(Label.TextColorProperty, Color.FromArgb("#1D4ED8"), Color.FromArgb("#60A5FA"));
 
-        string textoStock = prod.EsPesable
-            ? $"Stock: {(prod.Stock / 1000.0):0.0} kg"
-            : $"Stock: {prod.Stock} un.";
+        bool disponible = !prod.ControlarStock || prod.Stock > 0;
+        string textoStock = !prod.ControlarStock
+            ? "Sin control stock"
+            : (prod.EsPesable
+                ? $"Stock: {(prod.Stock / 1000.0):0.0} kg"
+                : $"Stock: {prod.Stock} un.");
 
         var lblStock = new Label
         {
             Text = textoStock,
             FontSize = 11,
             FontAttributes = FontAttributes.Bold,
-            TextColor = prod.Stock > 0 ? Color.FromArgb("#10B981") : Color.FromArgb("#EF4444"),
+            TextColor = disponible ? Color.FromArgb("#10B981") : Color.FromArgb("#EF4444"),
             HorizontalTextAlignment = TextAlignment.Center
         };
 
@@ -405,14 +482,14 @@ public partial class VentaPage : ContentPage
             HeightRequest = 34,
             CornerRadius = 9,
             Margin = new Thickness(0, 4, 0, 0),
-            IsEnabled = prod.Stock > 0
+            IsEnabled = disponible
         };
         btnAgregar.SetAppThemeColor(Button.BackgroundColorProperty, Color.FromArgb("#EFF6FF"), Color.FromArgb("#172554"));
         btnAgregar.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#2563EB"), Color.FromArgb("#93C5FD"));
 
         btnAgregar.Clicked += (_, _) => AgregarProductoAlCarrito(prod, prod.EsPesable ? 250 : 1);
 
-        if (prod.Stock > 0)
+        if (disponible)
         {
             var tapTarjeta = new TapGestureRecognizer();
             tapTarjeta.Tapped += async (_, _) => await AbrirModalCantidadAsync(prod);
@@ -446,10 +523,37 @@ public partial class VentaPage : ContentPage
         await paginaActiva.Navigation.PushModalAsync(modal);
     }
 
+    private async Task<Producto?> ObtenerProductoParaCarritoAsync(int productoId)
+    {
+        var enLista = _productos.FirstOrDefault(p => p.ProductoID == productoId);
+        if (enLista is not null)
+        {
+            _cacheProductos[productoId] = enLista;
+            return enLista;
+        }
+
+        if (_cacheProductos.TryGetValue(productoId, out var enCache))
+            return enCache;
+
+        if (_services is null)
+            return null;
+
+        using var scope = _services.CreateScope();
+        var prodService = scope.ServiceProvider.GetRequiredService<ProductoService>();
+        var todos = await prodService.ObtenerProductosActivosAsync();
+        var encontrado = todos.FirstOrDefault(p => p.ProductoID == productoId);
+        if (encontrado is not null)
+            _cacheProductos[productoId] = encontrado;
+
+        return encontrado;
+    }
+
     private async Task AbrirModalCantidadAsync(Producto prod)
     {
-        if (prod.Stock <= 0)
+        if (prod.ControlarStock && prod.Stock <= 0)
             return;
+
+        _cacheProductos[prod.ProductoID] = prod;
 
         var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
         int inicial = existente?.Cantidad ?? (prod.EsPesable ? 250 : 1);
@@ -466,10 +570,10 @@ public partial class VentaPage : ContentPage
 
     private void EstablecerCantidadEnCarrito(Producto prod, int cantidad)
     {
-        if (cantidad <= 0 || prod.Stock <= 0)
+        if (cantidad <= 0 || (prod.ControlarStock && prod.Stock <= 0))
             return;
 
-        int cantidadFinal = Math.Min(prod.Stock, cantidad);
+        int cantidadFinal = prod.ControlarStock ? Math.Min(prod.Stock, cantidad) : cantidad;
         var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
         if (existente is not null)
         {
@@ -492,13 +596,16 @@ public partial class VentaPage : ContentPage
 
     private void AgregarProductoAlCarrito(Producto prod, int cantidad)
     {
-        if (cantidad <= 0 || prod.Stock <= 0)
+        if (cantidad <= 0 || (prod.ControlarStock && prod.Stock <= 0))
             return;
+
+        _cacheProductos[prod.ProductoID] = prod;
+        int tope = prod.ControlarStock ? prod.Stock : int.MaxValue;
 
         var existente = _carrito.FirstOrDefault(c => c.ProductoId == prod.ProductoID);
         if (existente is not null)
         {
-            existente.Cantidad = Math.Min(prod.Stock, existente.Cantidad + cantidad);
+            existente.Cantidad = Math.Min(tope, existente.Cantidad + cantidad);
         }
         else
         {
@@ -507,7 +614,7 @@ public partial class VentaPage : ContentPage
                 ProductoId = prod.ProductoID,
                 Nombre = prod.Nombre,
                 PrecioUnitario = prod.PrecioVenta,
-                Cantidad = Math.Min(prod.Stock, cantidad),
+                Cantidad = Math.Min(tope, cantidad),
                 EsPesable = prod.EsPesable
             });
         }
@@ -515,8 +622,23 @@ public partial class VentaPage : ContentPage
         ActualizarCarritoUI();
     }
 
+    private void RecalcularPreciosCarrito()
+    {
+        foreach (var item in _carrito)
+        {
+            var prod = _productos.FirstOrDefault(p => p.ProductoID == item.ProductoId)
+                ?? _cacheProductos.GetValueOrDefault(item.ProductoId);
+            if (prod is null)
+                continue;
+
+            var (precioEff, _) = ListaPrecioHelper.CalcularPrecioEfectivo(prod, item.Cantidad, _clienteSeleccionado, _configPos);
+            item.PrecioUnitario = precioEff;
+        }
+    }
+
     private void ActualizarCarritoUI()
     {
+        RecalcularPreciosCarrito();
         StackCarritoItems.Children.Clear();
 
         bool hayItems = _carrito.Count > 0;
@@ -599,7 +721,7 @@ public partial class VentaPage : ContentPage
             var tapCant = new TapGestureRecognizer();
             tapCant.Tapped += async (_, _) =>
             {
-                var prodDb = _productos.FirstOrDefault(p => p.ProductoID == item.ProductoId);
+                var prodDb = await ObtenerProductoParaCarritoAsync(item.ProductoId);
                 if (prodDb is not null)
                     await AbrirModalCantidadAsync(prodDb);
             };
@@ -618,8 +740,9 @@ public partial class VentaPage : ContentPage
             btnMas.SetAppThemeColor(Button.TextColorProperty, Color.FromArgb("#0F172A"), Color.FromArgb("#F1F5F9"));
             btnMas.Clicked += (_, _) =>
             {
-                var prodDb = _productos.FirstOrDefault(p => p.ProductoID == item.ProductoId);
-                int maxStock = prodDb?.Stock ?? int.MaxValue;
+                var prodDb = _productos.FirstOrDefault(p => p.ProductoID == item.ProductoId)
+                    ?? _cacheProductos.GetValueOrDefault(item.ProductoId);
+                int maxStock = prodDb is not null && prodDb.ControlarStock ? prodDb.Stock : int.MaxValue;
                 item.Cantidad = Math.Min(maxStock, item.Cantidad + paso);
                 ActualizarCarritoUI();
             };
@@ -819,6 +942,7 @@ public partial class VentaPage : ContentPage
 
         _clienteSeleccionado = resultado.EsConsumidorFinal ? null : resultado.Cliente;
         ActualizarBotonCliente();
+        ActualizarCarritoUI();
     }
 
     private void ActualizarBotonCliente()

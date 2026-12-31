@@ -253,7 +253,7 @@
             </Grid>
 
             <!-- Pie -->
-            <Grid Grid.Row="3" ColumnDefinitions="*,Auto">
+            <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                 <Label x:Name="LblResumen"
                        Grid.Column="0"
                        Text="0 ticket(s)"
@@ -262,7 +262,20 @@
                        VerticalOptions="Center"
                        TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
 
-                <Button Grid.Column="1"
+                <Button x:Name="BtnReimprimir"
+                        Grid.Column="1"
+                        Text="Ver / Reimprimir Ticket"
+                        IsEnabled="False"
+                        HeightRequest="38"
+                        Padding="18,0"
+                        CornerRadius="9"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        BackgroundColor="#0EA5E9"
+                        TextColor="White"
+                        Clicked="OnReimprimirClicked" />
+
+                <Button Grid.Column="2"
                         Text="Cerrar"
                         HeightRequest="38"
                         Padding="22,0"

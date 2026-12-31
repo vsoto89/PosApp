@@ -14,7 +14,7 @@
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 14"
                     Padding="14,10">
-                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                     <Label Grid.Column="0" Text="Desde:" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" VerticalOptions="Center" />
                     <DatePicker x:Name="DpDesde" Grid.Column="1" FontSize="12.5" Format="dd/MM/yyyy" BackgroundColor="{AppThemeBinding Light={StaticResource SubCardClaro}, Dark={StaticResource SubCardOscuro}}" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" HeightRequest="36" VerticalOptions="Center" DateSelected="OnFechaChanged" />
 
@@ -42,6 +42,18 @@
                             CornerRadius="9"
                             VerticalOptions="Center"
                             Clicked="OnRecargarClicked" />
+
+                    <Button Grid.Column="7"
+                            Text="Exportar CSV"
+                            HeightRequest="36"
+                            Padding="12,0"
+                            CornerRadius="9"
+                            FontSize="11.5"
+                            FontAttributes="Bold"
+                            BackgroundColor="#10B981"
+                            TextColor="White"
+                            VerticalOptions="Center"
+                            Clicked="OnExportarCsvClicked" />
                 </Grid>
             </Border>
 
@@ -89,6 +101,41 @@
                         <Label Text="Utilidad Operacional Est." FontSize="11.5" TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
                         <Label x:Name="LblKpiUtilidad" Text="$ 0" FontSize="21" FontAttributes="Bold" TextColor="#10B981" />
                         <Label x:Name="LblKpiTicketProm" Text="Ticket prom.: $ 0" FontSize="11" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- 2.5. TARJETAS KPI TRIBUTARIAS, CARTERA Y PEDIDOS -->
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                <Border Grid.Column="0" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Balance IVA (Est.)" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiIvaNeto" Text="$ 0" FontSize="18.5" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                        <Label x:Name="LblKpiIvaDetalle" Text="Déb: $ 0 | Créd: $ 0" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="1" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Notas de Crédito (Devol.)" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiNcTotal" Text="$ 0" FontSize="18.5" FontAttributes="Bold" TextColor="#EF4444" />
+                        <Label x:Name="LblKpiNcCantidad" Text="0 documento(s)" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="2" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Cuentas por Cobrar" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiCxcSaldo" Text="$ 0" FontSize="18.5" FontAttributes="Bold" TextColor="#2563EB" />
+                        <Label x:Name="LblKpiCxcDetalle" Text="Vencido: $ 0 | Cobrado: $ 0" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Grid.Column="3" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 14" Padding="14,10">
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Pedidos / Reservas Activos" FontSize="11" TextColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark={StaticResource TextoSecundarioOscuro}}" />
+                        <Label x:Name="LblKpiPedidosSaldo" Text="$ 0" FontSize="18.5" FontAttributes="Bold" TextColor="#7C3AED" />
+                        <Label x:Name="LblKpiPedidosDetalle" Text="0 activo(s) | Abonos: $ 0" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
                     </VerticalStackLayout>
                 </Border>
             </Grid>
@@ -148,7 +195,7 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <VerticalStackLayout Spacing="3" Padding="0,4">
+                                    <VerticalStackLayout Spacing="3" Padding="0,4,16,4">
                                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                                             <Label Grid.Column="0" Text="{Binding MedioPago}" FontSize="12" FontAttributes="Bold" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                                             <Label Grid.Column="1" Text="{Binding PorcentajeTexto}" FontSize="11.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
@@ -176,7 +223,7 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="2,6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="2,6,16,6">
                                         <VerticalStackLayout Grid.Column="0" Spacing="1">
                                             <Label Text="{Binding Nombre}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                                             <Label Text="{Binding CantidadTexto}" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
@@ -200,7 +247,7 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,6,16,6">
                                         <VerticalStackLayout Grid.Column="0" Spacing="1">
                                             <Label Text="{Binding Vendedor}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                                             <Label Text="{Binding CantidadTexto}" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
@@ -223,11 +270,87 @@
                             </CollectionView.EmptyView>
                             <CollectionView.ItemTemplate>
                                 <DataTemplate>
-                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,6,16,6">
                                         <Label Grid.Column="0" Text="{Binding Nombre}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
                                         <Border Grid.Column="1" BackgroundColor="{Binding FondoColor}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,3" VerticalOptions="Center">
                                             <Label Text="{Binding StockTexto}" FontSize="11" FontAttributes="Bold" TextColor="{Binding TextoColor}" />
                                         </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <!-- 5. FILA EXTRA: CATEGORÍAS + PRÓXIMOS A VENCER + CARTERA MOROSA -->
+            <Grid ColumnDefinitions="1.15*,1*,1*" ColumnSpacing="12">
+
+                <!-- VENTAS POR CATEGORÍA -->
+                <Border Grid.Column="0" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Ventas por Categoría" FontSize="15" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                        <CollectionView x:Name="CvPorCategoria" HeightRequest="215">
+                            <CollectionView.EmptyView>
+                                <Label Text="Sin ventas por categoría en el período" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#94A3B8, Dark=#64748B}" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Padding="2,6,16,6">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="1">
+                                            <Label Text="{Binding Categoria}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                            <Label Text="{Binding UnidadesTexto}" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding GananciaTexto}" FontSize="11.5" FontAttributes="Bold" VerticalOptions="Center" TextColor="#10B981" />
+                                        <Label Grid.Column="2" Text="{Binding TotalFormateado}" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- PRODUCTOS PRÓXIMOS A VENCER -->
+                <Border Grid.Column="1" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Próximos a Vencer (30 días)" FontSize="15" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                        <CollectionView x:Name="CvVencimientos" HeightRequest="215">
+                            <CollectionView.EmptyView>
+                                <Label Text="Sin productos por vencer en los próximos 30 días" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" TextColor="#10B981" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,6,16,6">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="1">
+                                            <Label Text="{Binding Nombre}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                            <Label Text="{Binding FechaTexto}" FontSize="10.5" TextColor="{AppThemeBinding Light=#64748B, Dark={StaticResource TextoSecundarioOscuro}}" />
+                                        </VerticalStackLayout>
+                                        <Border Grid.Column="1" BackgroundColor="{Binding FondoColor}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="8,3" VerticalOptions="Center">
+                                            <Label Text="{Binding DiasTexto}" FontSize="11" FontAttributes="Bold" TextColor="{Binding TextoColor}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- CARTERA POR COBRAR -->
+                <Border Grid.Column="2" BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}" Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}" StrokeThickness="1" StrokeShape="RoundRectangle 16" Padding="16">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Cartera por Cobrar (Clientes)" FontSize="15" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#0F172A, Dark={StaticResource TextoOscuro}}" />
+                        <CollectionView x:Name="CvDeudores" HeightRequest="215">
+                            <CollectionView.EmptyView>
+                                <Label Text="Sin cuentas por cobrar pendientes" FontSize="12" HorizontalOptions="Center" VerticalOptions="Center" TextColor="#10B981" />
+                            </CollectionView.EmptyView>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="2,6,16,6">
+                                        <VerticalStackLayout Grid.Column="0" Spacing="1">
+                                            <Label Text="{Binding ClienteNombre}" FontSize="12" FontAttributes="Bold" LineBreakMode="TailTruncation" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark={StaticResource TextoOscuro}}" />
+                                            <Label Text="{Binding DetalleTexto}" FontSize="10.5" TextColor="{Binding DetalleColor}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding SaldoFormateado}" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#1D4ED8, Dark=#60A5FA}" />
                                     </Grid>
                                 </DataTemplate>
                             </CollectionView.ItemTemplate>

@@ -12,8 +12,10 @@ public class ConfiguracionPos
 
     // Orden personalizado en Punto de Venta (JSON arrays)
     public string OrdenProductosJson { get; set; } = "[]";
+    public string OrdenProductosPorCategoriaJson { get; set; } = "{}";
     public string OrdenCategoriasJson { get; set; } = "[]";
     public string OrdenFamiliasJson { get; set; } = "[]";
+    public string ColoresCategoriasJson { get; set; } = "{}";
     [MaxLength(20)]
     public string ModoOrdenPos { get; set; } = "Personalizado";
     public bool MostrarGeneralYTodasPos { get; set; } = false;
@@ -56,4 +58,11 @@ public class ConfiguracionPos
     public int StockBajoGramos { get; set; } = 1000;
     public int HorasTurnoPorDefecto { get; set; } = 8;
     public bool PermitirVenderSinStock { get; set; } = false;
+
+    // Listas de Precios (1..10)
+    public int CantidadListasPrecios { get; set; } = 3;
+    public string NombresListasPreciosJson { get; set; } = "[\"Público\",\"Cliente Frecuente\",\"Mayorista\",\"Lista 4\",\"Lista 5\",\"Lista 6\",\"Lista 7\",\"Lista 8\",\"Lista 9\",\"Lista 10\"]";
+
+    // Tarifas de Despacho por Comuna (JSON array)
+    public string TarifasDespachoJson { get; set; } = "[]";
 }

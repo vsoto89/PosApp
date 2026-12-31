@@ -151,6 +151,30 @@ public partial class PedidosPage : ContentPage
         _ = CargarDatosAsync();
     }
 
+    private async void OnTicketsClicked(object? sender, EventArgs e)
+    {
+        if (_services is null)
+            return;
+
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        try
+        {
+            using var scope = _services.CreateScope();
+            var usuarioService = scope.ServiceProvider.GetRequiredService<UsuarioService>();
+            var usuarios = usuarioService.ObtenerUsuarios(estado: "Activos");
+            var vendedores = usuarios
+                .Select(u => string.IsNullOrWhiteSpace(u.NombreCompleto) ? u.NombreUsuario : u.NombreCompleto)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+
+            await pagina.Navigation.PushModalAsync(new Modals.HistorialTicketsModal(_services, vendedores, "Todos"));
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Tickets", $"No se pudo abrir el historial de tickets: {ex.Message}", "Aceptar");
+        }
+    }
+
     private void OnPedidoSeleccionadoChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (e.CurrentSelection.FirstOrDefault() is not PedidoVm vm)

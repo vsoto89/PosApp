@@ -39,6 +39,11 @@ public class Cliente
 
     public int DiasPlazo { get; set; } = 30;
 
+    /// <summary>
+    /// Lista de precio asignada al cliente (1 = Público, 2..10 = Listas de beneficio).
+    /// </summary>
+    public int ListaPrecioAsignada { get; set; } = 1;
+
     public bool Activo { get; set; } = true;
 
     public DateTime FechaRegistro { get; set; } = DateTime.Now;

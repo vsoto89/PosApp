@@ -1,5 +1,6 @@
 using SistemaPOS.Core.Helpers;
 using SistemaPOS.Core.Models;
+using SistemaPOS.Core.Services;
 
 namespace SistemaPOS.Maui.Modals;
 
@@ -21,6 +22,7 @@ public partial class ReservarPedidoModal : ContentPage
     private Cliente? _cliente;
     private bool _formateandoAbono;
     private bool _cerrando;
+    private List<TarifaDespachoComuna> _tarifasDespacho = [];
 
     public ReservarPedidoModal(
         IServiceProvider services,
@@ -37,7 +39,69 @@ public partial class ReservarPedidoModal : ContentPage
         DpFechaEntrega.MinimumDate = DateTime.Today;
         DpFechaEntrega.Date = DateTime.Today.AddDays(1);
 
+        _ = CargarTarifasDespachoAsync();
         ActualizarDatosCliente();
+    }
+
+    private async Task CargarTarifasDespachoAsync()
+    {
+        try
+        {
+            using var scope = _services.CreateScope();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            var cfg = await cfgService.ObtenerConfiguracionAsync();
+            _tarifasDespacho = DespachoHelper.DeserializarTarifas(cfg.TarifasDespachoJson);
+
+            if (_tarifasDespacho.Count > 0)
+            {
+                PkrComunaDespacho.ItemsSource = _tarifasDespacho
+                    .Select(t => t.Habilitada
+                        ? (t.Costo == 0 ? $"{t.Comuna} (Gratis)" : $"{t.Comuna} ({MonedaHelper.Formatear(t.Costo, conSigno: true)})")
+                        : $"{t.Comuna} (Deshabilitada)")
+                    .ToList();
+                PkrComunaDespacho.IsVisible = true;
+                SeleccionarComunaDeCliente();
+            }
+        }
+        catch { }
+    }
+
+    private void SeleccionarComunaDeCliente()
+    {
+        if (_tarifasDespacho.Count == 0 || string.IsNullOrWhiteSpace(_cliente?.Comuna))
+            return;
+
+        int idx = _tarifasDespacho.FindIndex(t => string.Equals(t.Comuna, _cliente.Comuna.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (idx >= 0)
+            PkrComunaDespacho.SelectedIndex = idx;
+    }
+
+    private void OnComunaDespachoChanged(object? sender, EventArgs e)
+    {
+        int idx = PkrComunaDespacho.SelectedIndex;
+        if (idx < 0 || idx >= _tarifasDespacho.Count)
+        {
+            LblTarifaDespacho.IsVisible = false;
+            return;
+        }
+
+        var t = _tarifasDespacho[idx];
+        LblTarifaDespacho.IsVisible = SwRequiereDespacho.IsToggled;
+        if (!t.Habilitada)
+        {
+            LblTarifaDespacho.Text = $"Despacho deshabilitado para {t.Comuna}";
+            LblTarifaDespacho.TextColor = Color.FromArgb("#EF4444");
+        }
+        else if (t.Costo == 0)
+        {
+            LblTarifaDespacho.Text = $"Despacho en {t.Comuna}: GRATIS ($ 0)";
+            LblTarifaDespacho.TextColor = Color.FromArgb("#10B981");
+        }
+        else
+        {
+            LblTarifaDespacho.Text = $"Tarifa despacho {t.Comuna}: {MonedaHelper.Formatear(t.Costo, conSigno: true)}";
+            LblTarifaDespacho.TextColor = Color.FromArgb("#7C3AED");
+        }
     }
 
     public Task<ReservarPedidoResultado?> EsperarResultadoAsync() => _tcs.Task;
@@ -65,6 +129,7 @@ public partial class ReservarPedidoModal : ContentPage
             : (string.IsNullOrWhiteSpace(_cliente.Comuna)
                 ? _cliente.Direccion
                 : $"{_cliente.Direccion}, {_cliente.Comuna}");
+        SeleccionarComunaDeCliente();
     }
 
     private async void OnElegirClienteClicked(object? sender, EventArgs e)
@@ -83,6 +148,8 @@ public partial class ReservarPedidoModal : ContentPage
     private void OnRequiereDespachoToggled(object? sender, ToggledEventArgs e)
     {
         TxtDireccionDespacho.IsEnabled = e.Value;
+        PkrComunaDespacho.IsEnabled = e.Value;
+        OnComunaDespachoChanged(PkrComunaDespacho, EventArgs.Empty);
     }
 
     private void OnAbonoChanged(object? sender, TextChangedEventArgs e)

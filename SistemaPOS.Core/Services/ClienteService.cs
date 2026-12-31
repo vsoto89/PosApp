@@ -16,6 +16,7 @@ public sealed class ClienteService
 
     public async Task<List<Cliente>> ObtenerClientesAsync(bool? soloActivos = true, string? filtro = null, int? limite = null)
     {
+        await AppDbContext.AsegurarEsquemaPreciosAsync(_db);
         var query = _db.Clientes.AsNoTracking().AsQueryable();
 
         if (soloActivos.HasValue)
@@ -90,6 +91,7 @@ public sealed class ClienteService
                 TieneCredito = modelo.TieneCredito,
                 LimiteCredito = modelo.TieneCredito ? Math.Max(0, modelo.LimiteCredito) : 0,
                 DiasPlazo = modelo.TieneCredito ? Math.Clamp(modelo.DiasPlazo <= 0 ? 30 : modelo.DiasPlazo, 1, 365) : 30,
+                ListaPrecioAsignada = Math.Clamp(modelo.ListaPrecioAsignada, 1, 10),
                 Activo = true,
                 FechaRegistro = DateTime.Now
             };
@@ -113,6 +115,7 @@ public sealed class ClienteService
         existente.TieneCredito = modelo.TieneCredito;
         existente.LimiteCredito = modelo.TieneCredito ? Math.Max(0, modelo.LimiteCredito) : 0;
         existente.DiasPlazo = modelo.TieneCredito ? Math.Clamp(modelo.DiasPlazo <= 0 ? 30 : modelo.DiasPlazo, 1, 365) : 30;
+        existente.ListaPrecioAsignada = Math.Clamp(modelo.ListaPrecioAsignada, 1, 10);
         existente.Activo = modelo.Activo;
 
         await _db.SaveChangesAsync();

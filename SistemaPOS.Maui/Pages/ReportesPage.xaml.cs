@@ -50,10 +50,49 @@ public sealed class AlertaStockReporteVm
         : Color.FromArgb("#B45309");
 }
 
+public sealed class VentaCategoriaReporteVm
+{
+    public required VentaCategoriaReport Origen { get; init; }
+    public string Categoria => Origen.Categoria;
+    public string UnidadesTexto => $"{Origen.Unidades} ítem(s)";
+    public string GananciaTexto => $"Gan: {MonedaHelper.Formatear(Origen.GananciaNetaEstimada, conSigno: true)}";
+    public string TotalFormateado => MonedaHelper.Formatear(Origen.TotalVentas, conSigno: true);
+}
+
+public sealed class AlertaVencimientoReporteVm
+{
+    public required AlertaVencimientoReport Origen { get; init; }
+    public string Nombre => Origen.Nombre;
+    public string FechaTexto => $"Vence: {Origen.FechaVencimiento:dd/MM/yyyy}";
+    public string DiasTexto => Origen.DiasRestantes < 0
+        ? $"Vencido ({Math.Abs(Origen.DiasRestantes)}d)"
+        : (Origen.DiasRestantes == 0 ? "Vence Hoy" : $"{Origen.DiasRestantes} días");
+    public Color FondoColor => Origen.DiasRestantes <= 0
+        ? Color.FromArgb("#FEE2E2")
+        : Color.FromArgb("#FEF3C7");
+    public Color TextoColor => Origen.DiasRestantes <= 0
+        ? Color.FromArgb("#B91C1C")
+        : Color.FromArgb("#B45309");
+}
+
+public sealed class DeudorCarteraReporteVm
+{
+    public required DeudorCarteraReport Origen { get; init; }
+    public string ClienteNombre => Origen.ClienteNombre;
+    public string DetalleTexto => Origen.SaldoVencido > 0
+        ? $"Vencido: {MonedaHelper.Formatear(Origen.SaldoVencido, conSigno: true)}"
+        : $"{Origen.CuentasAbiertas} cuenta(s) al día";
+    public Color DetalleColor => Origen.SaldoVencido > 0
+        ? Color.FromArgb("#EF4444")
+        : Color.FromArgb("#64748B");
+    public string SaldoFormateado => MonedaHelper.Formatear(Origen.SaldoPendiente, conSigno: true);
+}
+
 public partial class ReportesPage : ContentPage
 {
     private readonly Usuario? _usuarioActual;
     private bool _inicializando;
+    private ReporteGeneralResult? _ultimoReporte;
 
     public ReportesPage(Usuario? usuario = null)
     {
@@ -89,6 +128,7 @@ public partial class ReportesPage : ContentPage
             using var scope = scopeFactory.CreateScope();
             var reporteService = scope.ServiceProvider.GetRequiredService<ReporteService>();
             var r = await reporteService.ObtenerReporteGeneralAsync(desde, hasta);
+            _ultimoReporte = r;
 
             RenderizarKpis(r);
             RenderizarComparativa(r.ComparativaMensual);
@@ -97,6 +137,9 @@ public partial class ReportesPage : ContentPage
             CvTopProductos.ItemsSource = r.TopProductos.Select(x => new TopProductoReporteVm { Origen = x }).ToList();
             CvTopVendedores.ItemsSource = r.TopVendedores.Select(x => new TopVendedorReporteVm { Origen = x }).ToList();
             CvAlertasStock.ItemsSource = r.AlertasStock.Select(x => new AlertaStockReporteVm { Origen = x }).ToList();
+            CvPorCategoria.ItemsSource = r.PorCategoria.Select(x => new VentaCategoriaReporteVm { Origen = x }).ToList();
+            CvVencimientos.ItemsSource = r.AlertasVencimiento.Select(x => new AlertaVencimientoReporteVm { Origen = x }).ToList();
+            CvDeudores.ItemsSource = r.TopDeudores.Select(x => new DeudorCarteraReporteVm { Origen = x }).ToList();
         }
         catch (Exception ex)
         {
@@ -134,6 +177,19 @@ public partial class ReportesPage : ContentPage
             ? Color.FromArgb("#10B981")
             : Color.FromArgb("#EF4444");
         LblKpiTicketProm.Text = $"Ticket prom.: {MonedaHelper.Formatear(r.TicketPromedio, conSigno: true)}";
+
+        LblKpiIvaNeto.Text = MonedaHelper.Formatear(r.IvaEstimadoAPagar, conSigno: true);
+        LblKpiIvaNeto.TextColor = r.IvaEstimadoAPagar >= 0 ? Color.FromArgb("#0F172A") : Color.FromArgb("#10B981");
+        LblKpiIvaDetalle.Text = $"Déb: {MonedaHelper.Formatear(r.IvaDebitoVentas, conSigno: true)} | Créd: {MonedaHelper.Formatear(r.IvaCreditoCompras, conSigno: true)}";
+
+        LblKpiNcTotal.Text = MonedaHelper.Formatear(r.TotalNotasCredito, conSigno: true);
+        LblKpiNcCantidad.Text = $"{r.CantidadNotasCredito} documento(s)";
+
+        LblKpiCxcSaldo.Text = MonedaHelper.Formatear(r.SaldoTotalPorCobrar, conSigno: true);
+        LblKpiCxcDetalle.Text = $"Vencido: {MonedaHelper.Formatear(r.SaldoVencidoPorCobrar, conSigno: true)} | Cobrado: {MonedaHelper.Formatear(r.AbonosCxcPeriodo, conSigno: true)}";
+
+        LblKpiPedidosSaldo.Text = MonedaHelper.Formatear(r.SaldoComprometidoPedidos, conSigno: true);
+        LblKpiPedidosDetalle.Text = $"{r.PedidosActivosCount} activo(s) | Abonos: {MonedaHelper.Formatear(r.AbonosPedidosPeriodo, conSigno: true)}";
     }
 
     private void RenderizarComparativa(ComparativaMensualReport c)
@@ -219,5 +275,75 @@ public partial class ReportesPage : ContentPage
     private async void OnRecargarClicked(object? sender, EventArgs e)
     {
         await CargarDatosAsync();
+    }
+
+    private async void OnExportarCsvClicked(object? sender, EventArgs e)
+    {
+        var pagina = Application.Current?.Windows.FirstOrDefault()?.Page ?? this;
+        if (_ultimoReporte is null)
+        {
+            await pagina.DisplayAlertAsync("Exportar CSV", "Primero carga el reporte del período.", "Aceptar");
+            return;
+        }
+
+        try
+        {
+            var r = _ultimoReporte;
+            DateTime desde = DpDesde.Date ?? DateTime.Today;
+            DateTime hasta = DpHasta.Date ?? DateTime.Today;
+            var sb = new System.Text.StringBuilder();
+
+            sb.AppendLine($"REPORTE GENERAL POS;{desde:yyyy-MM-dd};a;{hasta:yyyy-MM-dd}");
+            sb.AppendLine("Indicador;Valor");
+            sb.AppendLine($"Ventas Brutas;{r.VentasBrutas}");
+            sb.AppendLine($"Ventas Netas;{r.VentasNetas}");
+            sb.AppendLine($"Cantidad Ventas;{r.CantidadVentas}");
+            sb.AppendLine($"Ticket Promedio;{r.TicketPromedio}");
+            sb.AppendLine($"Ganancia Neta Productos;{r.GananciaNetaProductos}");
+            sb.AppendLine($"Compras Mercaderia;{r.ComprasMercaderia}");
+            sb.AppendLine($"Gastos Internos;{r.GastosInternos}");
+            sb.AppendLine($"Utilidad Operacional Estimada;{r.UtilidadOperacionalEstimada}");
+            sb.AppendLine($"IVA Debito Ventas;{r.IvaDebitoVentas}");
+            sb.AppendLine($"IVA Credito Compras;{r.IvaCreditoCompras}");
+            sb.AppendLine($"IVA Estimado a Pagar;{r.IvaEstimadoAPagar}");
+            sb.AppendLine($"Notas de Credito ({r.CantidadNotasCredito});{r.TotalNotasCredito}");
+            sb.AppendLine($"Cuentas por Cobrar Total;{r.SaldoTotalPorCobrar}");
+            sb.AppendLine($"Cuentas por Cobrar Vencido;{r.SaldoVencidoPorCobrar}");
+            sb.AppendLine($"Abonos CxC Periodo;{r.AbonosCxcPeriodo}");
+            sb.AppendLine($"Pedidos Activos ({r.PedidosActivosCount});{r.SaldoComprometidoPedidos}");
+            sb.AppendLine($"Abonos Pedidos Periodo;{r.AbonosPedidosPeriodo}");
+            sb.AppendLine();
+
+            sb.AppendLine("MEDIOS DE PAGO;Cantidad;Total;Porcentaje");
+            foreach (var mp in r.PorMedioPago)
+                sb.AppendLine($"{mp.MedioPago};{mp.Cantidad};{mp.Total};{mp.Porcentaje * 100:0.0}%");
+            sb.AppendLine();
+
+            sb.AppendLine("VENTAS POR CATEGORIA;Unidades;Total;Ganancia Neta");
+            foreach (var c in r.PorCategoria)
+                sb.AppendLine($"{c.Categoria.Replace(";", ",")};{c.Unidades};{c.TotalVentas};{c.GananciaNetaEstimada}");
+            sb.AppendLine();
+
+            sb.AppendLine("TOP PRODUCTOS;Cantidad;Total;Ganancia Neta");
+            foreach (var p in r.TopProductos)
+                sb.AppendLine($"{p.Nombre.Replace(";", ",")};{p.CantidadVendida};{p.TotalVentas};{p.GananciaNetaEstimada}");
+            sb.AppendLine();
+
+            sb.AppendLine("VENTAS POR VENDEDOR;Cantidad;Total");
+            foreach (var v in r.TopVendedores)
+                sb.AppendLine($"{v.Vendedor.Replace(";", ",")};{v.CantidadVentas};{v.TotalVentas}");
+
+            string carpeta = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            if (string.IsNullOrWhiteSpace(carpeta))
+                carpeta = FileSystem.AppDataDirectory;
+            string archivo = Path.Combine(carpeta, $"ReportePOS_{desde:yyyyMMdd}_{hasta:yyyyMMdd}.csv");
+
+            await File.WriteAllTextAsync(archivo, sb.ToString(), new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+            await pagina.DisplayAlertAsync("Exportar CSV", $"Reporte exportado correctamente en:\n{archivo}", "Aceptar");
+        }
+        catch (Exception ex)
+        {
+            await pagina.DisplayAlertAsync("Exportar CSV", $"No se pudo exportar: {ex.Message}", "Aceptar");
+        }
     }
 }

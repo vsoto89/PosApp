@@ -12,11 +12,13 @@ public partial class CantidadModal : ContentPage
     private int _cantidad;
     private bool _actualizandoTexto;
 
+    private int StockMaximo => _producto.ControlarStock ? _producto.Stock : int.MaxValue;
+
     public CantidadModal(Producto producto, int cantidadInicial)
     {
         _producto = producto;
         _paso = producto.EsPesable ? 50 : 1;
-        _cantidad = Math.Clamp(cantidadInicial, 1, Math.Max(1, producto.Stock));
+        _cantidad = Math.Clamp(cantidadInicial, 1, Math.Max(1, StockMaximo));
 
         InitializeComponent();
         ConfigurarCabecera();
@@ -46,9 +48,11 @@ public partial class CantidadModal : ContentPage
             LblIconoProducto.IsVisible = false;
         }
 
-        string stockTexto = _producto.EsPesable
-            ? $"Stock: {(_producto.Stock / 1000.0):0.0} kg"
-            : $"Stock: {_producto.Stock} un.";
+        string stockTexto = !_producto.ControlarStock
+            ? "Sin control de stock"
+            : (_producto.EsPesable
+                ? $"Stock: {(_producto.Stock / 1000.0):0.0} kg"
+                : $"Stock: {_producto.Stock} un.");
 
         decimal precioMostrar = _producto.EsPesable ? _producto.PrecioVenta * 1000m : _producto.PrecioVenta;
         string precioTexto = _producto.EsPesable
@@ -84,7 +88,7 @@ public partial class CantidadModal : ContentPage
 
             btn.Clicked += (_, _) =>
             {
-                _cantidad = Math.Min(_producto.Stock, valor);
+                _cantidad = Math.Min(StockMaximo, valor);
                 ActualizarVistaCantidad();
             };
 
@@ -153,7 +157,7 @@ public partial class CantidadModal : ContentPage
         else if (int.TryParse(tecla, out int digito))
         {
             long candidato = (_cantidad * 10L) + digito;
-            _cantidad = (int)Math.Min(_producto.Stock, candidato);
+            _cantidad = (int)Math.Min(StockMaximo, candidato);
         }
 
         ActualizarVistaCantidad();
@@ -200,7 +204,7 @@ public partial class CantidadModal : ContentPage
             return;
 
         int limpio = MonedaHelper.LimpiarEntero(e.NewTextValue);
-        _cantidad = Math.Min(_producto.Stock, limpio);
+        _cantidad = Math.Min(StockMaximo, limpio);
         ActualizarVistaCantidad();
     }
 
@@ -212,7 +216,7 @@ public partial class CantidadModal : ContentPage
 
     private void OnMasClicked(object? sender, EventArgs e)
     {
-        _cantidad = Math.Min(_producto.Stock, _cantidad + _paso);
+        _cantidad = Math.Min(StockMaximo, _cantidad + _paso);
         ActualizarVistaCantidad();
     }
 

@@ -140,5 +140,77 @@ namespace SistemaPOS.Core.Data
                       .HasDatabaseName("idx_pedidodetalles_pedidoid");
             });
         }
+
+        private static bool _esquemaPreciosVerificado;
+        private static readonly SemaphoreSlim _esquemaLock = new(1, 1);
+
+        public static async Task AsegurarEsquemaPreciosAsync(AppDbContext db)
+        {
+            if (_esquemaPreciosVerificado)
+                return;
+
+            await _esquemaLock.WaitAsync();
+            try
+            {
+                if (_esquemaPreciosVerificado)
+                    return;
+
+                var columnas = new (string Tabla, string Columna, string Definicion)[]
+                {
+                    ("productos", "CodigoInterno", "VARCHAR(50) NOT NULL DEFAULT ''"),
+                    ("productos", "NombreCorto", "VARCHAR(80) NOT NULL DEFAULT ''"),
+                    ("productos", "Marca", "VARCHAR(100) NOT NULL DEFAULT ''"),
+                    ("productos", "PrecioOferta", "DECIMAL(12,4) NOT NULL DEFAULT 0"),
+                    ("productos", "OfertaActiva", "TINYINT(1) NOT NULL DEFAULT 0"),
+                    ("productos", "ListasPreciosJson", "TEXT NOT NULL"),
+                    ("productos", "CategoriasExtraJson", "TEXT NOT NULL"),
+                    ("productos", "FamiliasPorCategoriaJson", "TEXT NOT NULL"),
+                    ("productos", "StockMinimo", "INT NOT NULL DEFAULT 0"),
+                    ("productos", "ControlarStock", "TINYINT(1) NOT NULL DEFAULT 1"),
+                    ("productos", "FechaVencimiento", "DATETIME NULL"),
+                    ("clientes", "ListaPrecioAsignada", "INT NOT NULL DEFAULT 1"),
+                    ("configuracion_pos", "CantidadListasPrecios", "INT NOT NULL DEFAULT 3"),
+                    ("configuracion_pos", "NombresListasPreciosJson", "TEXT NOT NULL"),
+                    ("configuracion_pos", "ColoresCategoriasJson", "TEXT NOT NULL"),
+                    ("configuracion_pos", "OrdenProductosPorCategoriaJson", "TEXT NOT NULL"),
+                    ("configuracion_pos", "TarifasDespachoJson", "TEXT NOT NULL")
+                };
+
+                var conn = db.Database.GetDbConnection();
+                if (conn.State != System.Data.ConnectionState.Open)
+                    await conn.OpenAsync();
+
+                foreach (var (tabla, col, def) in columnas)
+                {
+                    using var cmdCheck = conn.CreateCommand();
+                    cmdCheck.CommandText = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = @t AND COLUMN_NAME = @c";
+                    var pT = cmdCheck.CreateParameter();
+                    pT.ParameterName = "@t";
+                    pT.Value = tabla;
+                    cmdCheck.Parameters.Add(pT);
+                    var pC = cmdCheck.CreateParameter();
+                    pC.ParameterName = "@c";
+                    pC.Value = col;
+                    cmdCheck.Parameters.Add(pC);
+
+                    var existe = Convert.ToInt32(await cmdCheck.ExecuteScalarAsync()) > 0;
+                    if (!existe)
+                    {
+                        using var cmdAlter = conn.CreateCommand();
+                        cmdAlter.CommandText = $"ALTER TABLE `{tabla}` ADD COLUMN `{col}` {def}";
+                        await cmdAlter.ExecuteNonQueryAsync();
+                    }
+                }
+
+                _esquemaPreciosVerificado = true;
+            }
+            catch
+            {
+            }
+            finally
+            {
+                _esquemaLock.Release();
+            }
+        }
     }
 }

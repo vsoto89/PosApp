@@ -141,6 +141,17 @@
                                         Toggled="OnRequiereDespachoToggled" />
                             </Grid>
 
+                            <Picker x:Name="PkrComunaDespacho"
+                                    Title="Seleccionar comuna (tarifa despacho)"
+                                    IsEnabled="False"
+                                    IsVisible="False"
+                                    SelectedIndexChanged="OnComunaDespachoChanged" />
+
+                            <Label x:Name="LblTarifaDespacho"
+                                   IsVisible="False"
+                                   FontSize="11.5"
+                                   FontAttributes="Bold" />
+
                             <Entry x:Name="TxtDireccionDespacho"
                                    Placeholder="Dirección de despacho..."
                                    MaxLength="250"

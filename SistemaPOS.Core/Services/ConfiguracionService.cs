@@ -23,6 +23,7 @@ public sealed class ConfiguracionService
 
     public async Task<ConfiguracionPos> ObtenerConfiguracionAsync()
     {
+        await AppDbContext.AsegurarEsquemaPreciosAsync(_db);
         var config = await _db.ConfiguracionesPos.AsNoTracking().FirstOrDefaultAsync();
         if (config is not null)
             return config;
@@ -67,6 +68,13 @@ public sealed class ConfiguracionService
         existente.StockBajoGramos = Math.Max(0, modelo.StockBajoGramos);
         existente.HorasTurnoPorDefecto = Math.Clamp(modelo.HorasTurnoPorDefecto, 1, 24);
         existente.PermitirVenderSinStock = modelo.PermitirVenderSinStock;
+        existente.CantidadListasPrecios = Math.Clamp(modelo.CantidadListasPrecios, 1, 10);
+        if (!string.IsNullOrWhiteSpace(modelo.NombresListasPreciosJson))
+            existente.NombresListasPreciosJson = modelo.NombresListasPreciosJson;
+        if (!string.IsNullOrWhiteSpace(modelo.ColoresCategoriasJson))
+            existente.ColoresCategoriasJson = modelo.ColoresCategoriasJson;
+        if (!string.IsNullOrWhiteSpace(modelo.TarifasDespachoJson))
+            existente.TarifasDespachoJson = modelo.TarifasDespachoJson;
 
         await _db.SaveChangesAsync();
         return existente;
@@ -77,8 +85,10 @@ public sealed class ConfiguracionService
         IReadOnlyList<string>? ordenCategorias,
         IReadOnlyList<string>? ordenFamilias,
         bool mostrarGeneralYTodas,
-        IReadOnlyDictionary<int, (string Categoria, string Familia)>? asignacionesProductos = null,
-        string modoOrdenPos = "Personalizado")
+        IReadOnlyDictionary<int, (string Categoria, string Familia, string? CategoriasExtraJson, string? FamiliasPorCategoriaJson)>? asignacionesProductos = null,
+        string modoOrdenPos = "Personalizado",
+        string? coloresCategoriasJson = null,
+        string? ordenProductosPorCategoriaJson = null)
     {
         var config = await _db.ConfiguracionesPos.FirstOrDefaultAsync();
         if (config is null)
@@ -86,6 +96,11 @@ public sealed class ConfiguracionService
             config = new ConfiguracionPos();
             _db.ConfiguracionesPos.Add(config);
         }
+
+        if (!string.IsNullOrWhiteSpace(coloresCategoriasJson))
+            config.ColoresCategoriasJson = coloresCategoriasJson;
+        if (!string.IsNullOrWhiteSpace(ordenProductosPorCategoriaJson))
+            config.OrdenProductosPorCategoriaJson = ordenProductosPorCategoriaJson;
 
         if (ordenProductos is not null)
             config.OrdenProductosJson = JsonSerializer.Serialize(ordenProductos);
@@ -112,7 +127,119 @@ public sealed class ConfiguracionService
                 {
                     p.Categoria = asign.Categoria;
                     p.Familia = asign.Familia;
+                    if (!string.IsNullOrWhiteSpace(asign.CategoriasExtraJson))
+                        p.CategoriasExtraJson = asign.CategoriasExtraJson;
+                    if (!string.IsNullOrWhiteSpace(asign.FamiliasPorCategoriaJson))
+                        p.FamiliasPorCategoriaJson = asign.FamiliasPorCategoriaJson;
                 }
+            }
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task RenombrarCategoriaAsync(string antigua, string nueva)
+    {
+        string ant = antigua.Trim();
+        string nue = nueva.Trim();
+        if (string.IsNullOrWhiteSpace(ant) || string.IsNullOrWhiteSpace(nue) ||
+            string.Equals(ant, nue, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        var productos = await _db.Productos.Where(p => p.Estado).ToListAsync();
+        foreach (var p in productos)
+        {
+            if (!p.PerteneceACategoria(ant))
+                continue;
+
+            if (string.Equals(p.Categoria?.Trim(), ant, StringComparison.OrdinalIgnoreCase))
+            {
+                p.Categoria = nue;
+            }
+            else
+            {
+                var extras = p.ObtenerCategoriasTodas().Skip(1)
+                    .Select(c => string.Equals(c, ant, StringComparison.OrdinalIgnoreCase) ? nue : c)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                p.CategoriasExtraJson = JsonSerializer.Serialize(extras);
+            }
+
+            if (!string.IsNullOrWhiteSpace(p.FamiliasPorCategoriaJson))
+            {
+                try
+                {
+                    var mapa = JsonSerializer.Deserialize<Dictionary<string, string>>(p.FamiliasPorCategoriaJson);
+                    if (mapa is not null)
+                    {
+                        var keyAnt = mapa.Keys.FirstOrDefault(k => string.Equals(k, ant, StringComparison.OrdinalIgnoreCase));
+                        if (keyAnt is not null)
+                        {
+                            string val = mapa[keyAnt];
+                            mapa.Remove(keyAnt);
+                            mapa[nue] = val;
+                            p.FamiliasPorCategoriaJson = JsonSerializer.Serialize(mapa);
+                        }
+                    }
+                }
+                catch { }
+            }
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task EliminarCategoriaAsync(string categoria)
+    {
+        string cat = categoria.Trim();
+        if (string.IsNullOrWhiteSpace(cat))
+            return;
+
+        var productos = await _db.Productos.Where(p => p.Estado).ToListAsync();
+        foreach (var p in productos)
+        {
+            if (p.PerteneceACategoria(cat))
+                p.QuitarDeCategoria(cat);
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task RenombrarFamiliaEnCategoriaAsync(string categoria, string antigua, string nueva)
+    {
+        string cat = categoria.Trim();
+        string ant = antigua.Trim();
+        string nue = nueva.Trim();
+        if (string.IsNullOrWhiteSpace(cat) || string.IsNullOrWhiteSpace(ant) || string.IsNullOrWhiteSpace(nue))
+            return;
+
+        var productos = await _db.Productos.Where(p => p.Estado).ToListAsync();
+        foreach (var p in productos)
+        {
+            if (p.PerteneceACategoria(cat) &&
+                string.Equals(p.ObtenerFamiliaEnCategoria(cat)?.Trim(), ant, StringComparison.OrdinalIgnoreCase))
+            {
+                p.AsignarFamiliaEnCategoria(cat, nue);
+            }
+        }
+
+        await _db.SaveChangesAsync();
+    }
+
+    public async Task EliminarFamiliaEnCategoriaAsync(string categoria, string familia)
+    {
+        string cat = categoria.Trim();
+        string fam = familia.Trim();
+        if (string.IsNullOrWhiteSpace(cat) || string.IsNullOrWhiteSpace(fam))
+            return;
+
+        var productos = await _db.Productos.Where(p => p.Estado).ToListAsync();
+        foreach (var p in productos)
+        {
+            if (p.PerteneceACategoria(cat) &&
+                string.Equals(p.ObtenerFamiliaEnCategoria(cat)?.Trim(), fam, StringComparison.OrdinalIgnoreCase))
+            {
+                p.AsignarFamiliaEnCategoria(cat, "General");
             }
         }
 
@@ -218,19 +345,89 @@ public sealed class ConfiguracionService
     public static List<Producto> AplicarOrdenProductosPorModo(
         List<Producto> productos,
         ConfiguracionPos config,
-        IReadOnlyDictionary<int, int>? conteoBoletas = null)
+        IReadOnlyDictionary<int, int>? conteoBoletas = null,
+        string? categoriaActiva = null)
     {
-        return NormalizarModoOrden(config.ModoOrdenPos) switch
+        string modo = NormalizarModoOrden(config.ModoOrdenPos);
+        if (modo == "Alfabetico")
         {
-            "Alfabetico" => productos
+            return productos
                 .OrderBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
-                .ToList(),
-            "MasVendidos" => productos
+                .ToList();
+        }
+
+        if (modo == "MasVendidos")
+        {
+            return productos
                 .OrderByDescending(p => conteoBoletas?.GetValueOrDefault(p.ProductoID, 0) ?? 0)
                 .ThenBy(p => p.Nombre, StringComparer.CurrentCultureIgnoreCase)
-                .ToList(),
-            _ => AplicarOrdenProductos(productos, config.OrdenProductosJson)
-        };
+                .ToList();
+        }
+
+        Dictionary<string, List<int>>? mapaPorCat = null;
+        if (!string.IsNullOrWhiteSpace(config.OrdenProductosPorCategoriaJson))
+        {
+            try
+            {
+                mapaPorCat = JsonSerializer.Deserialize<Dictionary<string, List<int>>>(config.OrdenProductosPorCategoriaJson);
+            }
+            catch { }
+        }
+
+        bool esVistaGeneral = string.IsNullOrWhiteSpace(categoriaActiva) ||
+            string.Equals(categoriaActiva.Trim(), "General", StringComparison.OrdinalIgnoreCase);
+
+        if (esVistaGeneral)
+        {
+            var catsPresentes = productos
+                .SelectMany(p => p.ObtenerCategoriasTodas())
+                .Where(c => !string.IsNullOrWhiteSpace(c)
+                         && !string.Equals(c, "General", StringComparison.OrdinalIgnoreCase)
+                         && !string.Equals(c, "Sin asignar", StringComparison.OrdinalIgnoreCase))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(c => c)
+                .ToList();
+
+            var catsOrdenadas = AplicarOrdenStrings(catsPresentes, config.OrdenCategoriasJson);
+            var resultado = new List<Producto>(productos.Count);
+            var agregados = new HashSet<int>();
+
+            foreach (var cat in catsOrdenadas)
+            {
+                var deCat = productos
+                    .Where(p => !agregados.Contains(p.ProductoID) && p.PerteneceACategoria(cat))
+                    .ToList();
+
+                if (deCat.Count == 0)
+                    continue;
+
+                var match = mapaPorCat?.FirstOrDefault(kv => string.Equals(kv.Key, cat, StringComparison.OrdinalIgnoreCase));
+                var ordenCat = match is { Value.Count: > 0 }
+                    ? AplicarOrdenProductos(deCat, JsonSerializer.Serialize(match.Value))
+                    : AplicarOrdenProductos(deCat, config.OrdenProductosJson);
+
+                foreach (var p in ordenCat)
+                {
+                    if (agregados.Add(p.ProductoID))
+                        resultado.Add(p);
+                }
+            }
+
+            var restantes = productos.Where(p => !agregados.Contains(p.ProductoID)).ToList();
+            if (restantes.Count > 0)
+                resultado.AddRange(AplicarOrdenProductos(restantes, config.OrdenProductosJson));
+
+            return resultado;
+        }
+
+        if (mapaPorCat is not null && !string.IsNullOrWhiteSpace(categoriaActiva))
+        {
+            var match = mapaPorCat.FirstOrDefault(kv => string.Equals(kv.Key, categoriaActiva.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (match.Value is { Count: > 0 })
+                return AplicarOrdenProductos(productos, JsonSerializer.Serialize(match.Value));
+        }
+
+        return AplicarOrdenProductos(productos, config.OrdenProductosJson);
     }
 
     public static List<string> AplicarOrdenCategoriasPorModo(

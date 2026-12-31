@@ -125,10 +125,13 @@ public sealed class VentaService
                 if (prod is null || !prod.Estado)
                     throw new InvalidOperationException($"El producto '{item.Nombre}' ya no está disponible.");
 
-                if (prod.Stock < item.Cantidad)
-                    throw new InvalidOperationException($"Stock insuficiente para '{prod.Nombre}'. Disponible: {prod.Stock}.");
+                if (prod.ControlarStock)
+                {
+                    if (prod.Stock < item.Cantidad)
+                        throw new InvalidOperationException($"Stock insuficiente para '{prod.Nombre}'. Disponible: {prod.Stock}.");
 
-                prod.Stock -= item.Cantidad;
+                    prod.Stock -= item.Cantidad;
+                }
 
                 _db.VentaDetalles.Add(new VentaDetalle
                 {
@@ -207,7 +210,7 @@ public sealed class VentaService
                 foreach (var det in detalles)
                 {
                     var prod = await _db.Productos.FirstOrDefaultAsync(p => p.ProductoID == det.ProductoID);
-                    if (prod is not null)
+                    if (prod is not null && prod.ControlarStock)
                     {
                         prod.Stock += det.Cantidad;
                     }
@@ -404,6 +407,7 @@ public sealed class VentaService
                     }
 
                     pedidoAsociado.SaldoPendiente = 0;
+                    pedidoAsociado.FechaEntrega = DateTime.Now;
                     pedidoAsociado.Estado = tipoDocumento switch
                     {
                         52 => "Despachado",
@@ -702,7 +706,7 @@ public sealed class VentaService
 
                     foreach (var det in origen.Detalles)
                     {
-                        if (productos.TryGetValue(det.ProductoID, out var prod))
+                        if (productos.TryGetValue(det.ProductoID, out var prod) && prod.ControlarStock)
                             prod.Stock += det.Cantidad;
                     }
                 }
@@ -749,7 +753,7 @@ public sealed class VentaService
 
                         foreach (var item in itemsDevolucion)
                         {
-                            if (productos.TryGetValue(item.ProductoID, out var prod))
+                            if (productos.TryGetValue(item.ProductoID, out var prod) && prod.ControlarStock)
                                 prod.Stock += item.CantidadDevolver;
                         }
                     }

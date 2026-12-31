@@ -9,6 +9,7 @@ public partial class HistorialTicketsModal : ContentPage
 {
     private readonly IServiceProvider _services;
     private bool _inicializando = true;
+    private Venta? _ventaSeleccionada;
 
     public HistorialTicketsModal(
         IServiceProvider services,
@@ -64,6 +65,8 @@ public partial class HistorialTicketsModal : ContentPage
 
             CvTickets.ItemsSource = lista;
             CvDetalles.ItemsSource = null;
+            _ventaSeleccionada = null;
+            BtnReimprimir.IsEnabled = false;
 
             int emitidos = ventas.Count(v => v.Estado == "Emitido");
             int anulados = ventas.Count(v => v.Estado == "Anulado");
@@ -95,8 +98,13 @@ public partial class HistorialTicketsModal : ContentPage
         if (e.CurrentSelection.FirstOrDefault() is not HistorialTicketVm vm)
         {
             CvDetalles.ItemsSource = null;
+            _ventaSeleccionada = null;
+            BtnReimprimir.IsEnabled = false;
             return;
         }
+
+        _ventaSeleccionada = vm.Origen;
+        BtnReimprimir.IsEnabled = true;
 
         try
         {
@@ -111,10 +119,33 @@ public partial class HistorialTicketsModal : ContentPage
         }
     }
 
+    private async void OnReimprimirClicked(object? sender, EventArgs e)
+    {
+        if (_ventaSeleccionada is null)
+            return;
+
+        try
+        {
+            using var scope = _services.CreateScope();
+            var cfgService = scope.ServiceProvider.GetRequiredService<ConfiguracionService>();
+            var ventaService = scope.ServiceProvider.GetRequiredService<VentaService>();
+
+            var config = await cfgService.ObtenerConfiguracionAsync();
+            var detalles = await ventaService.ObtenerDetallesAsync(_ventaSeleccionada.VentaID);
+
+            await Navigation.PushModalAsync(new BoletaPreviewModal(config, _ventaSeleccionada, detalles));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Reimpresión", $"No se pudo abrir la vista previa: {ex.Message}", "Aceptar");
+        }
+    }
+
     private async void OnCerrarClicked(object? sender, EventArgs e) => await Navigation.PopModalAsync();
 
     private sealed class HistorialTicketVm
     {
+        public Venta Origen { get; }
         public int VentaID { get; }
         public string NroTicketTexto { get; }
         public string ClienteTexto { get; }
@@ -126,6 +157,7 @@ public partial class HistorialTicketsModal : ContentPage
 
         public HistorialTicketVm(Venta v)
         {
+            Origen = v;
             VentaID = v.VentaID;
             NroTicketTexto = $"#{v.NroTicket:D6}";
             ClienteTexto = v.ClienteNombre;

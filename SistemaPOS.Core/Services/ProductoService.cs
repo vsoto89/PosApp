@@ -19,33 +19,39 @@ public class ProductoService
         string? categoria = null,
         string? familia = null)
     {
-        var query = _db.Productos
+        await AppDbContext.AsegurarEsquemaPreciosAsync(_db);
+        var lista = await _db.Productos
             .AsNoTracking()
-            .Where(p => p.Estado);
+            .Where(p => p.Estado)
+            .OrderBy(p => p.Nombre)
+            .ToListAsync();
 
-        if (!string.IsNullOrWhiteSpace(categoria) &&
+        string? catLimpia = !string.IsNullOrWhiteSpace(categoria) &&
             !string.Equals(categoria.Trim(), "Todas", StringComparison.OrdinalIgnoreCase) &&
-            !string.Equals(categoria.Trim(), "General", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(categoria.Trim(), "General", StringComparison.OrdinalIgnoreCase)
+            ? categoria.Trim()
+            : null;
+
+        if (catLimpia is not null)
         {
-            string catLimpia = categoria.Trim();
-            query = query.Where(p => p.Categoria == catLimpia);
+            lista = lista
+                .Where(p => p.PerteneceACategoria(catLimpia))
+                .ToList();
         }
 
         if (!string.IsNullOrWhiteSpace(familia) &&
             !string.Equals(familia.Trim(), "Todas", StringComparison.OrdinalIgnoreCase))
         {
             string famLimpia = familia.Trim();
-            query = query.Where(p => p.Familia == famLimpia);
+            lista = lista
+                .Where(p => string.Equals(p.ObtenerFamiliaEnCategoria(catLimpia)?.Trim(), famLimpia, StringComparison.OrdinalIgnoreCase))
+                .ToList();
         }
-
-        var lista = await query
-            .OrderBy(p => p.Nombre)
-            .ToListAsync();
 
         if (!string.IsNullOrWhiteSpace(filtro))
         {
             lista = lista
-                .Where(p => BuscadorHelper.CoincidePorInicioDePalabra(filtro, p.Nombre, p.CodigoBarra))
+                .Where(p => BuscadorHelper.CoincidePorInicioDePalabra(filtro, p.Nombre, p.CodigoBarra, p.CodigoInterno, p.NombreCorto))
                 .ToList();
         }
 
@@ -54,34 +60,43 @@ public class ProductoService
 
     public async Task<List<string>> ObtenerCategoriasAsync()
     {
-        return await _db.Productos
+        var activos = await _db.Productos
             .AsNoTracking()
-            .Where(p => p.Estado && !string.IsNullOrWhiteSpace(p.Categoria))
-            .Select(p => p.Categoria)
-            .Distinct()
-            .OrderBy(c => c)
+            .Where(p => p.Estado)
             .ToListAsync();
+
+        return activos
+            .SelectMany(p => p.ObtenerCategoriasTodas())
+            .Where(c => !string.IsNullOrWhiteSpace(c))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(c => c)
+            .ToList();
     }
 
     public async Task<List<string>> ObtenerFamiliasPorCategoriaAsync(string? categoria = null)
     {
-        var query = _db.Productos
+        var activos = await _db.Productos
             .AsNoTracking()
-            .Where(p => p.Estado && !string.IsNullOrWhiteSpace(p.Familia));
+            .Where(p => p.Estado)
+            .ToListAsync();
 
-        if (!string.IsNullOrWhiteSpace(categoria) &&
+        string? catLimpia = !string.IsNullOrWhiteSpace(categoria) &&
             !string.Equals(categoria.Trim(), "Todas", StringComparison.OrdinalIgnoreCase) &&
-            !string.Equals(categoria.Trim(), "General", StringComparison.OrdinalIgnoreCase))
+            !string.Equals(categoria.Trim(), "General", StringComparison.OrdinalIgnoreCase)
+            ? categoria.Trim()
+            : null;
+
+        if (catLimpia is not null)
         {
-            string catLimpia = categoria.Trim();
-            query = query.Where(p => p.Categoria == catLimpia);
+            activos = activos.Where(p => p.PerteneceACategoria(catLimpia)).ToList();
         }
 
-        return await query
-            .Select(p => p.Familia)
-            .Distinct()
+        return activos
+            .Select(p => p.ObtenerFamiliaEnCategoria(catLimpia))
+            .Where(f => !string.IsNullOrWhiteSpace(f))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(f => f)
-            .ToListAsync();
+            .ToList();
     }
 
     public async Task<Producto> GuardarProductoAsync(Producto producto)
@@ -116,10 +131,19 @@ public class ProductoService
 
         if (producto.ProductoID == 0)
         {
+            await AppDbContext.AsegurarEsquemaPreciosAsync(_db);
             producto.CodigoBarra = codigoLimpio;
+            producto.CodigoInterno = (producto.CodigoInterno ?? string.Empty).Trim();
             producto.Nombre = nombreLimpio;
+            producto.NombreCorto = (producto.NombreCorto ?? string.Empty).Trim();
+            producto.Marca = (producto.Marca ?? string.Empty).Trim();
             producto.Categoria = categoriaLimpia;
+            producto.CategoriasExtraJson = string.IsNullOrWhiteSpace(producto.CategoriasExtraJson) ? "[]" : producto.CategoriasExtraJson;
             producto.Familia = familiaLimpia;
+            producto.FamiliasPorCategoriaJson = string.IsNullOrWhiteSpace(producto.FamiliasPorCategoriaJson) ? "{}" : producto.FamiliasPorCategoriaJson;
+            producto.PrecioOferta = Math.Max(0m, producto.PrecioOferta);
+            producto.ListasPreciosJson = string.IsNullOrWhiteSpace(producto.ListasPreciosJson) ? "[]" : producto.ListasPreciosJson;
+            producto.StockMinimo = Math.Max(0, producto.StockMinimo);
             producto.ImagenArchivo = string.IsNullOrWhiteSpace(producto.ImagenArchivo)
                 ? null
                 : producto.ImagenArchivo.Trim();
@@ -130,17 +154,29 @@ public class ProductoService
             return producto;
         }
 
+        await AppDbContext.AsegurarEsquemaPreciosAsync(_db);
         var existente = await _db.Productos.FindAsync(producto.ProductoID)
             ?? throw new KeyNotFoundException($"No se encontró el producto con ID {producto.ProductoID}.");
 
         existente.CodigoBarra = codigoLimpio;
+        existente.CodigoInterno = (producto.CodigoInterno ?? string.Empty).Trim();
         existente.Nombre = nombreLimpio;
+        existente.NombreCorto = (producto.NombreCorto ?? string.Empty).Trim();
+        existente.Marca = (producto.Marca ?? string.Empty).Trim();
         existente.Categoria = categoriaLimpia;
+        existente.CategoriasExtraJson = string.IsNullOrWhiteSpace(producto.CategoriasExtraJson) ? "[]" : producto.CategoriasExtraJson;
         existente.Familia = familiaLimpia;
+        existente.FamiliasPorCategoriaJson = string.IsNullOrWhiteSpace(producto.FamiliasPorCategoriaJson) ? "{}" : producto.FamiliasPorCategoriaJson;
         existente.EsPesable = producto.EsPesable;
         existente.PrecioCosto = producto.PrecioCosto;
         existente.PrecioVenta = producto.PrecioVenta;
+        existente.PrecioOferta = Math.Max(0m, producto.PrecioOferta);
+        existente.OfertaActiva = producto.OfertaActiva;
+        existente.ListasPreciosJson = string.IsNullOrWhiteSpace(producto.ListasPreciosJson) ? "[]" : producto.ListasPreciosJson;
         existente.Stock = producto.Stock;
+        existente.StockMinimo = Math.Max(0, producto.StockMinimo);
+        existente.ControlarStock = producto.ControlarStock;
+        existente.FechaVencimiento = producto.FechaVencimiento;
         existente.ImagenArchivo = string.IsNullOrWhiteSpace(producto.ImagenArchivo)
             ? null
             : producto.ImagenArchivo.Trim();

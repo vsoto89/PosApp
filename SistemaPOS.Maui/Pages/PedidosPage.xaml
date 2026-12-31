@@ -222,9 +222,22 @@
                 </Grid>
             </Border>
 
+            <!-- BOTÓN HISTORIAL DE TICKETS -->
+            <Button x:Name="BtnTickets"
+                    Grid.Row="0"
+                    Grid.Column="1"
+                    Text="Ver / Reimprimir Tickets"
+                    HeightRequest="44"
+                    VerticalOptions="Center"
+                    CornerRadius="12"
+                    FontSize="13.5"
+                    FontAttributes="Bold"
+                    BackgroundColor="#2563EB"
+                    TextColor="White"
+                    Clicked="OnTicketsClicked" />
+
             <!-- DETALLE Y ACCIONES -->
-            <Border Grid.Row="0"
-                    Grid.RowSpan="2"
+            <Border Grid.Row="1"
                     Grid.Column="1"
                     BackgroundColor="{AppThemeBinding Light={StaticResource CardClaro}, Dark={StaticResource CardOscuro}}"
                     Stroke="{AppThemeBinding Light=#DCE5F2, Dark={StaticResource BordeOscuro}}"
